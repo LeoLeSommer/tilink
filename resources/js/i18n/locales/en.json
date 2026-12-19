@@ -298,6 +298,8 @@
     },
     "widgets": {
       "label": "Your widgets",
+      "title": "A widget for everything you love.",
+      "description": "Text, links, photos, videos, YouTube, Spotify, Bandcamp, Apple Music, Deezer, gallery: add what you want, put it where you want.",
       "text": "Text",
       "links": "Links",
       "images": "Images",
@@ -306,7 +308,14 @@
       "spotify": "Spotify",
       "bandcamp": "Bandcamp",
       "appleMusic": "Apple Music",
-      "deezer": "Deezer"
+      "deezer": "Deezer",
+      "demo": {
+        "videoTitle": "Summer vlog",
+        "videoLength": "0:42",
+        "audioLength": "3:12",
+        "bandcampTitle": "Demo tape",
+        "bandcampSub": "Bandcamp · 4 tracks"
+      }
     },
     "themeDemo": {
       "themeGroupLabel": "Page theme",
@@ -343,6 +352,7 @@
       "galleryCaption": "Summer 2026"
     },
     "steps": {
+      "title": "Three steps, one page.",
       "address": {
         "title": "Pick your address",
         "description": "Choose an address that feels like you: it is the link you will share."
@@ -359,7 +369,12 @@
     "showcase": {
       "title": "Pages made with Tilink"
     },
-    "premium": "Premium"
+    "premium": "Premium",
+    "premiumCallout": {
+      "title": "Want to go further?",
+      "description": "Premium themes, page stats and even more personalisation.",
+      "cta": "Discover Premium"
+    }
   },
   "login": {
     "title": "Sign in",

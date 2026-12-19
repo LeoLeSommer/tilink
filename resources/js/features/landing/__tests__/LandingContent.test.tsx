@@ -79,22 +79,34 @@ function tintButtons(markup: string): string[] {
   );
 }
 
+function heroSection(markup: string): string {
+  const match = markup.match(
+    /<section[^>]*class="landing-hero"[^>]*>[\s\S]*?<\/section>/,
+  );
+
+  expect(match).not.toBeNull();
+
+  return match![0];
+}
+
 describe("landing hero CTAs", () => {
   it("invites guests to create a page or sign in on /login", () => {
     const markup = renderLanding({ locale: "en" });
+    const hero = heroSection(markup);
 
-    expect(markup.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(markup).toContain("Create my page");
-    expect(markup).toContain("Sign in");
+    expect(hero.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(hero).toContain("Create my page");
+    expect(hero).toContain("Sign in");
     expect(markup).not.toContain("My page");
-    expect(markup).toContain('href="/premium"');
+    expect(hero).toContain('href="/premium"');
 
     const french = renderLanding({ locale: "fr" });
+    const frenchHero = heroSection(french);
 
-    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(french).toContain("Créer ma page");
-    expect(french).toContain("Se connecter");
-    expect(french).toContain('href="/premium"');
+    expect(frenchHero.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(frenchHero).toContain("Créer ma page");
+    expect(frenchHero).toContain("Se connecter");
+    expect(frenchHero).toContain('href="/premium"');
   });
 
   it("shows a single primary link to the dashboard for signed-in owners", () => {

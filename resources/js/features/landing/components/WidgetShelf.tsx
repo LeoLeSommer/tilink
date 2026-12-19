@@ -2,8 +2,6 @@
 
 import { useTranslation } from "react-i18next";
 
-const CHECK_PATH = "M2.4 7.3 5.4 10.2 11.8 3.6";
-
 export default function WidgetShelf() {
   const { t } = useTranslation();
 
@@ -103,21 +101,5 @@ export default function WidgetShelf() {
         </li>
       </ul>
     </div>
-  );
-}
-
-export function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeWidth="1.6"
-      viewBox="0 0 16 16"
-    >
-      <path d={CHECK_PATH} />
-    </svg>
   );
 }
