@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 
+import { ARRANGE_FINAL_ORDER, slotsForOrder } from "../helpers/arrange";
 import { FILM_WIDGET_IDS, type FilmWidgetId } from "../helpers/film";
 import {
   GalleryCard,
@@ -14,14 +15,24 @@ import {
 
 export type FilmGridProps = {
   placed?: readonly FilmWidgetId[];
+  slots?: Record<FilmWidgetId, number>;
+  lifted?: FilmWidgetId | null;
 };
 
-export default function FilmGrid({ placed = FILM_WIDGET_IDS }: FilmGridProps) {
+const DEFAULT_SLOTS = slotsForOrder(ARRANGE_FINAL_ORDER);
+
+export default function FilmGrid({
+  placed = FILM_WIDGET_IDS,
+  slots = DEFAULT_SLOTS,
+  lifted = null,
+}: FilmGridProps) {
   const placedSet = new Set(placed);
-  const widgetProps = (id: FilmWidgetId, index: number) => ({
+  const widgetProps = (id: FilmWidgetId) => ({
     "data-film-widget": id,
+    "data-film-slot": slots[id],
+    "data-film-lifted": (lifted === id ? "true" : "false") as "true" | "false",
     "data-placed": (placedSet.has(id) ? "true" : "false") as "true" | "false",
-    style: { "--i": index } as CSSProperties,
+    style: { "--i": FILM_WIDGET_IDS.indexOf(id) } as CSSProperties,
   });
 
   return (
@@ -31,11 +42,11 @@ export default function FilmGrid({ placed = FILM_WIDGET_IDS }: FilmGridProps) {
       data-film-grid="true"
     >
       <ProfileCard />
-      <TextCard {...widgetProps("text", 0)} />
-      <LinksCard {...widgetProps("links", 1)} />
-      <ImageCard {...widgetProps("image", 2)} />
-      <GalleryCard {...widgetProps("gallery", 3)} />
-      <MusicCard {...widgetProps("spotify", 4)} />
+      <LinksCard {...widgetProps("links")} />
+      <TextCard {...widgetProps("text")} />
+      <MusicCard {...widgetProps("spotify")} />
+      <ImageCard {...widgetProps("image")} />
+      <GalleryCard {...widgetProps("gallery")} />
     </div>
   );
 }

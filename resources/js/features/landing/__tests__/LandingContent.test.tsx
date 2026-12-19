@@ -269,13 +269,20 @@ describe("landing scroll film", () => {
       expect(grid.match(/data-placed="true"/g) ?? []).toHaveLength(5);
       expect(grid).not.toContain('data-placed="false"');
 
-      const widgets = ["text", "links", "image", "gallery", "spotify"];
+      const widgets = ["links", "text", "spotify", "image", "gallery"];
       const positions = widgets.map((widget) =>
         grid.indexOf(`data-film-widget="${widget}"`),
       );
 
       expect(positions.every((position) => position > -1)).toBe(true);
       expect(positions).toEqual([...positions].sort((a, b) => a - b));
+
+      expect(markup).toMatch(
+        /<div[^>]*aria-hidden="true"[^>]*data-film-arrange-layer="true"/,
+      );
+      expect(markup).toMatch(
+        /<div[^>]*aria-hidden="true"[^>]*data-film-cursor="true"/,
+      );
     }
 
     for (const label of [

@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 
 export type MockCardProps = {
   "data-film-widget"?: string;
+  "data-film-slot"?: number;
+  "data-film-lifted"?: "true" | "false";
   "data-placed"?: "true" | "false";
   style?: CSSProperties;
 };
