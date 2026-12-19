@@ -330,6 +330,20 @@
       "dragWheel": "ou glisse la roue",
       "fixedModeHint": "Mode fixé pour ce thème"
     },
+    "playground": {
+      "title": "Essaie-le.",
+      "description": "Ajoute un widget, déplace-le, redimensionne-le : c'est exactement comme ça que ça marche.",
+      "add": "Ajouter un widget",
+      "reset": "Réinitialiser",
+      "remove": "Supprimer",
+      "resize": "Redimensionner",
+      "moveWidget": "Déplacer {{name}}",
+      "removeWidget": "Supprimer {{name}}",
+      "resizeWidget": "Redimensionner {{name}}",
+      "note": "Rien n'est enregistré, c'est juste pour essayer.",
+      "gridLabel": "Grille de démonstration des widgets",
+      "full": "La démo est pleine : 8 widgets maximum. Supprimez-en un pour en ajouter un autre."
+    },
     "preview": {
       "name": "Léa Le Sommer",
       "description": "Des pages qui ressemblent à leur propriétaire.",
