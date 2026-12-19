@@ -12,14 +12,14 @@ vi.mock("@inertiajs/react", () => ({
 }));
 
 import LandingContent from "@/features/landing/components/LandingContent";
-import ThemeDock from "@/features/landing/components/ThemeDock";
+import I18nProvider from "@/shared/components/I18nProvider";
 import {
   DEMO_THEME_IDS,
   INITIAL_DEMO_STATE,
+  ThemeDock,
   resolveDemoState,
   type DemoThemeId,
-} from "@/features/landing/helpers/demoThemes";
-import I18nProvider from "@/shared/components/I18nProvider";
+} from "@/features/theme-playground";
 
 function renderLanding({
   dashboardHref = null,

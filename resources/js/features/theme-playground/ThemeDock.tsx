@@ -15,7 +15,7 @@ import {
   DEMO_THEMES,
   themeSwatch,
   type DemoThemeId,
-} from "../helpers/demoThemes";
+} from "./helpers/demoThemes";
 
 export type ThemeDockProps = {
   themeId: DemoThemeId;
@@ -49,10 +49,10 @@ export default function ThemeDock({
   const { t } = useTranslation();
   const theme = getTheme(themeId);
   const tinNote = !tintable
-    ? t("landing.themeDemo.fixedPalette")
+    ? t("themePlayground.fixedPalette")
     : hue !== undefined
-      ? t("landing.themeDemo.customTint")
-      : t("landing.themeDemo.dragWheel");
+      ? t("themePlayground.customTint")
+      : t("themePlayground.dragWheel");
 
   return (
     <div className="landing-dock">
@@ -67,7 +67,7 @@ export default function ThemeDock({
             className="landing-bg-toggle"
             data-landing-bg-toggle="true"
             onClick={onToggleBackground}
-            title={t("landing.themeDemo.showBackgroundHint")}
+            title={t("themePlayground.showBackgroundHint")}
             type="button"
           >
             <svg
@@ -82,10 +82,10 @@ export default function ThemeDock({
               <path d="M1.3 7S3.4 3.3 7 3.3 12.7 7 12.7 7 10.6 10.7 7 10.7 1.3 7 1.3 7Z" />
               <circle cx="7" cy="7" r="1.7" />
             </svg>
-            {t("landing.themeDemo.showBackground")}
+            {t("themePlayground.showBackground")}
           </button>
           <div
-            aria-label={t("landing.themeDemo.modeGroupLabel")}
+            aria-label={t("themePlayground.modeGroupLabel")}
             className="landing-seg"
             role="group"
           >
@@ -94,9 +94,7 @@ export default function ThemeDock({
               data-landing-mode="light"
               disabled={fixedMode}
               onClick={() => onSelectMode("light")}
-              title={
-                fixedMode ? t("landing.themeDemo.fixedModeHint") : undefined
-              }
+              title={fixedMode ? t("themePlayground.fixedModeHint") : undefined}
               type="button"
             >
               <svg
@@ -117,9 +115,7 @@ export default function ThemeDock({
               data-landing-mode="dark"
               disabled={fixedMode}
               onClick={() => onSelectMode("dark")}
-              title={
-                fixedMode ? t("landing.themeDemo.fixedModeHint") : undefined
-              }
+              title={fixedMode ? t("themePlayground.fixedModeHint") : undefined}
               type="button"
             >
               <svg
@@ -139,7 +135,7 @@ export default function ThemeDock({
       </div>
 
       <div
-        aria-label={t("landing.themeDemo.themeGroupLabel")}
+        aria-label={t("themePlayground.themeGroupLabel")}
         className="landing-chips"
         role="group"
       >
@@ -163,9 +159,9 @@ export default function ThemeDock({
         ))}
         <span
           className="landing-chip-more"
-          title={t("landing.themeDemo.moreSoon")}
+          title={t("themePlayground.moreSoon")}
         >
-          {t("landing.themeDemo.more")}
+          {t("themePlayground.more")}
         </span>
       </div>
 
@@ -173,7 +169,7 @@ export default function ThemeDock({
         className={`landing-tint-row${tintable ? "" : " landing-tint-row-disabled"}`}
       >
         <span className="landing-tint-label">
-          {t("landing.themeDemo.tintLabel")}
+          {t("themePlayground.tintLabel")}
         </span>
         <div
           aria-label={t("theme.tintLabel")}

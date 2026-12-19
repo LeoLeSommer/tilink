@@ -2,16 +2,10 @@
 
 import { Link } from "@inertiajs/react";
 import { Sparkles } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isTintHue, type ThemeMode, type TintId } from "@/themes/themeTokens";
+import { ThemeDock, useThemePlayground } from "@/features/theme-playground";
 
-import {
-  INITIAL_DEMO_STATE,
-  resolveDemoState,
-  type DemoThemeId,
-} from "../helpers/demoThemes";
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import type { ShowcasePage } from "../types";
 import {
@@ -26,7 +20,6 @@ import LandingFooter from "./LandingFooter";
 import PremiumCallout from "./PremiumCallout";
 import ShowcaseSection from "./ShowcaseSection";
 import StepsSection from "./StepsSection";
-import ThemeDock from "./ThemeDock";
 import ThemePreview from "./ThemePreview";
 import WidgetPlayground from "./WidgetPlayground";
 import WidgetShelf from "./WidgetShelf";
@@ -46,40 +39,7 @@ export default function LandingContent({
 }: LandingContentProps) {
   const { t } = useTranslation();
   const cta = resolveLandingCta(dashboardHref);
-  const [demo, setDemo] = useState(INITIAL_DEMO_STATE);
-  const resolved = resolveDemoState(demo);
-
-  const selectTheme = (themeId: DemoThemeId) => {
-    setDemo((current) => ({ ...current, themeId }));
-  };
-
-  const selectTint = (tintId: TintId) => {
-    setDemo((current) => ({
-      ...current,
-      tintId,
-      tintTouched: true,
-      hue: null,
-    }));
-  };
-
-  const selectHue = (hue: number) => {
-    if (!isTintHue(hue)) {
-      return;
-    }
-
-    setDemo((current) => ({ ...current, hue, tintTouched: true }));
-  };
-
-  const selectMode = (mode: ThemeMode) => {
-    setDemo((current) => ({ ...current, mode }));
-  };
-
-  const toggleBackground = () => {
-    setDemo((current) => ({
-      ...current,
-      backgroundOnly: !current.backgroundOnly,
-    }));
-  };
+  const { state, resolved, actions } = useThemePlayground();
 
   return (
     <div className="landing-root">
@@ -132,12 +92,12 @@ export default function LandingContent({
                   <LandingTape className="landing-tape-2" />
                   <div className="landing-page-shell">
                     <ThemePreview
-                      backgroundOnly={demo.backgroundOnly}
+                      backgroundOnly={state.backgroundOnly}
                       colors={resolved.colors}
                       hue={resolved.resolvedTint.hue}
                       label={t("landing.hero.previewLabel")}
                       mode={resolved.resolvedMode}
-                      themeId={demo.themeId}
+                      themeId={state.themeId}
                       tintId={resolved.resolvedTint.tintId}
                     />
                   </div>
@@ -150,16 +110,16 @@ export default function LandingContent({
                 </div>
                 <ThemeDock
                   activeTintId={resolved.resolvedTint.tintId}
-                  backgroundOnly={demo.backgroundOnly}
+                  backgroundOnly={state.backgroundOnly}
                   fixedMode={resolved.fixedMode}
                   hue={resolved.resolvedTint.hue}
-                  onSelectHue={selectHue}
-                  onSelectMode={selectMode}
-                  onSelectTheme={selectTheme}
-                  onSelectTint={selectTint}
-                  onToggleBackground={toggleBackground}
+                  onSelectHue={actions.selectHue}
+                  onSelectMode={actions.selectMode}
+                  onSelectTheme={actions.selectTheme}
+                  onSelectTint={actions.selectTint}
+                  onToggleBackground={actions.toggleBackground}
                   resolvedMode={resolved.resolvedMode}
-                  themeId={demo.themeId}
+                  themeId={state.themeId}
                   tintable={resolved.tintable}
                 />
               </div>
