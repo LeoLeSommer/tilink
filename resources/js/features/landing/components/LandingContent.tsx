@@ -12,15 +12,26 @@ import {
   resolveDemoState,
   type DemoThemeId,
 } from "../helpers/demoThemes";
+import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
+import type { ShowcasePage } from "../types";
+import {
+  CheckIcon,
+  LandingButton,
+  LandingDoodle,
+  LandingScript,
+  LandingSticker,
+  LandingTape,
+} from "./chrome";
+import LandingFooter from "./LandingFooter";
+import PremiumCallout from "./PremiumCallout";
+import ShowcaseSection from "./ShowcaseSection";
+import StepsSection from "./StepsSection";
 import ThemeDock from "./ThemeDock";
 import ThemePreview from "./ThemePreview";
-import WidgetShelf, { CheckIcon } from "./WidgetShelf";
+import WidgetShelf from "./WidgetShelf";
+import WidgetShowcase from "./WidgetShowcase";
 
-export type ShowcasePage = {
-  slug: string;
-  name: string;
-  description: string;
-};
+export type { ShowcasePage } from "../types";
 
 export type LandingContentProps = {
   dashboardHref: string | null;
@@ -28,8 +39,12 @@ export type LandingContentProps = {
   showcase: ShowcasePage[];
 };
 
-export default function LandingContent({ dashboardHref }: LandingContentProps) {
+export default function LandingContent({
+  dashboardHref,
+  showcase,
+}: LandingContentProps) {
   const { t } = useTranslation();
+  const cta = resolveLandingCta(dashboardHref);
   const [demo, setDemo] = useState(INITIAL_DEMO_STATE);
   const resolved = resolveDemoState(demo);
 
@@ -66,130 +81,97 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
   };
 
   return (
-    <main className="landing-root">
-      <section aria-labelledby="landing-hero-title" className="landing-hero">
-        <div className="landing-shell">
-          <div className="landing-topbar">
-            <Link className="landing-premium-link" href="/premium">
-              <Sparkles aria-hidden="true" className="landing-premium-icon" />
-              {t("landing.premium")}
-            </Link>
-          </div>
-          <div className="landing-wrap">
-            <div className="landing-copy">
-              <h1 className="landing-display" id="landing-hero-title">
-                <span className="landing-display-line">
-                  {t("landing.hero.titleLine1")}
-                </span>
-                <span className="landing-display-line">
-                  {t("landing.hero.titleLine2")}
-                </span>
-                <span className="landing-display-line">
-                  <span className="landing-script">
-                    {t("landing.hero.titleScript")}
+    <div className="landing-root">
+      <main className="landing-main">
+        <section aria-labelledby="landing-hero-title" className="landing-hero">
+          <div className="landing-shell">
+            <div className="landing-topbar">
+              <Link className="landing-premium-link" href="/premium">
+                <Sparkles aria-hidden="true" className="landing-premium-icon" />
+                {t("landing.premium")}
+              </Link>
+            </div>
+            <div className="landing-wrap">
+              <div className="landing-copy">
+                <h1 className="landing-display" id="landing-hero-title">
+                  <span className="landing-display-line">
+                    {t("landing.hero.titleLine1")}
                   </span>
-                </span>
-              </h1>
-              <svg
-                aria-hidden="true"
-                className="landing-doodle"
-                fill="none"
-                viewBox="0 0 320 12"
-              >
-                <path
-                  d="M3 8.5C48 3 96 3 142 6.2c46 3.2 92-2.4 132-1.2 18 .5 32 2 42 3.4"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="2.4"
-                />
-                <path
-                  d="M36 11c52-2.6 105-2.1 158-.4"
-                  opacity=".45"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="1.4"
-                />
-              </svg>
-              <p className="landing-lede">{t("landing.hero.lede")}</p>
-              <div className="landing-cta-row">
-                <Link
-                  className="landing-btn landing-btn-primary"
-                  href={dashboardHref ?? "/login"}
-                >
-                  {t(dashboardHref ? "landing.cta.mine" : "landing.cta.create")}
-                  <svg
-                    aria-hidden="true"
-                    className="landing-btn-arrow"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="1.8"
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M3 8h10M8.6 3.6 13 8l-4.4 4.4" />
-                  </svg>
-                </Link>
-                {dashboardHref === null ? (
-                  <Link className="landing-btn landing-btn-ghost" href="/login">
-                    {t("landing.cta.signIn")}
-                  </Link>
-                ) : null}
-              </div>
-              <p className="landing-micro">
-                <CheckIcon className="landing-micro-check" />
-                {t("landing.hero.micro")}
-              </p>
-              <WidgetShelf />
-            </div>
-
-            <div className="landing-stage">
-              <div className="landing-print">
-                <span
-                  aria-hidden="true"
-                  className="landing-tape landing-tape-1"
-                />
-                <span
-                  aria-hidden="true"
-                  className="landing-tape landing-tape-2"
-                />
-                <div className="landing-page-shell">
-                  <ThemePreview
-                    backgroundOnly={demo.backgroundOnly}
-                    colors={resolved.colors}
-                    hue={resolved.resolvedTint.hue}
-                    label={t("landing.hero.previewLabel")}
-                    mode={resolved.resolvedMode}
-                    themeId={demo.themeId}
-                    tintId={resolved.resolvedTint.tintId}
-                  />
+                  <span className="landing-display-line">
+                    {t("landing.hero.titleLine2")}
+                  </span>
+                  <span className="landing-display-line">
+                    <LandingScript>
+                      {t("landing.hero.titleScript")}
+                    </LandingScript>
+                  </span>
+                </h1>
+                <LandingDoodle />
+                <p className="landing-lede">{t("landing.hero.lede")}</p>
+                <div className="landing-cta-row">
+                  <LandingButton arrow href={cta.href}>
+                    {t(cta.labelKey)}
+                  </LandingButton>
+                  {dashboardHref === null ? (
+                    <LandingButton href={GUEST_SIGN_IN_HREF} variant="ghost">
+                      {t("landing.cta.signIn")}
+                    </LandingButton>
+                  ) : null}
                 </div>
-                <span className="landing-sticker landing-sticker-real">
-                  <CheckIcon className="landing-sticker-check" />
-                  {t("landing.hero.stickerReal")}
-                </span>
-                <span className="landing-sticker landing-sticker-moods">
-                  {t("landing.hero.stickerMoods")}
-                </span>
+                <p className="landing-micro">
+                  <CheckIcon className="landing-micro-check" />
+                  {t("landing.hero.micro")}
+                </p>
+                <WidgetShelf />
               </div>
-              <ThemeDock
-                activeTintId={resolved.resolvedTint.tintId}
-                backgroundOnly={demo.backgroundOnly}
-                fixedMode={resolved.fixedMode}
-                hue={resolved.resolvedTint.hue}
-                onSelectHue={selectHue}
-                onSelectMode={selectMode}
-                onSelectTheme={selectTheme}
-                onSelectTint={selectTint}
-                onToggleBackground={toggleBackground}
-                resolvedMode={resolved.resolvedMode}
-                themeId={demo.themeId}
-                tintable={resolved.tintable}
-              />
+
+              <div className="landing-stage">
+                <div className="landing-print">
+                  <LandingTape className="landing-tape-1" />
+                  <LandingTape className="landing-tape-2" />
+                  <div className="landing-page-shell">
+                    <ThemePreview
+                      backgroundOnly={demo.backgroundOnly}
+                      colors={resolved.colors}
+                      hue={resolved.resolvedTint.hue}
+                      label={t("landing.hero.previewLabel")}
+                      mode={resolved.resolvedMode}
+                      themeId={demo.themeId}
+                      tintId={resolved.resolvedTint.tintId}
+                    />
+                  </div>
+                  <LandingSticker check className="landing-sticker-real">
+                    {t("landing.hero.stickerReal")}
+                  </LandingSticker>
+                  <LandingSticker className="landing-sticker-moods">
+                    {t("landing.hero.stickerMoods")}
+                  </LandingSticker>
+                </div>
+                <ThemeDock
+                  activeTintId={resolved.resolvedTint.tintId}
+                  backgroundOnly={demo.backgroundOnly}
+                  fixedMode={resolved.fixedMode}
+                  hue={resolved.resolvedTint.hue}
+                  onSelectHue={selectHue}
+                  onSelectMode={selectMode}
+                  onSelectTheme={selectTheme}
+                  onSelectTint={selectTint}
+                  onToggleBackground={toggleBackground}
+                  resolvedMode={resolved.resolvedMode}
+                  themeId={demo.themeId}
+                  tintable={resolved.tintable}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        <WidgetShowcase />
+        <ShowcaseSection showcase={showcase} />
+        <StepsSection />
+        <PremiumCallout />
+      </main>
+      <LandingFooter dashboardHref={dashboardHref} />
+    </div>
   );
 }
