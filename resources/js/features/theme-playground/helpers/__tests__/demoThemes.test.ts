@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   INITIAL_DEMO_STATE,
   resolveDemoState,
-} from "@/features/landing/helpers/demoThemes";
+} from "@/features/theme-playground";
 import { deriveHueTint, resolveThemeColors } from "@/themes/themeTokens";
 
-describe("landing demo theme state", () => {
+describe("theme playground demo state", () => {
   it("starts on Basic, sage and light with the theme-default tint", () => {
     const resolved = resolveDemoState(INITIAL_DEMO_STATE);
 

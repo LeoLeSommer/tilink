@@ -317,19 +317,6 @@
         "bandcampSub": "Bandcamp · 4 titres"
       }
     },
-    "themeDemo": {
-      "themeGroupLabel": "Thème de la page",
-      "modeGroupLabel": "Mode d'affichage",
-      "tintLabel": "Teinte",
-      "showBackground": "Voir le fond",
-      "showBackgroundHint": "Masquer les widgets pour voir le fond du thème en entier",
-      "more": "+ d'autres thèmes",
-      "moreSoon": "D'autres thèmes arrivent bientôt.",
-      "fixedPalette": "Palette fixe sur ce thème",
-      "customTint": "Teinte libre",
-      "dragWheel": "ou glisse la roue",
-      "fixedModeHint": "Mode fixé pour ce thème"
-    },
     "playground": {
       "title": "Essaie-le.",
       "description": "Ajoute un widget, déplace-le, redimensionne-le : c'est exactement comme ça que ça marche.",
@@ -389,6 +376,19 @@
       "description": "Thèmes premium, statistiques de la page et encore plus de personnalisation.",
       "cta": "Découvrir Premium"
     }
+  },
+  "themePlayground": {
+    "themeGroupLabel": "Thème de la page",
+    "modeGroupLabel": "Mode d'affichage",
+    "tintLabel": "Teinte",
+    "showBackground": "Voir le fond",
+    "showBackgroundHint": "Masquer les widgets pour voir le fond du thème en entier",
+    "more": "+ d'autres thèmes",
+    "moreSoon": "D'autres thèmes arrivent bientôt.",
+    "fixedPalette": "Palette fixe sur ce thème",
+    "customTint": "Teinte libre",
+    "dragWheel": "ou glisse la roue",
+    "fixedModeHint": "Mode fixé pour ce thème"
   },
   "login": {
     "title": "Connectez-vous",

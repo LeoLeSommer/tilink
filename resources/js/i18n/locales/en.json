@@ -317,19 +317,6 @@
         "bandcampSub": "Bandcamp · 4 tracks"
       }
     },
-    "themeDemo": {
-      "themeGroupLabel": "Page theme",
-      "modeGroupLabel": "Display mode",
-      "tintLabel": "Tint",
-      "showBackground": "Show background",
-      "showBackgroundHint": "Hide the widgets to see the whole theme background",
-      "more": "+ more themes",
-      "moreSoon": "More themes are on the way.",
-      "fixedPalette": "Fixed palette for this theme",
-      "customTint": "Custom tint",
-      "dragWheel": "or drag the wheel",
-      "fixedModeHint": "Mode is fixed for this theme"
-    },
     "playground": {
       "title": "Try it yourself.",
       "description": "Add a widget, drag it around, resize it — that's exactly how it works.",
@@ -389,6 +376,19 @@
       "description": "Premium themes, page stats and even more personalisation.",
       "cta": "Discover Premium"
     }
+  },
+  "themePlayground": {
+    "themeGroupLabel": "Page theme",
+    "modeGroupLabel": "Display mode",
+    "tintLabel": "Tint",
+    "showBackground": "Show background",
+    "showBackgroundHint": "Hide the widgets to see the whole theme background",
+    "more": "+ more themes",
+    "moreSoon": "More themes are on the way.",
+    "fixedPalette": "Fixed palette for this theme",
+    "customTint": "Custom tint",
+    "dragWheel": "or drag the wheel",
+    "fixedModeHint": "Mode is fixed for this theme"
   },
   "login": {
     "title": "Sign in",

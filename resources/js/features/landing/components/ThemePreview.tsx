@@ -12,7 +12,7 @@ import {
 } from "@/themes/themeTokens";
 import { useThemeUi } from "@/themes/themeUi";
 
-import type { DemoThemeId } from "../helpers/demoThemes";
+import type { DemoThemeId } from "@/features/theme-playground";
 import PreviewMockPage from "./PreviewMockPage";
 
 export type ThemePreviewProps = {
