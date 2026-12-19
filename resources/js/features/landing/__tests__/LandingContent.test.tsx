@@ -249,6 +249,76 @@ describe("landing scroll film", () => {
       "data-landing-compact-cta",
     );
   });
+
+  it("shows the full film grid with the five mock widgets in both locales", () => {
+    const english = decode(renderLanding({ locale: "en" }));
+    const french = decode(renderLanding({ locale: "fr" }));
+
+    for (const markup of [english, french]) {
+      expect(markup).not.toContain("<iframe");
+      expect(markup).toContain("landing-film-preview-hero");
+      expect(markup).toContain("landing-film-preview-canvas");
+      expect(markup.match(/landing-preview-grid/g) ?? []).toHaveLength(2);
+
+      const grid = markup.slice(markup.indexOf('data-film-grid="true"'));
+
+      expect(grid).toContain("landing-profile-name");
+      expect(grid).toContain("landing-profile-desc");
+      expect(grid).toContain("landing-profile-handle");
+      expect(grid).toContain("landing-profile-avatar");
+      expect(grid.match(/data-placed="true"/g) ?? []).toHaveLength(5);
+      expect(grid).not.toContain('data-placed="false"');
+
+      const widgets = ["text", "links", "image", "gallery", "spotify"];
+      const positions = widgets.map((widget) =>
+        grid.indexOf(`data-film-widget="${widget}"`),
+      );
+
+      expect(positions.every((position) => position > -1)).toBe(true);
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    }
+
+    for (const label of [
+      "Léa Le Sommer",
+      "Pages that look like their owner.",
+      "tilink.app/lea",
+      "Welcome",
+      "A corner of the web all mine.",
+      "Design, code, smoked tea",
+      "Links",
+      "Portfolio",
+      "GitHub",
+      "Letter",
+      "Photo",
+      "A corner of home",
+      "Gallery",
+      "Summer 2026",
+      "Spotify",
+      "Sunset",
+      "Petit Biscuit",
+    ]) {
+      expect(english).toContain(label);
+    }
+
+    for (const label of [
+      "Léa Le Sommer",
+      "Des pages qui ressemblent à leur propriétaire.",
+      "tilink.app/lea",
+      "Bienvenue",
+      "Un coin du web rien qu'à moi.",
+      "Liens",
+      "Lettre",
+      "Photo",
+      "Un coin de chez moi",
+      "Galerie",
+      "Été 2026",
+      "Spotify",
+      "Sunset",
+      "Petit Biscuit",
+    ]) {
+      expect(french).toContain(label);
+    }
+  });
 });
 
 describe("landing footer", () => {

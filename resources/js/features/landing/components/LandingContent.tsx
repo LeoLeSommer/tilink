@@ -10,10 +10,13 @@ import { useThemePlayground } from "@/features/theme-playground";
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import {
   FILM_CHAPTERS,
+  FILM_WIDGET_IDS,
   chapterProgress,
+  placedWidgets,
   resolveFilmStep,
   type FilmBlock,
   type FilmStep,
+  type FilmWidgetId,
 } from "../helpers/film";
 import type { ShowcasePage } from "../types";
 import {
@@ -22,8 +25,9 @@ import {
   LandingDoodle,
   LandingScript,
 } from "./chrome";
-import FilmCanvas from "./FilmCanvas";
+import FilmGrid from "./FilmGrid";
 import LandingFooter from "./LandingFooter";
+import PreviewMockPage from "./PreviewMockPage";
 import ThemePreview from "./ThemePreview";
 
 export type { ShowcasePage } from "../types";
@@ -47,6 +51,9 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState<FilmStep>("hero");
   const [compactCta, setCompactCta] = useState(false);
+  const [placed, setPlaced] = useState<FilmWidgetId[]>(() => [
+    ...FILM_WIDGET_IDS,
+  ]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -60,6 +67,7 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
     const update = () => {
       frame = 0;
 
+      let gridProgress = 0;
       const blocks: FilmBlock[] = [];
       const hero = root.querySelector<HTMLElement>(".landing-hero");
 
@@ -83,16 +91,26 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
         }
 
         const rect = element.getBoundingClientRect();
+        const progress = chapterProgress(rect.top, rect.height);
+
+        if (chapter === "grid") {
+          gridProgress = progress;
+        }
 
         blocks.push({ step: chapter, top: rect.top, bottom: rect.bottom });
         root.style.setProperty(
           `--film-${chapter}-progress`,
-          chapterProgress(rect.top, rect.height).toFixed(4),
+          progress.toFixed(4),
         );
       }
 
       setActiveStep(resolveFilmStep(blocks, window.innerHeight));
       setCompactCta(hero ? hero.getBoundingClientRect().bottom <= 0 : false);
+      setPlaced((previous) => {
+        const next = placedWidgets(gridProgress);
+
+        return previous.length === next.length ? previous : next;
+      });
     };
 
     const requestUpdate = () => {
@@ -207,9 +225,14 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
                   themeId={state.themeId}
                   tintId={resolved.resolvedTint.tintId}
                 >
-                  {activeStep === "hero" ? undefined : (
-                    <FilmCanvas step={activeStep} />
-                  )}
+                  <div className="landing-film-preview">
+                    <div className="landing-film-preview-hero">
+                      <PreviewMockPage backgroundOnly={state.backgroundOnly} />
+                    </div>
+                    <div className="landing-film-preview-canvas">
+                      <FilmGrid placed={placed} />
+                    </div>
+                  </div>
                 </ThemePreview>
               </div>
             </div>
