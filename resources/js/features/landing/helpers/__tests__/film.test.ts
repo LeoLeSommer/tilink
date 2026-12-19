@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   chapterProgress,
   clamp,
+  FILM_WIDGET_IDS,
+  placedWidgets,
   resolveFilmStep,
   type FilmBlock,
 } from "@/features/landing/helpers/film";
@@ -35,6 +37,68 @@ describe("chapterProgress", () => {
     expect(clamp(-1, 0, 1)).toBe(0);
     expect(clamp(0.4, 0, 1)).toBe(0.4);
     expect(clamp(2, 0, 1)).toBe(1);
+  });
+});
+
+describe("placedWidgets", () => {
+  it("starts empty and fills the five widgets in order", () => {
+    expect(placedWidgets(0)).toEqual([]);
+    expect(placedWidgets(-0.5)).toEqual([]);
+    expect(placedWidgets(1)).toEqual(FILM_WIDGET_IDS);
+    expect(placedWidgets(1)).toEqual([
+      "text",
+      "links",
+      "image",
+      "gallery",
+      "spotify",
+    ]);
+    expect(placedWidgets(2)).toEqual(FILM_WIDGET_IDS);
+  });
+
+  it("places one widget per threshold", () => {
+    expect(placedWidgets(0.14)).toEqual([]);
+    expect(placedWidgets(0.15)).toEqual(["text"]);
+    expect(placedWidgets(0.29)).toEqual(["text"]);
+    expect(placedWidgets(0.3)).toEqual(["text", "links"]);
+    expect(placedWidgets(0.45)).toEqual(["text", "links", "image"]);
+    expect(placedWidgets(0.6)).toEqual(["text", "links", "image", "gallery"]);
+    expect(placedWidgets(0.75)).toEqual([
+      "text",
+      "links",
+      "image",
+      "gallery",
+      "spotify",
+    ]);
+  });
+
+  it("is monotonic and yields the reverse when scrolling back", () => {
+    const forward = [0, 0.2, 0.4, 0.62, 0.8, 1].map((progress) =>
+      placedWidgets(progress),
+    );
+
+    for (let index = 1; index < forward.length; index += 1) {
+      expect(forward[index].slice(0, forward[index - 1].length)).toEqual(
+        forward[index - 1],
+      );
+      expect(forward[index].length).toBeGreaterThanOrEqual(
+        forward[index - 1].length,
+      );
+    }
+
+    const backward = [1, 0.8, 0.62, 0.4, 0.2, 0].map((progress) =>
+      placedWidgets(progress),
+    );
+
+    expect(backward).toEqual([...forward].reverse());
+    expect(placedWidgets(0.8)).toEqual([
+      "text",
+      "links",
+      "image",
+      "gallery",
+      "spotify",
+    ]);
+    expect(placedWidgets(0.62)).toEqual(["text", "links", "image", "gallery"]);
+    expect(placedWidgets(0.2)).toEqual(["text"]);
   });
 });
 
