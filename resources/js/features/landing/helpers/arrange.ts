@@ -194,7 +194,7 @@ export function arrangeState(progress: number): ArrangeState {
         phase: "drag",
         move: move.id,
         order: move.order,
-        slots: { ...previousSlots, [move.widget]: move.targetSlot },
+        slots: previousSlots,
         dragged: move.widget,
         targetSlot: move.targetSlot,
         cursor: cursor(true, "grabbing", move.widget, point),

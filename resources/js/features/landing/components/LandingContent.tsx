@@ -72,7 +72,6 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
   const cta = resolveLandingCta(dashboardHref);
   const { state, resolved } = useThemePlayground();
   const rootRef = useRef<HTMLDivElement>(null);
-  const arrangeRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState<FilmStep>("hero");
   const [compactCta, setCompactCta] = useState(false);
   const [placed, setPlaced] = useState<FilmWidgetId[]>(() => [
@@ -145,16 +144,14 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
 
       const nextArrange = arrangeState(arrangeProgress);
 
-      if (arrangeRef.current) {
-        arrangeRef.current.style.setProperty(
-          "--film-cursor-x",
-          nextArrange.cursor.x.toFixed(4),
-        );
-        arrangeRef.current.style.setProperty(
-          "--film-cursor-y",
-          nextArrange.cursor.y.toFixed(4),
-        );
-      }
+      root.style.setProperty(
+        "--film-cursor-x",
+        nextArrange.cursor.x.toFixed(4),
+      );
+      root.style.setProperty(
+        "--film-cursor-y",
+        nextArrange.cursor.y.toFixed(4),
+      );
 
       const nextArrangeKey = arrangeKey(nextArrange);
 
@@ -291,13 +288,6 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
                         className="landing-film-arrange-layer"
                         data-film-arrange-layer="true"
                         data-film-arrange-phase={arrange.phase}
-                        ref={arrangeRef}
-                        style={
-                          {
-                            "--film-cursor-x": arrange.cursor.x.toFixed(4),
-                            "--film-cursor-y": arrange.cursor.y.toFixed(4),
-                          } as CSSProperties
-                        }
                       >
                         {arrange.targetSlot === null ? null : (
                           <div

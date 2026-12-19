@@ -70,7 +70,7 @@ describe("FilmGrid", () => {
     const markup = renderGrid(undefined, state.slots, state.dragged);
 
     expect(markup).toMatch(
-      /data-film-widget="links" data-film-slot="0" data-film-lifted="true"/,
+      /data-film-widget="links" data-film-slot="1" data-film-lifted="true"/,
     );
     expect(markup).toMatch(
       /data-film-widget="text" data-film-slot="0" data-film-lifted="false"/,

@@ -63,9 +63,7 @@ describe("arrangeState", () => {
     expect(drag.order).toEqual(AFTER_MOVE_1);
     expect(drag.dragged).toBe("links");
     expect(drag.targetSlot).toBe(0);
-    expect(drag.slots.links).toBe(0);
-    expect(drag.slots.text).toBe(0);
-    expect(drag.slots.image).toBe(2);
+    expect(drag.slots).toEqual(slotsForOrder(INITIAL));
     expect(drag.cursor.state).toBe("grabbing");
 
     const drop = arrangeState(0.45);
@@ -106,7 +104,7 @@ describe("arrangeState", () => {
     expect(drag.order).toEqual(FINAL);
     expect(drag.dragged).toBe("spotify");
     expect(drag.targetSlot).toBe(2);
-    expect(drag.slots.spotify).toBe(2);
+    expect(drag.slots).toEqual(slotsForOrder(AFTER_MOVE_1));
     expect(drag.cursor.state).toBe("grabbing");
     expect(drag.cursor.labelWidget).toBe("spotify");
 
