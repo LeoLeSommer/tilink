@@ -3021,7 +3021,8 @@
   transform: rotate(2deg) scale(1.05);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--border) 90%, transparent),
-    0 2.6cqw 5.2cqw -1.8cqw color-mix(in srgb, var(--shadow) 55%, transparent);
+    0 2.6cqw 5.2cqw -1.8cqw
+      color-mix(in srgb, var(--foreground) 30%, transparent);
   transition:
     transform 0.2s ease-out,
     box-shadow 0.2s ease-out,
@@ -3039,14 +3040,9 @@
 }
 
 .landing-film-arrange-target {
-  border: 0.35cqw dashed
-    color-mix(in srgb, var(--card-accent, var(--accent)) 62%, transparent);
+  border: 0.35cqw dashed color-mix(in srgb, var(--primary) 70%, transparent);
   border-radius: 3.4cqw;
-  background: color-mix(
-    in srgb,
-    var(--card-accent, var(--accent)) 12%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .landing-film-cursor {
@@ -3076,7 +3072,7 @@
   height: 2.6cqw;
   flex: none;
   filter: drop-shadow(
-    0 0.3cqw 0.5cqw color-mix(in srgb, var(--shadow) 45%, transparent)
+    0 0.3cqw 0.5cqw color-mix(in srgb, var(--foreground) 35%, transparent)
   );
 }
 
@@ -3110,7 +3106,8 @@
   background: var(--card);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--border) 90%, transparent),
-    0 0.9cqw 2.2cqw -1.2cqw color-mix(in srgb, var(--shadow) 45%, transparent);
+    0 0.9cqw 2.2cqw -1.2cqw
+      color-mix(in srgb, var(--foreground) 30%, transparent);
   color: var(--card-foreground);
   font-size: 1.65cqw;
   font-weight: 650;
