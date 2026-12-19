@@ -296,6 +296,20 @@
       "stickerMoods": "themes for every mood",
       "previewLabel": "Live preview of a Tilink page"
     },
+    "film": {
+      "grid": {
+        "title": "A widget grid for everything you make.",
+        "body": "Text, links, photos, music, videos: set down whatever you want, at your own pace. No template, no hidden menu — just building blocks that fit together."
+      },
+      "arrange": {
+        "title": "Reorder your grid however you like.",
+        "body": "Grab a widget, move it, drop it: the grid rearranges around it. Your page, your layout."
+      },
+      "themes": {
+        "title": "Themes to express your vibe.",
+        "body": "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS."
+      }
+    },
     "widgets": {
       "label": "Your widgets",
       "title": "A widget for everything you love.",

@@ -13,13 +13,6 @@ vi.mock("@inertiajs/react", () => ({
 
 import LandingContent from "@/features/landing/components/LandingContent";
 import I18nProvider from "@/shared/components/I18nProvider";
-import {
-  DEMO_THEME_IDS,
-  INITIAL_DEMO_STATE,
-  ThemeDock,
-  resolveDemoState,
-  type DemoThemeId,
-} from "@/features/theme-playground";
 
 function renderLanding({
   dashboardHref = null,
@@ -41,47 +34,23 @@ function renderLanding({
   );
 }
 
-function renderDock(themeId: DemoThemeId, locale: "en" | "fr" = "en"): string {
-  const resolved = resolveDemoState({ ...INITIAL_DEMO_STATE, themeId });
-
-  return renderToStaticMarkup(
-    <I18nProvider locale={locale}>
-      <ThemeDock
-        activeTintId={resolved.resolvedTint.tintId}
-        backgroundOnly={false}
-        fixedMode={resolved.fixedMode}
-        hue={resolved.resolvedTint.hue}
-        onSelectHue={vi.fn()}
-        onSelectMode={vi.fn()}
-        onSelectTheme={vi.fn()}
-        onSelectTint={vi.fn()}
-        onToggleBackground={vi.fn()}
-        resolvedMode={resolved.resolvedMode}
-        themeId={themeId}
-        tintable={resolved.tintable}
-      />
-    </I18nProvider>,
-  );
-}
-
-function buttonTag(markup: string, attribute: string): string {
-  const match = markup.match(new RegExp(`<button[^>]*${attribute}[^>]*>`));
-
-  expect(match, attribute).not.toBeNull();
-
-  return match![0];
-}
-
-function tintButtons(markup: string): string[] {
-  return Array.from(
-    markup.matchAll(/<button[^>]*data-landing-tint="[^"]+"[^>]*>/g),
-    (match) => match[0],
-  );
+function decode(markup: string): string {
+  return markup.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
 }
 
 function heroSection(markup: string): string {
   const match = markup.match(
     /<section[^>]*class="landing-hero"[^>]*>[\s\S]*?<\/section>/,
+  );
+
+  expect(match).not.toBeNull();
+
+  return match![0];
+}
+
+function footer(markup: string): string {
+  const match = markup.match(
+    /<footer[^>]*data-landing-footer="true"[^>]*>[\s\S]*?<\/footer>/,
   );
 
   expect(match).not.toBeNull();
@@ -135,12 +104,8 @@ describe("landing hero CTAs", () => {
   });
 });
 
-function decode(markup: string): string {
-  return markup.replaceAll("&#x27;", "'");
-}
-
-describe("landing hero copy and widget shelf", () => {
-  it("renders the pinned hero copy and the widget shelf in both locales", () => {
+describe("landing hero copy and lightened hero", () => {
+  it("renders the headline, lede, micro line and preview in both locales", () => {
     const english = decode(renderLanding({ locale: "en" }));
 
     expect(english).not.toContain("landing-eyebrow");
@@ -152,23 +117,7 @@ describe("landing hero copy and widget shelf", () => {
       "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
     );
     expect(english).toContain("Free to start · nothing to install");
-    expect(english).toContain("This is a real page · change the theme");
-    expect(english).toContain("themes for every mood");
-    expect(english).toContain("Your widgets");
-    expect(english.match(/class="landing-wtile"/g) ?? []).toHaveLength(9);
-    for (const tile of [
-      "Text",
-      "Links",
-      "Images",
-      "Videos",
-      "YouTube",
-      "Spotify",
-      "Bandcamp",
-      "Apple Music",
-      "Deezer",
-    ]) {
-      expect(english).toContain(`>${tile}<`);
-    }
+    expect(english).toContain("Live preview of a Tilink page");
 
     const french = decode(renderLanding({ locale: "fr" }));
 
@@ -181,130 +130,162 @@ describe("landing hero copy and widget shelf", () => {
       "Liens, photos, musique, vidéos : assemble tes widgets comme un collage, choisis un thème qui te ressemble, et partage juste un lien.",
     );
     expect(french).toContain("Gratuit pour commencer · aucune installation");
-    expect(french).toContain("C'est une vraie page · change le thème");
-    expect(french).toContain("des thèmes pour tous les goûts");
-    expect(french).toContain("Tes widgets");
-    for (const tile of [
-      "Texte",
-      "Liens",
-      "Images",
-      "Vidéos",
-      "YouTube",
-      "Spotify",
-      "Bandcamp",
-      "Apple Music",
-      "Deezer",
-    ]) {
-      expect(french).toContain(`>${tile}<`);
+    expect(french).toContain("Aperçu vivant d'une page Tilink");
+  });
+
+  it("drops tapes, stickers, the widget shelf and the theme dock from the hero", () => {
+    for (const locale of ["en", "fr"] as const) {
+      const markup = renderLanding({ locale });
+
+      expect(markup).not.toContain("landing-tape");
+      expect(markup).not.toContain("landing-sticker");
+      expect(markup).not.toContain("landing-shelf");
+      expect(markup).not.toContain("landing-dock");
+      expect(markup).not.toContain("data-landing-theme=");
+      expect(markup).not.toContain("data-landing-mode=");
+      expect(markup).not.toContain("data-landing-tint=");
     }
   });
-});
 
-describe("landing theme demo", () => {
-  it("renders the curated theme pack, the more-themes label and the default preview scope", () => {
-    const markup = renderLanding({ locale: "en" });
-    const positions = DEMO_THEME_IDS.map((themeId) =>
-      markup.indexOf(`data-landing-theme="${themeId}"`),
-    );
-
-    expect(positions.every((position) => position >= 0)).toBe(true);
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(markup).toContain(">Basic<");
-    expect(markup).toContain(">Stripes<");
-    expect(markup).toContain(">Aquarelle<");
-    expect(markup).toContain(">Cloud<");
-    expect(markup).toContain(">Hippie<");
-    expect(markup).toContain(">Sakura<");
-    expect(markup).toContain("+ more themes");
-
-    const french = decode(renderLanding({ locale: "fr" }));
-
-    expect(french).toContain(">Nuage<");
-    expect(french).toContain("+ d'autres thèmes");
-
-    expect(markup.match(/page-theme/g) ?? []).toHaveLength(1);
-    expect(markup.match(/data-theme=/g) ?? []).toHaveLength(1);
-    expect(markup.match(/data-mode=/g) ?? []).toHaveLength(1);
-    expect(markup.match(/data-tint=/g) ?? []).toHaveLength(1);
-    expect(markup).toMatch(
-      /class="page-theme landing-preview"[^>]*data-landing-preview="true"[^>]*data-mode="light"[^>]*data-theme="basic"[^>]*data-tint="sage"/,
-    );
-
-    const outsidePreview = markup.replace(
-      /<div[^>]*data-landing-preview="true"[^>]*>/,
-      "",
-    );
-
-    expect(outsidePreview).not.toContain("page-theme");
-    expect(outsidePreview).not.toContain("data-theme=");
-    expect(outsidePreview).not.toContain("data-tint=");
-    expect(outsidePreview).not.toContain("data-mode=");
-  });
-
-  it("renders a filled framed preview in the default state", () => {
+  it("renders the framed mock page preview by default", () => {
     const markup = renderLanding({ locale: "en" });
 
     expect(markup).toContain('role="img"');
-    expect(markup).toContain("Live preview of a Tilink page");
+    expect(markup).toContain('data-landing-preview="true"');
     expect(markup).toContain("landing-preview-grid");
     expect(markup).toContain("Léa Le Sommer");
     expect(markup).toContain("A corner of the web all mine.");
     expect(markup).toContain("Sunset");
     expect(markup).toContain("Summer 2026");
-    expect(buttonTag(markup, 'data-landing-theme="basic"')).toContain(
-      'aria-pressed="true"',
-    );
-    expect(buttonTag(markup, 'data-landing-mode="light"')).toContain(
-      'aria-pressed="true"',
-    );
-    expect(buttonTag(markup, 'data-landing-tint="sage"')).toContain(
-      'aria-pressed="true"',
+    expect(markup.match(/data-landing-preview="true"/g) ?? []).toHaveLength(1);
+    expect(markup).not.toContain("data-film-canvas");
+  });
+});
+
+describe("landing scroll film", () => {
+  it("emits the film contract and all chapter copy in order in English", () => {
+    const markup = decode(renderLanding({ locale: "en" }));
+    const film = markup.indexOf('data-landing-film="true"');
+
+    expect(film).toBeGreaterThan(-1);
+    expect(markup).toContain('data-active-step="hero"');
+    expect(markup).toContain("--film-grid-progress");
+    expect(markup).toContain("--film-arrange-progress");
+    expect(markup).toContain("--film-themes-progress");
+
+    const markers = [
+      'data-film-step="grid"',
+      'data-film-step="arrange"',
+      'data-film-step="themes"',
+    ];
+    const positions = markers.map((marker) => markup.indexOf(marker));
+
+    expect(positions.every((position) => position > film)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+
+    const chapters = [
+      [
+        "A widget grid for everything you make.",
+        "Text, links, photos, music, videos: set down whatever you want, at your own pace. No template, no hidden menu — just building blocks that fit together.",
+      ],
+      [
+        "Reorder your grid however you like.",
+        "Grab a widget, move it, drop it: the grid rearranges around it. Your page, your layout.",
+      ],
+      [
+        "Themes to express your vibe.",
+        "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS.",
+      ],
+    ];
+
+    for (const [title, body] of chapters) {
+      expect(markup).toContain(title);
+      expect(markup).toContain(body);
+    }
+  });
+
+  it("renders the exact French chapter copy", () => {
+    const markup = decode(renderLanding({ locale: "fr" }));
+
+    for (const [title, body] of [
+      [
+        "Une grille de widgets pour partager tes créations.",
+        "Texte, liens, photos, musique, vidéos : pose ce que tu veux, à ton rythme. Pas de template, pas de menu caché — juste des briques qui s'assemblent.",
+      ],
+      [
+        "Réordonne ta grille comme tu le sens.",
+        "Attrape un widget, déplace-le, lâche-le : la grille se réorganise autour de lui. Ta page, ta mise en page.",
+      ],
+      [
+        "Des thèmes pour exprimer ta vibe.",
+        "Clair ou sombre, un motif, une teinte : change d'ambiance en un clic. Ta page te ressemble sans écrire une ligne de CSS.",
+      ],
+    ]) {
+      expect(markup).toContain(title);
+      expect(markup).toContain(body);
+    }
+  });
+
+  it("removes the superseded sections and keeps the footer after the story", () => {
+    const markup = renderLanding({ locale: "en" });
+
+    expect(markup).not.toContain("landing-playground");
+    expect(markup).not.toContain("data-landing-playground");
+    expect(markup).not.toContain("landing-showcase");
+    expect(markup).not.toContain("landing-steps");
+    expect(markup).not.toContain("data-landing-steps");
+    expect(markup).not.toContain("landing-premium-card");
+    expect(markup).not.toContain("data-landing-premium");
+    expect(markup).not.toContain('id="widgets"');
+    expect(markup).not.toContain("landing-shelf");
+
+    expect(markup.indexOf('data-landing-film="true"')).toBeLessThan(
+      markup.indexOf('data-landing-footer="true"'),
     );
   });
 
-  it("disables fixed-palette and fixed-mode controls only for hippie, cloud and sakura", () => {
-    for (const themeId of ["hippie", "cloud", "sakura"] as const) {
-      const markup = renderDock(themeId);
+  it("keeps the compact CTA absent at the top of the page", () => {
+    expect(renderLanding({ locale: "en" })).not.toContain(
+      "data-landing-compact-cta",
+    );
+  });
+});
 
-      expect(markup).toContain("Fixed palette for this theme");
-      expect(markup).not.toContain("or drag the wheel");
-      expect(buttonTag(markup, 'data-landing-mode="light"')).toContain(
-        "disabled",
-      );
-      expect(buttonTag(markup, 'data-landing-mode="dark"')).toContain(
-        "disabled",
-      );
-      expect(tintButtons(markup)).toHaveLength(6);
-      for (const button of tintButtons(markup)) {
-        expect(button).toContain("disabled");
-      }
-      const hue = markup.match(/<input[^>]*data-landing-hue="true"[^>]*>/);
+describe("landing footer", () => {
+  it("shows two /login CTAs for guests in both locales", () => {
+    const english = footer(renderLanding({ locale: "en" }));
 
-      expect(hue).not.toBeNull();
-      expect(hue![0]).toContain("disabled");
-      expect(markup).toContain("+ more themes");
-    }
+    expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(english).toContain("Create my page");
+    expect(english).toContain("Sign in");
+    expect(english).toContain("Tilink");
+    expect(english).toContain("Your personal space, on one page.");
 
-    for (const themeId of ["basic", "stripes", "aquarelle"] as const) {
-      const markup = renderDock(themeId);
+    const french = footer(renderLanding({ locale: "fr" }));
 
-      expect(markup).toContain("or drag the wheel");
-      expect(markup).not.toContain("Fixed palette for this theme");
-      expect(buttonTag(markup, 'data-landing-mode="light"')).not.toContain(
-        "disabled",
-      );
-      expect(buttonTag(markup, 'data-landing-mode="dark"')).not.toContain(
-        "disabled",
-      );
-      expect(tintButtons(markup)).toHaveLength(6);
-      for (const button of tintButtons(markup)) {
-        expect(button).not.toContain("disabled");
-      }
-      const hue = markup.match(/<input[^>]*data-landing-hue="true"[^>]*>/);
+    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(french).toContain("Créer ma page");
+    expect(french).toContain("Se connecter");
+    expect(french).toContain("Votre espace personnel, en une page.");
+  });
 
-      expect(hue).not.toBeNull();
-      expect(hue![0]).not.toContain("disabled");
-      expect(markup).toContain("+ more themes");
-    }
+  it("shows a single dashboard CTA for signed-in visitors", () => {
+    const english = footer(
+      renderLanding({ dashboardHref: "/alice", locale: "en" }),
+    );
+
+    expect(english).toContain('href="/alice"');
+    expect(english).toContain("My page");
+    expect(english).not.toContain('href="/login"');
+    expect(english).not.toContain("Sign in");
+
+    const french = footer(
+      renderLanding({ dashboardHref: "/onboarding/slug", locale: "fr" }),
+    );
+
+    expect(french).toContain('href="/onboarding/slug"');
+    expect(french).toContain("Ma page");
+    expect(french).not.toContain('href="/login"');
+    expect(french).not.toContain("Se connecter");
   });
 });

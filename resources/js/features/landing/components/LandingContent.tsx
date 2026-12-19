@@ -2,28 +2,29 @@
 
 import { Link } from "@inertiajs/react";
 import { Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ThemeDock, useThemePlayground } from "@/features/theme-playground";
+import { useThemePlayground } from "@/features/theme-playground";
 
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
+import {
+  FILM_CHAPTERS,
+  chapterProgress,
+  resolveFilmStep,
+  type FilmBlock,
+  type FilmStep,
+} from "../helpers/film";
 import type { ShowcasePage } from "../types";
 import {
   CheckIcon,
   LandingButton,
   LandingDoodle,
   LandingScript,
-  LandingSticker,
-  LandingTape,
 } from "./chrome";
+import FilmCanvas from "./FilmCanvas";
 import LandingFooter from "./LandingFooter";
-import PremiumCallout from "./PremiumCallout";
-import ShowcaseSection from "./ShowcaseSection";
-import StepsSection from "./StepsSection";
 import ThemePreview from "./ThemePreview";
-import WidgetPlayground from "./WidgetPlayground";
-import WidgetShelf from "./WidgetShelf";
-import WidgetShowcase from "./WidgetShowcase";
 
 export type { ShowcasePage } from "../types";
 
@@ -33,26 +34,114 @@ export type LandingContentProps = {
   showcase: ShowcasePage[];
 };
 
-export default function LandingContent({
-  dashboardHref,
-  showcase,
-}: LandingContentProps) {
+const FILM_STYLE = {
+  "--film-grid-progress": 0,
+  "--film-arrange-progress": 0,
+  "--film-themes-progress": 0,
+} as CSSProperties;
+
+export default function LandingContent({ dashboardHref }: LandingContentProps) {
   const { t } = useTranslation();
   const cta = resolveLandingCta(dashboardHref);
-  const { state, resolved, actions } = useThemePlayground();
+  const { state, resolved } = useThemePlayground();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [activeStep, setActiveStep] = useState<FilmStep>("hero");
+  const [compactCta, setCompactCta] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+
+    if (!root) {
+      return;
+    }
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+
+      const blocks: FilmBlock[] = [];
+      const hero = root.querySelector<HTMLElement>(".landing-hero");
+
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+
+        blocks.push({
+          step: "hero",
+          top: rect.top,
+          bottom: rect.bottom,
+        });
+      }
+
+      for (const chapter of FILM_CHAPTERS) {
+        const element = root.querySelector<HTMLElement>(
+          `[data-film-step="${chapter}"]`,
+        );
+
+        if (!element) {
+          continue;
+        }
+
+        const rect = element.getBoundingClientRect();
+
+        blocks.push({ step: chapter, top: rect.top, bottom: rect.bottom });
+        root.style.setProperty(
+          `--film-${chapter}-progress`,
+          chapterProgress(rect.top, rect.height).toFixed(4),
+        );
+      }
+
+      setActiveStep(resolveFilmStep(blocks, window.innerHeight));
+      setCompactCta(hero ? hero.getBoundingClientRect().bottom <= 0 : false);
+    };
+
+    const requestUpdate = () => {
+      if (frame !== 0) {
+        return;
+      }
+
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    return () => {
+      if (frame !== 0) {
+        window.cancelAnimationFrame(frame);
+      }
+
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, []);
 
   return (
     <div className="landing-root">
       <main className="landing-main">
-        <section aria-labelledby="landing-hero-title" className="landing-hero">
-          <div className="landing-shell">
-            <div className="landing-topbar">
-              <Link className="landing-premium-link" href="/premium">
-                <Sparkles aria-hidden="true" className="landing-premium-icon" />
-                {t("landing.premium")}
-              </Link>
-            </div>
-            <div className="landing-wrap">
+        <div
+          className="landing-film"
+          data-active-step={activeStep}
+          data-compact-cta={compactCta ? "true" : undefined}
+          data-landing-film="true"
+          ref={rootRef}
+          style={FILM_STYLE}
+        >
+          <div className="landing-film-copy">
+            <section
+              aria-labelledby="landing-hero-title"
+              className="landing-hero"
+            >
+              <div className="landing-topbar">
+                <Link className="landing-premium-link" href="/premium">
+                  <Sparkles
+                    aria-hidden="true"
+                    className="landing-premium-icon"
+                  />
+                  {t("landing.premium")}
+                </Link>
+              </div>
               <div className="landing-copy">
                 <h1 className="landing-display" id="landing-hero-title">
                   <span className="landing-display-line">
@@ -83,56 +172,59 @@ export default function LandingContent({
                   <CheckIcon className="landing-micro-check" />
                   {t("landing.hero.micro")}
                 </p>
-                <WidgetShelf />
               </div>
+            </section>
 
-              <div className="landing-stage">
-                <div className="landing-print">
-                  <LandingTape className="landing-tape-1" />
-                  <LandingTape className="landing-tape-2" />
-                  <div className="landing-page-shell">
-                    <ThemePreview
-                      backgroundOnly={state.backgroundOnly}
-                      colors={resolved.colors}
-                      hue={resolved.resolvedTint.hue}
-                      label={t("landing.hero.previewLabel")}
-                      mode={resolved.resolvedMode}
-                      themeId={state.themeId}
-                      tintId={resolved.resolvedTint.tintId}
-                    />
-                  </div>
-                  <LandingSticker check className="landing-sticker-real">
-                    {t("landing.hero.stickerReal")}
-                  </LandingSticker>
-                  <LandingSticker className="landing-sticker-moods">
-                    {t("landing.hero.stickerMoods")}
-                  </LandingSticker>
-                </div>
-                <ThemeDock
-                  activeTintId={resolved.resolvedTint.tintId}
+            {FILM_CHAPTERS.map((step) => (
+              <section
+                aria-labelledby={`landing-film-${step}-title`}
+                className="landing-film-chapter"
+                data-film-step={step}
+                key={step}
+              >
+                <h2
+                  className="landing-film-title"
+                  id={`landing-film-${step}-title`}
+                >
+                  {t(`landing.film.${step}.title`)}
+                </h2>
+                <p className="landing-film-body">
+                  {t(`landing.film.${step}.body`)}
+                </p>
+              </section>
+            ))}
+          </div>
+
+          <div className="landing-film-stage">
+            <div className="landing-print">
+              <div className="landing-page-shell">
+                <ThemePreview
                   backgroundOnly={state.backgroundOnly}
-                  fixedMode={resolved.fixedMode}
+                  colors={resolved.colors}
                   hue={resolved.resolvedTint.hue}
-                  onSelectHue={actions.selectHue}
-                  onSelectMode={actions.selectMode}
-                  onSelectTheme={actions.selectTheme}
-                  onSelectTint={actions.selectTint}
-                  onToggleBackground={actions.toggleBackground}
-                  resolvedMode={resolved.resolvedMode}
+                  label={t("landing.hero.previewLabel")}
+                  mode={resolved.resolvedMode}
                   themeId={state.themeId}
-                  tintable={resolved.tintable}
-                />
+                  tintId={resolved.resolvedTint.tintId}
+                >
+                  {activeStep === "hero" ? undefined : (
+                    <FilmCanvas step={activeStep} />
+                  )}
+                </ThemePreview>
               </div>
             </div>
           </div>
-        </section>
-
-        <WidgetPlayground dashboardHref={dashboardHref} />
-        <WidgetShowcase />
-        <ShowcaseSection showcase={showcase} />
-        <StepsSection />
-        <PremiumCallout />
+        </div>
       </main>
+
+      {compactCta ? (
+        <div className="landing-compact-cta" data-landing-compact-cta="true">
+          <LandingButton arrow compact href={cta.href}>
+            {t(cta.labelKey)}
+          </LandingButton>
+        </div>
+      ) : null}
+
       <LandingFooter dashboardHref={dashboardHref} />
     </div>
   );
