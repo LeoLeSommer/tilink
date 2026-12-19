@@ -30,6 +30,7 @@
 @import "./onboarding.css";
 @import "./premium.css";
 @import "./app-background.css";
+@import "./landing.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -55,6 +56,12 @@
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --font-script: "MonteCarlo", ui-rounded, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque", "Avenir Next",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-body:
+    "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

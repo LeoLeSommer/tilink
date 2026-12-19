@@ -1,6 +1,6 @@
 import LandingContent, {
   type ShowcasePage,
-} from "@/features/auth/components/LandingContent";
+} from "@/features/landing/components/LandingContent";
 import I18nProvider from "@/shared/components/I18nProvider";
 
 interface Props {

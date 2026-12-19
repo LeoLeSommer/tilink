@@ -63,17 +63,6 @@ function renderShow(content: PageDocument): string {
 describe("page theme boundaries", () => {
   it("does not mount the page theme on non-Show pages", () => {
     const pages: [string, string][] = [
-      [
-        "Landing",
-        renderToStaticMarkup(
-          <Landing
-            dashboardHref={null}
-            hasPage={false}
-            locale="en"
-            showcase={[]}
-          />,
-        ),
-      ],
       ["Login", renderToStaticMarkup(<Login locale="en" />)],
       ["Premium", renderToStaticMarkup(<Premium locale="en" />)],
       [
@@ -96,6 +85,35 @@ describe("page theme boundaries", () => {
       expect(markup, name).not.toContain("data-tint=");
       expect(markup, name).not.toContain("data-mode=");
     }
+  });
+
+  it("scopes the landing preview as the only page-theme wrapper during SSR", () => {
+    const markup = renderToStaticMarkup(
+      <Landing
+        dashboardHref={null}
+        hasPage={false}
+        locale="en"
+        showcase={[]}
+      />,
+    );
+
+    expect(markup.match(/page-theme/g) ?? []).toHaveLength(1);
+    expect(markup.match(/data-theme=/g) ?? []).toHaveLength(1);
+    expect(markup.match(/data-tint=/g) ?? []).toHaveLength(1);
+    expect(markup.match(/data-mode=/g) ?? []).toHaveLength(1);
+    expect(markup).toMatch(
+      /class="page-theme landing-preview"[^>]*data-landing-preview="true"[^>]*data-mode="light"[^>]*data-theme="basic"[^>]*data-tint="sage"/,
+    );
+
+    const outsidePreview = markup.replace(
+      /<div[^>]*data-landing-preview="true"[^>]*>/,
+      "",
+    );
+
+    expect(outsidePreview).not.toContain("page-theme");
+    expect(outsidePreview).not.toContain("data-theme=");
+    expect(outsidePreview).not.toContain("data-tint=");
+    expect(outsidePreview).not.toContain("data-mode=");
   });
 
   it("scopes the Show canvas with wrapper attributes during SSR", () => {

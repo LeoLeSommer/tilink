@@ -283,7 +283,64 @@
     "description": "Gather your links, images and music on a personalized grid.",
     "cta": {
       "create": "Create my page",
-      "mine": "My page"
+      "mine": "My page",
+      "signIn": "Sign in"
+    },
+    "hero": {
+      "titleLine1": "Your corner",
+      "titleLine2": "of the internet,",
+      "titleScript": "made by hand",
+      "lede": "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
+      "micro": "Free to start · nothing to install",
+      "stickerReal": "This is a real page · change the theme",
+      "stickerMoods": "themes for every mood",
+      "previewLabel": "Live preview of a Tilink page"
+    },
+    "widgets": {
+      "label": "Your widgets",
+      "text": "Text",
+      "links": "Links",
+      "images": "Images",
+      "videos": "Videos",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "bandcamp": "Bandcamp",
+      "appleMusic": "Apple Music",
+      "deezer": "Deezer"
+    },
+    "themeDemo": {
+      "themeGroupLabel": "Page theme",
+      "modeGroupLabel": "Display mode",
+      "tintLabel": "Tint",
+      "showBackground": "Show background",
+      "showBackgroundHint": "Hide the widgets to see the whole theme background",
+      "more": "+ more themes",
+      "moreSoon": "More themes are on the way.",
+      "fixedPalette": "Fixed palette for this theme",
+      "customTint": "Custom tint",
+      "dragWheel": "or drag the wheel",
+      "fixedModeHint": "Mode is fixed for this theme"
+    },
+    "preview": {
+      "name": "Léa Le Sommer",
+      "description": "Pages that look like their owner.",
+      "handle": "tilink.app/lea",
+      "avatar": "L",
+      "kicker": "Welcome",
+      "title": "A corner of the web all mine.",
+      "body": "Design, code, smoked tea — and way too many themes.",
+      "linksLabel": "Links",
+      "linkPortfolio": "Portfolio",
+      "linkPortfolioSub": "lea.fr",
+      "linkGithub": "GitHub",
+      "linkGithubSub": "github/lea",
+      "linkLetter": "Letter",
+      "linkLetterSub": "lettre.lea.fr",
+      "musicSource": "Spotify",
+      "musicTitle": "Sunset",
+      "musicArtist": "Petit Biscuit",
+      "galleryLabel": "Gallery",
+      "galleryCaption": "Summer 2026"
     },
     "steps": {
       "address": {

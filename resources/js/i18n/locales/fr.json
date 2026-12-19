@@ -283,7 +283,64 @@
     "description": "Rassemblez vos liens, vos images et vos musiques sur une grille personnalisée.",
     "cta": {
       "create": "Créer ma page",
-      "mine": "Ma page"
+      "mine": "Ma page",
+      "signIn": "Se connecter"
+    },
+    "hero": {
+      "titleLine1": "Ton coin",
+      "titleLine2": "d'internet,",
+      "titleScript": "fait main",
+      "lede": "Liens, photos, musique, vidéos : assemble tes widgets comme un collage, choisis un thème qui te ressemble, et partage juste un lien.",
+      "micro": "Gratuit pour commencer · aucune installation",
+      "stickerReal": "C'est une vraie page · change le thème",
+      "stickerMoods": "des thèmes pour tous les goûts",
+      "previewLabel": "Aperçu vivant d'une page Tilink"
+    },
+    "widgets": {
+      "label": "Tes widgets",
+      "text": "Texte",
+      "links": "Liens",
+      "images": "Images",
+      "videos": "Vidéos",
+      "youtube": "YouTube",
+      "spotify": "Spotify",
+      "bandcamp": "Bandcamp",
+      "appleMusic": "Apple Music",
+      "deezer": "Deezer"
+    },
+    "themeDemo": {
+      "themeGroupLabel": "Thème de la page",
+      "modeGroupLabel": "Mode d'affichage",
+      "tintLabel": "Teinte",
+      "showBackground": "Voir le fond",
+      "showBackgroundHint": "Masquer les widgets pour voir le fond du thème en entier",
+      "more": "+ d'autres thèmes",
+      "moreSoon": "D'autres thèmes arrivent bientôt.",
+      "fixedPalette": "Palette fixe sur ce thème",
+      "customTint": "Teinte libre",
+      "dragWheel": "ou glisse la roue",
+      "fixedModeHint": "Mode fixé pour ce thème"
+    },
+    "preview": {
+      "name": "Léa Le Sommer",
+      "description": "Des pages qui ressemblent à leur propriétaire.",
+      "handle": "tilink.app/lea",
+      "avatar": "L",
+      "kicker": "Bienvenue",
+      "title": "Un coin du web rien qu'à moi.",
+      "body": "Design, code, thé fumé — et beaucoup trop de thèmes.",
+      "linksLabel": "Liens",
+      "linkPortfolio": "Portfolio",
+      "linkPortfolioSub": "lea.fr",
+      "linkGithub": "GitHub",
+      "linkGithubSub": "github/lea",
+      "linkLetter": "Lettre",
+      "linkLetterSub": "lettre.lea.fr",
+      "musicSource": "Spotify",
+      "musicTitle": "Sunset",
+      "musicArtist": "Petit Biscuit",
+      "galleryLabel": "Galerie",
+      "galleryCaption": "Été 2026"
     },
     "steps": {
       "address": {
