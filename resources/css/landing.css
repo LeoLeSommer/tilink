@@ -3012,6 +3012,8 @@
   height: calc(
     var(--film-rs) * var(--film-row) + (var(--film-rs) - 1) * var(--film-gap)
   );
+  grid-column: auto;
+  grid-row: auto;
 }
 
 .landing-film-grid [data-film-widget][data-film-lifted="true"] {
