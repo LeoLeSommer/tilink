@@ -79,10 +79,11 @@ describe("OnboardingTutorial", () => {
     expect(markup).toContain("Images");
     expect(markup).toContain("Video");
     expect(markup).toContain("Music");
+    expect(markup).toContain("Shop");
     expect(markup).not.toContain("Essentials");
     expect(markup).not.toContain("Categories");
     expect(markup).not.toContain("Gallery");
-    expect(markup.match(/<button[^>]*\sdisabled(?:\s|=|>)/g)).toHaveLength(5);
+    expect(markup.match(/<button[^>]*\sdisabled(?:\s|=|>)/g)).toHaveLength(6);
   });
 
   it("offers a single Profil entry in the menu", () => {

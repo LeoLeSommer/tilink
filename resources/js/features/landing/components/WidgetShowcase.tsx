@@ -31,6 +31,7 @@ const ICON_CLASSES: Record<WidgetType, string> = {
   apple_music: "landing-wico landing-wico-apple",
   deezer: "landing-wico landing-wico-deezer",
   gallery: "landing-wico landing-wico-pic",
+  shop: "landing-wico landing-wico-pic",
 };
 
 const PLAY_PATH = "M4.6 2.8 11 7l-6.4 4.2z";
@@ -84,6 +85,7 @@ function Glyph({ type }: { type: WidgetType }) {
       );
     case "image":
     case "gallery":
+    case "shop":
       return null;
   }
 }

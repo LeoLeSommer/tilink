@@ -24,7 +24,8 @@
         "essentials": "Essentiels",
         "images": "Images",
         "video": "Vidéo",
-        "music": "Musique"
+        "music": "Musique",
+        "shop": "Boutique"
       },
       "text": {
         "addLabel": "Texte",
@@ -166,6 +167,24 @@
         "empty": "Ajouter un lien Apple Music",
         "emptyHint": "Collez un lien Apple Music en mode édition",
         "invalid": "Ce lien Apple Music n'est pas valide"
+      },
+      "shop": {
+        "addLabel": "Boutique",
+        "addHint": "Renvoie vers vos produits",
+        "empty": "Ajouter une boutique",
+        "emptyHint": "Montrez vos produits et renvoyez vers leur vente",
+        "addProduct": "Ajouter un produit",
+        "editProducts": "Modifier la boutique",
+        "editorTitle": "Produits de la boutique",
+        "editorDescription": "Ajoutez, modifiez et supprimez les produits",
+        "productTitle": "Titre du produit",
+        "productPrice": "Prix en euros",
+        "productUrl": "Lien du produit",
+        "productImage": "Image du produit",
+        "chooseImage": "Choisir une image de produit",
+        "soldOut": "Rupture",
+        "soldOutBadge": "Rupture",
+        "removeProduct": "Supprimer le produit"
       }
     },
     "imageCropHint": "Pincez pour zoomer, faites glisser pour recadrer",

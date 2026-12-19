@@ -83,7 +83,7 @@ describe("WidgetCatalogList", () => {
   it("disables every entry when disabled", () => {
     const markup = render({ disabled: true });
 
-    expect(markup.match(/<button[^>]*\sdisabled(?:\s|=|>)/g)).toHaveLength(5);
+    expect(markup.match(/<button[^>]*\sdisabled(?:\s|=|>)/g)).toHaveLength(6);
   });
 
   it("renders the locked video entry as an in-place button, not a link to Premium", () => {
