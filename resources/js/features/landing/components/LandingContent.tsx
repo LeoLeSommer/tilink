@@ -28,6 +28,7 @@ import ShowcaseSection from "./ShowcaseSection";
 import StepsSection from "./StepsSection";
 import ThemeDock from "./ThemeDock";
 import ThemePreview from "./ThemePreview";
+import WidgetPlayground from "./WidgetPlayground";
 import WidgetShelf from "./WidgetShelf";
 import WidgetShowcase from "./WidgetShowcase";
 
@@ -166,6 +167,7 @@ export default function LandingContent({
           </div>
         </section>
 
+        <WidgetPlayground dashboardHref={dashboardHref} />
         <WidgetShowcase />
         <ShowcaseSection showcase={showcase} />
         <StepsSection />

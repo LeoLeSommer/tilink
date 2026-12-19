@@ -330,6 +330,20 @@
       "dragWheel": "or drag the wheel",
       "fixedModeHint": "Mode is fixed for this theme"
     },
+    "playground": {
+      "title": "Try it yourself.",
+      "description": "Add a widget, drag it around, resize it — that's exactly how it works.",
+      "add": "Add a widget",
+      "reset": "Reset",
+      "remove": "Remove",
+      "resize": "Resize",
+      "moveWidget": "Move {{name}}",
+      "removeWidget": "Remove {{name}}",
+      "resizeWidget": "Resize {{name}}",
+      "note": "Nothing is saved — it's just for trying.",
+      "gridLabel": "Widget demo grid",
+      "full": "The demo is full: 8 widgets is the limit. Remove one to add another."
+    },
     "preview": {
       "name": "Léa Le Sommer",
       "description": "Pages that look like their owner.",
