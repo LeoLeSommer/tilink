@@ -296,6 +296,20 @@
       "stickerMoods": "des thèmes pour tous les goûts",
       "previewLabel": "Aperçu vivant d'une page Tilink"
     },
+    "film": {
+      "grid": {
+        "title": "Une grille de widgets pour partager tes créations.",
+        "body": "Texte, liens, photos, musique, vidéos : pose ce que tu veux, à ton rythme. Pas de template, pas de menu caché — juste des briques qui s'assemblent."
+      },
+      "arrange": {
+        "title": "Réordonne ta grille comme tu le sens.",
+        "body": "Attrape un widget, déplace-le, lâche-le : la grille se réorganise autour de lui. Ta page, ta mise en page."
+      },
+      "themes": {
+        "title": "Des thèmes pour exprimer ta vibe.",
+        "body": "Clair ou sombre, un motif, une teinte : change d'ambiance en un clic. Ta page te ressemble sans écrire une ligne de CSS."
+      }
+    },
     "widgets": {
       "label": "Tes widgets",
       "title": "Un widget pour chaque envie.",

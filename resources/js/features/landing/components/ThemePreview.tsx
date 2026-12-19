@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import useHydrated from "@/shared/hooks/useHydrated";
 import {
@@ -23,6 +23,7 @@ export type ThemePreviewProps = {
   colors: ThemeColors;
   backgroundOnly: boolean;
   label: string;
+  children?: ReactNode;
 };
 
 function ThemePreviewBackdrop({
@@ -70,6 +71,7 @@ function ThemePreviewBackdrop({
 
 export default function ThemePreview({
   backgroundOnly,
+  children,
   colors,
   hue,
   label,
@@ -83,6 +85,9 @@ export default function ThemePreview({
       ? {}
       : toCssVariables(resolveThemeColors(themeId, undefined, mode, hue))),
   } as CSSProperties;
+  const content = children ?? (
+    <PreviewMockPage backgroundOnly={backgroundOnly} />
+  );
 
   return (
     <div
@@ -101,7 +106,16 @@ export default function ThemePreview({
         themeId={themeId}
         tintId={tintId}
       />
-      <PreviewMockPage backgroundOnly={backgroundOnly} />
+      {backgroundOnly ? (
+        <div
+          aria-hidden="true"
+          className="landing-film-slot landing-preview-grid-hidden"
+        >
+          {content}
+        </div>
+      ) : (
+        content
+      )}
     </div>
   );
 }
