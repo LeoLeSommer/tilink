@@ -24,7 +24,8 @@
         "essentials": "Essentials",
         "images": "Images",
         "video": "Video",
-        "music": "Music"
+        "music": "Music",
+        "shop": "Shop"
       },
       "text": {
         "addLabel": "Text",
@@ -166,6 +167,24 @@
         "empty": "Add an Apple Music link",
         "emptyHint": "Paste an Apple Music link in edit mode",
         "invalid": "This Apple Music link is not valid"
+      },
+      "shop": {
+        "addLabel": "Shop",
+        "addHint": "Link out to your products",
+        "empty": "Add a shop",
+        "emptyHint": "Show your products and link to where they are sold",
+        "addProduct": "Add product",
+        "editProducts": "Edit shop",
+        "editorTitle": "Shop products",
+        "editorDescription": "Add, edit and remove products",
+        "productTitle": "Product title",
+        "productPrice": "Price in euros",
+        "productUrl": "Product link",
+        "productImage": "Product image",
+        "chooseImage": "Choose a product image",
+        "soldOut": "Sold out",
+        "soldOutBadge": "Sold out",
+        "removeProduct": "Remove product"
       }
     },
     "imageCropHint": "Pinch to zoom, drag to crop",

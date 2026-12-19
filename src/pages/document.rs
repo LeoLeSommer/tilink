@@ -13,6 +13,9 @@ const MAX_NAME: usize = 200;
 const MAX_URL: usize = 2_048;
 const MAX_GALLERY_IMAGES: usize = 24;
 const FREE_GALLERY_IMAGES: usize = 8;
+const MAX_SHOP_PRODUCTS: usize = 24;
+const MAX_SHOP_TITLE: usize = 120;
+const MAX_PRICE_CENTS: u32 = 100_000_000;
 const CARD_SIZES: &[&str] = &["1x1", "2x2", "2x4", "4x2", "4x4"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, laravel::db::Json)]
@@ -153,6 +156,21 @@ pub enum Widget {
     Gallery {
         images: Vec<String>,
     },
+    Shop {
+        products: Vec<ShopProduct>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShopProduct {
+    pub title: String,
+    pub price_cents: u32,
+    pub url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    #[serde(default)]
+    pub sold_out: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -626,6 +644,31 @@ impl Widget {
                     validate_uri(uri, false, &path(&format!("images.{index}")), errors);
                 }
             }
+            Self::Shop { products } => {
+                if products.len() > MAX_SHOP_PRODUCTS {
+                    errors.push(format!("{}: too many products", path("products")));
+                }
+
+                for (index, product) in products.iter().enumerate() {
+                    let product_path = |field: &str| path(&format!("products.{index}.{field}"));
+
+                    if product.title.trim().is_empty() {
+                        errors.push(format!("{}: required", product_path("title")));
+                    } else if product.title.chars().count() > MAX_SHOP_TITLE {
+                        errors.push(format!("{}: too long", product_path("title")));
+                    }
+
+                    if product.price_cents > MAX_PRICE_CENTS {
+                        errors.push(format!("{}: out of range", product_path("priceCents")));
+                    }
+
+                    validate_http_url(&product.url, &product_path("url"), errors);
+
+                    if let Some(image) = &product.image {
+                        validate_uri(image, false, &product_path("image"), errors);
+                    }
+                }
+            }
         }
     }
 }
@@ -886,6 +929,197 @@ mod tests {
 
             assert!(document.validate(true, None).is_err(), "{uri} must be rejected");
         }
+    }
+
+    fn shop_product(index: usize) -> ShopProduct {
+        ShopProduct {
+            title: format!("Product {index}"),
+            price_cents: 2_500,
+            url: format!("https://shop.example/products/{index}"),
+            image: None,
+            sold_out: false,
+        }
+    }
+
+    #[test]
+    fn shop_widgets_round_trip_under_the_camel_case_keys() {
+        let json = r#"{"type":"shop","products":[{"title":"T-shirt","priceCents":2500,"url":"https://shop.example/tee","image":"media:shop/tee.jpg","soldOut":true},{"title":"Print","priceCents":1200,"url":"https://shop.example/print"}]}"#;
+        let widget: Widget = serde_json::from_str(json).expect("the shop widget deserializes");
+        assert_eq!(
+            widget,
+            Widget::Shop {
+                products: vec![
+                    ShopProduct {
+                        title: "T-shirt".to_owned(),
+                        price_cents: 2_500,
+                        url: "https://shop.example/tee".to_owned(),
+                        image: Some("media:shop/tee.jpg".to_owned()),
+                        sold_out: true,
+                    },
+                    ShopProduct {
+                        title: "Print".to_owned(),
+                        price_cents: 1_200,
+                        url: "https://shop.example/print".to_owned(),
+                        image: None,
+                        sold_out: false,
+                    },
+                ],
+            }
+        );
+
+        let mut document = PageDocument::default();
+        document.widgets.insert("card-1".to_owned(), widget.clone());
+        assert!(document.validate(true, None).is_ok());
+
+        let mut free = free_document();
+        free.widgets.insert("card-1".to_owned(), widget.clone());
+        assert!(free.validate(false, None).is_ok());
+
+        let serialized = serde_json::to_string(&widget).expect("the widget serializes");
+        assert!(serialized.contains("\"type\":\"shop\""));
+        assert!(serialized.contains("\"priceCents\":2500"));
+        assert!(serialized.contains("\"soldOut\":true"));
+        assert!(serialized.contains("\"soldOut\":false"));
+        assert!(serialized.contains("\"image\":\"media:shop/tee.jpg\""));
+        assert!(!serialized.contains("price_cents"));
+        assert!(!serialized.contains("sold_out"));
+        assert!(!serialized.contains("\"image\":null"));
+
+        let round_trip: Widget = serde_json::from_str(&serialized).expect("the widget deserializes");
+        assert_eq!(round_trip, widget);
+    }
+
+    #[test]
+    fn shop_widgets_reject_more_than_twenty_four_products() {
+        let mut document = PageDocument::default();
+        let products = (0..=MAX_SHOP_PRODUCTS).map(shop_product).collect();
+        document.widgets.insert("card-1".to_owned(), Widget::Shop { products });
+
+        let errors = document
+            .validate(true, None)
+            .expect_err("a shop allows up to 24 products");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.products: too many products")
+        );
+    }
+
+    #[test]
+    fn shop_products_require_a_title_of_at_most_120_chars() {
+        for title in ["", "   "] {
+            let mut document = PageDocument::default();
+            let mut product = shop_product(0);
+            product.title = title.to_owned();
+            document.widgets.insert(
+                "card-1".to_owned(),
+                Widget::Shop {
+                    products: vec![product],
+                },
+            );
+
+            let errors = document.validate(true, None).expect_err("titles are required");
+            assert!(
+                errors
+                    .iter()
+                    .any(|error| error == "widgets.card-1.products.0.title: required")
+            );
+        }
+
+        let mut document = PageDocument::default();
+        let mut product = shop_product(0);
+        product.title = "a".repeat(MAX_SHOP_TITLE + 1);
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Shop {
+                products: vec![product],
+            },
+        );
+
+        let errors = document.validate(true, None).expect_err("long titles are rejected");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.products.0.title: too long")
+        );
+    }
+
+    #[test]
+    fn shop_products_reject_non_http_urls() {
+        for url in ["", "javascript:alert(1)", "ftp://shop.example/tee"] {
+            let mut document = PageDocument::default();
+            let mut product = shop_product(0);
+            product.url = url.to_owned();
+            document.widgets.insert(
+                "card-1".to_owned(),
+                Widget::Shop {
+                    products: vec![product],
+                },
+            );
+
+            let errors = document.validate(true, None).expect_err("urls must be http(s)");
+            assert!(
+                errors
+                    .iter()
+                    .any(|error| error == "widgets.card-1.products.0.url: must be an http(s) URL"),
+                "{url} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn shop_products_reject_invalid_image_uris() {
+        for uri in ["", "javascript:alert(1)", "media:../secret.jpg"] {
+            let mut document = PageDocument::default();
+            let mut product = shop_product(0);
+            product.image = Some(uri.to_owned());
+            document.widgets.insert(
+                "card-1".to_owned(),
+                Widget::Shop {
+                    products: vec![product],
+                },
+            );
+
+            let errors = document.validate(true, None).expect_err("image URIs are validated");
+            assert!(
+                errors
+                    .iter()
+                    .any(|error| error.starts_with("widgets.card-1.products.0.image:")),
+                "{uri} must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn shop_product_prices_must_be_non_negative_integers() {
+        for price in ["-1", "12.5", "2500.0", "\"2500\""] {
+            let json = format!(
+                r#"{{"type":"shop","products":[{{"title":"Tee","priceCents":{price},"url":"https://shop.example/tee"}}]}}"#
+            );
+            assert!(
+                serde_json::from_str::<Widget>(&json).is_err(),
+                "{price} must be rejected"
+            );
+        }
+
+        let mut document = PageDocument::default();
+        let mut product = shop_product(0);
+        product.price_cents = MAX_PRICE_CENTS + 1;
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Shop {
+                products: vec![product],
+            },
+        );
+
+        let errors = document
+            .validate(true, None)
+            .expect_err("prices above the cap are rejected");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.products.0.priceCents: out of range")
+        );
     }
 
     #[test]
