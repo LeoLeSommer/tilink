@@ -1,5 +1,12 @@
 import { shopModel } from "@/features/home/widgets/shop/model";
 import {
+  clampShopPage,
+  getShopPageCount,
+  getShopPageLayout,
+  moveShopProduct,
+  paginateShopProducts,
+} from "@/features/home/widgets/shop/pagination";
+import {
   formatPriceCents,
   formatPriceCentsToEuros,
   parsePriceToCents,
@@ -334,5 +341,100 @@ describe("shop price helpers", () => {
         currency: "EUR",
       }).format(25.5),
     );
+  });
+});
+
+describe("shop pagination helpers", () => {
+  it("maps each card size to its page layout", () => {
+    expect(getShopPageLayout("2x2")).toEqual({
+      columns: 2,
+      rows: 1,
+      perPage: 2,
+    });
+    expect(getShopPageLayout("2x4")).toEqual({
+      columns: 2,
+      rows: 2,
+      perPage: 4,
+    });
+    expect(getShopPageLayout("4x2")).toEqual({
+      columns: 4,
+      rows: 1,
+      perPage: 4,
+    });
+    expect(getShopPageLayout("4x4")).toEqual({
+      columns: 4,
+      rows: 2,
+      perPage: 8,
+    });
+  });
+
+  it("counts pages for empty, partial, exact and maximum lists", () => {
+    expect(getShopPageCount(0, "2x2")).toBe(0);
+    expect(getShopPageCount(1, "2x2")).toBe(1);
+    expect(getShopPageCount(3, "2x2")).toBe(2);
+    expect(getShopPageCount(4, "2x2")).toBe(2);
+    expect(getShopPageCount(24, "2x2")).toBe(12);
+    expect(getShopPageCount(24, "2x4")).toBe(6);
+    expect(getShopPageCount(24, "4x2")).toBe(6);
+    expect(getShopPageCount(24, "4x4")).toBe(3);
+    expect(getShopPageCount(8, "4x4")).toBe(1);
+    expect(getShopPageCount(9, "4x4")).toBe(2);
+  });
+
+  it("slices products row-major into pages", () => {
+    const list = Array.from({ length: 9 }, (_, index) =>
+      product({
+        title: `Product ${index + 1}`,
+        url: `https://shop.example/${index + 1}`,
+      }),
+    );
+
+    expect(
+      paginateShopProducts(list, "2x2").map((page) =>
+        page.map((item) => item.title),
+      ),
+    ).toEqual([
+      ["Product 1", "Product 2"],
+      ["Product 3", "Product 4"],
+      ["Product 5", "Product 6"],
+      ["Product 7", "Product 8"],
+      ["Product 9"],
+    ]);
+    expect(
+      paginateShopProducts(list, "2x4").map((page) => page.length),
+    ).toEqual([4, 4, 1]);
+    expect(
+      paginateShopProducts(list, "4x2").map((page) => page.length),
+    ).toEqual([4, 4, 1]);
+    expect(
+      paginateShopProducts(list, "4x4").map((page) => page.length),
+    ).toEqual([8, 1]);
+    expect(paginateShopProducts([], "2x2")).toEqual([]);
+  });
+
+  it("clamps page numbers", () => {
+    expect(clampShopPage(-1, 9, "2x2")).toBe(0);
+    expect(clampShopPage(3, 9, "2x2")).toBe(3);
+    expect(clampShopPage(9, 9, "2x2")).toBe(4);
+    expect(clampShopPage(2, 0, "2x2")).toBe(0);
+  });
+
+  it("moves products and keeps the same array for no-ops", () => {
+    const list = [
+      product({ title: "A" }),
+      product({ title: "B" }),
+      product({ title: "C" }),
+    ];
+
+    expect(moveShopProduct(list, 0, 2).map((item) => item.title)).toEqual([
+      "B",
+      "C",
+      "A",
+    ]);
+    expect(list.map((item) => item.title)).toEqual(["A", "B", "C"]);
+    expect(moveShopProduct(list, 1, 1)).toBe(list);
+    expect(moveShopProduct(list, -1, 1)).toBe(list);
+    expect(moveShopProduct(list, 0, 3)).toBe(list);
+    expect(moveShopProduct(list, 3, 0)).toBe(list);
   });
 });

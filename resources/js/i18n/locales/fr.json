@@ -186,7 +186,13 @@
         "soldOutBadge": "Rupture",
         "productTitleRequired": "Le titre est obligatoire",
         "productUrlInvalid": "URL invalide : elle doit commencer par http:// ou https://",
-        "removeProduct": "Supprimer le produit"
+        "removeProduct": "Supprimer le produit",
+        "goToPage": "Aller à la page {{index}}",
+        "moveProductLeft": "Déplacer le produit vers la gauche",
+        "moveProductRight": "Déplacer le produit vers la droite",
+        "dragProduct": "Glisser pour réordonner",
+        "closeProductEditor": "Fermer l’édition du produit",
+        "done": "Terminé"
       }
     },
     "imageCropHint": "Pincez pour zoomer, faites glisser pour recadrer",

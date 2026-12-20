@@ -79,6 +79,19 @@ export function getShopProductDraftErrors(
   };
 }
 
+export function isSameShopProduct(
+  first: ShopProduct,
+  second: ShopProduct,
+): boolean {
+  return (
+    first.title === second.title &&
+    first.priceCents === second.priceCents &&
+    first.url === second.url &&
+    first.image === second.image &&
+    first.soldOut === second.soldOut
+  );
+}
+
 export function isValidShopProduct(product: ShopProduct): boolean {
   const errors = getShopProductDraftErrors(product);
 

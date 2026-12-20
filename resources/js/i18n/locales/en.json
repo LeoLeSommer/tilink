@@ -186,7 +186,13 @@
         "soldOutBadge": "Sold out",
         "productTitleRequired": "Title is required",
         "productUrlInvalid": "Invalid URL: it must start with http:// or https://",
-        "removeProduct": "Remove product"
+        "removeProduct": "Remove product",
+        "goToPage": "Go to page {{index}}",
+        "moveProductLeft": "Move product left",
+        "moveProductRight": "Move product right",
+        "dragProduct": "Drag to reorder",
+        "closeProductEditor": "Close product editor",
+        "done": "Done"
       }
     },
     "imageCropHint": "Pinch to zoom, drag to crop",

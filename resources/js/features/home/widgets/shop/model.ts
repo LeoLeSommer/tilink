@@ -1,25 +1,13 @@
 import type { WidgetModel } from "@/features/home/widgets/definition";
 import { SHOP_MAX_PRODUCTS } from "@/features/home/widgets/shop/price";
-import type {
-  ShopProduct,
-  ShopWidgetData,
-} from "@/features/home/widgets/shop/types";
+import type { ShopWidgetData } from "@/features/home/widgets/shop/types";
 import {
+  isSameShopProduct,
   isShopProduct,
   normalizeShopProduct,
 } from "@/features/home/widgets/shop/validation";
 
 const SHOP_CARD_SIZES = ["2x2", "2x4", "4x2", "4x4"] as const;
-
-function isSameShopProduct(first: ShopProduct, second: ShopProduct): boolean {
-  return (
-    first.title === second.title &&
-    first.priceCents === second.priceCents &&
-    first.url === second.url &&
-    first.image === second.image &&
-    first.soldOut === second.soldOut
-  );
-}
 
 export const shopModel: WidgetModel<ShopWidgetData> = {
   type: "shop",
