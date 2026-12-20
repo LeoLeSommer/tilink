@@ -308,6 +308,11 @@
       "themes": {
         "title": "Themes to express your vibe.",
         "body": "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS."
+      },
+      "final": {
+        "title": "Your corner of the internet is waiting.",
+        "lede": "Free to start, nothing to install. You have your page in a few minutes.",
+        "premium": "Want to go further? Discover Tilink Premium"
       }
     },
     "widgets": {

@@ -58,6 +58,16 @@ function footer(markup: string): string {
   return match![0];
 }
 
+function finalCta(markup: string): string {
+  const match = markup.match(
+    /<section[^>]*data-landing-film-final="true"[^>]*>[\s\S]*?<\/section>/,
+  );
+
+  expect(match).not.toBeNull();
+
+  return match![0];
+}
+
 describe("landing hero CTAs", () => {
   it("invites guests to create a page or sign in on /login", () => {
     const markup = renderLanding({ locale: "en" });
@@ -241,6 +251,9 @@ describe("landing scroll film", () => {
     expect(markup).not.toContain("landing-shelf");
 
     expect(markup.indexOf('data-landing-film="true"')).toBeLessThan(
+      markup.indexOf('data-landing-film-final="true"'),
+    );
+    expect(markup.indexOf('data-landing-film-final="true"')).toBeLessThan(
       markup.indexOf('data-landing-footer="true"'),
     );
   });
@@ -420,5 +433,88 @@ describe("landing footer", () => {
     expect(french).toContain("Ma page");
     expect(french).not.toContain('href="/login"');
     expect(french).not.toContain("Se connecter");
+  });
+});
+
+describe("landing closing CTA", () => {
+  it("renders the exact copy, micro line and guest CTAs in both locales", () => {
+    const english = decode(finalCta(renderLanding({ locale: "en" })));
+
+    expect(english).toContain("Your corner of the internet is waiting.");
+    expect(english).toContain(
+      "Free to start, nothing to install. You have your page in a few minutes.",
+    );
+    expect(english).toContain("Want to go further? Discover Tilink Premium");
+    expect(english).toContain('href="/premium"');
+    expect(english).toContain("landing-micro-check");
+    expect(english).toContain("Free to start · nothing to install");
+    expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(english).toContain("Create my page");
+    expect(english).toContain("Sign in");
+    expect(english).not.toContain(">My page<");
+
+    const french = decode(finalCta(renderLanding({ locale: "fr" })));
+
+    expect(french).toContain("Ton coin d'internet t'attend.");
+    expect(french).toContain(
+      "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
+    );
+    expect(french).toContain(
+      "Envie d'aller plus loin ? Découvre Tilink Premium",
+    );
+    expect(french).toContain('href="/premium"');
+    expect(french).toContain("landing-micro-check");
+    expect(french).toContain("Gratuit pour commencer · aucune installation");
+    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(french).toContain("Créer ma page");
+    expect(french).toContain("Se connecter");
+    expect(french).not.toContain(">Ma page<");
+  });
+
+  it("shows a single dashboard CTA to signed-in owners in both locales", () => {
+    const english = decode(
+      finalCta(renderLanding({ dashboardHref: "/alice", locale: "en" })),
+    );
+
+    expect(english).toContain('href="/alice"');
+    expect(english).toContain(">My page<");
+    expect(english).toContain("Your corner of the internet is waiting.");
+    expect(english).toContain("Want to go further? Discover Tilink Premium");
+    expect(english).toContain('href="/premium"');
+    expect(english).not.toContain("Create my page");
+    expect(english).not.toContain("Sign in");
+    expect(english).not.toContain('href="/login"');
+
+    const french = decode(
+      finalCta(
+        renderLanding({ dashboardHref: "/onboarding/slug", locale: "fr" }),
+      ),
+    );
+
+    expect(french).toContain('href="/onboarding/slug"');
+    expect(french).toContain(">Ma page<");
+    expect(french).toContain("Ton coin d'internet t'attend.");
+    expect(french).toContain(
+      "Envie d'aller plus loin ? Découvre Tilink Premium",
+    );
+    expect(french).toContain('href="/premium"');
+    expect(french).not.toContain("Créer ma page");
+    expect(french).not.toContain("Se connecter");
+    expect(french).not.toContain('href="/login"');
+  });
+
+  it("stays after the film and before the footer", () => {
+    const markup = renderLanding({ locale: "en" });
+    const themes = markup.indexOf('data-film-step="themes"');
+    const final = markup.indexOf('data-landing-film-final="true"');
+    const footerIndex = markup.indexOf('data-landing-footer="true"');
+
+    expect(themes).toBeGreaterThan(-1);
+    expect(final).toBeGreaterThan(themes);
+    expect(footerIndex).toBeGreaterThan(final);
+    expect(markup.match(/data-landing-film-final="true"/g) ?? []).toHaveLength(
+      1,
+    );
+    expect(markup).not.toContain("landing-premium-callout");
   });
 });
