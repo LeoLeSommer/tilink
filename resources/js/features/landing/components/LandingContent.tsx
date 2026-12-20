@@ -37,6 +37,7 @@ import {
   LandingScript,
 } from "./chrome";
 import FilmGrid from "./FilmGrid";
+import LandingFinalCta from "./LandingFinalCta";
 import LandingFooter from "./LandingFooter";
 import PreviewMockPage from "./PreviewMockPage";
 import ThemePreview from "./ThemePreview";
@@ -434,6 +435,8 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
             </div>
           </div>
         </div>
+
+        <LandingFinalCta dashboardHref={dashboardHref} />
       </main>
 
       {compactCta ? (
