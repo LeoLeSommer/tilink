@@ -2861,6 +2861,10 @@
 }
 
 .landing-film-preview {
+  --film-pad: 4.1cqw;
+  --film-gap: 2.9cqw;
+  --film-col: calc((100% - 2 * var(--film-pad) - 3 * var(--film-gap)) / 4);
+  --film-row: calc((100% - 2 * var(--film-pad) - 2 * var(--film-gap)) / 3);
   position: relative;
   height: 100%;
 }
@@ -2930,6 +2934,10 @@
   transition:
     opacity 0.2s ease-in,
     transform 0.2s ease-in,
+    left 0.38s ease-out,
+    top 0.38s ease-out,
+    width 0.38s ease-out,
+    height 0.38s ease-out,
     background-color 0.4s ease,
     color 0.4s ease,
     box-shadow 0.4s ease,
@@ -2942,10 +2950,183 @@
   transition:
     opacity 0.36s ease-out calc(var(--i, 0) * 45ms),
     transform 0.36s ease-out calc(var(--i, 0) * 45ms),
+    left 0.38s ease-out,
+    top 0.38s ease-out,
+    width 0.38s ease-out,
+    height 0.38s ease-out,
     background-color 0.4s ease,
     color 0.4s ease,
     box-shadow 0.4s ease,
     border-radius 0.4s ease;
+}
+
+/* Arrange chapter: five widget slots in grid-relative coordinates. */
+
+.landing-film-preview [data-film-slot="0"] {
+  --film-c0: 2;
+  --film-cs: 2;
+  --film-r0: 0;
+  --film-rs: 1;
+}
+
+.landing-film-preview [data-film-slot="1"] {
+  --film-c0: 2;
+  --film-cs: 1;
+  --film-r0: 1;
+  --film-rs: 2;
+}
+
+.landing-film-preview [data-film-slot="2"] {
+  --film-c0: 0;
+  --film-cs: 2;
+  --film-r0: 1;
+  --film-rs: 1;
+}
+
+.landing-film-preview [data-film-slot="3"] {
+  --film-c0: 0;
+  --film-cs: 2;
+  --film-r0: 2;
+  --film-rs: 1;
+}
+
+.landing-film-preview [data-film-slot="4"] {
+  --film-c0: 3;
+  --film-cs: 1;
+  --film-r0: 1;
+  --film-rs: 2;
+}
+
+.landing-film-grid [data-film-slot],
+.landing-film-arrange-target {
+  position: absolute;
+  left: calc(
+    var(--film-pad) + var(--film-c0) * (var(--film-col) + var(--film-gap))
+  );
+  top: calc(
+    var(--film-pad) + var(--film-r0) * (var(--film-row) + var(--film-gap))
+  );
+  width: calc(
+    var(--film-cs) * var(--film-col) + (var(--film-cs) - 1) * var(--film-gap)
+  );
+  height: calc(
+    var(--film-rs) * var(--film-row) + (var(--film-rs) - 1) * var(--film-gap)
+  );
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.landing-film-grid [data-film-widget][data-film-lifted="true"] {
+  z-index: 5;
+  left: calc(
+    var(--film-pad) + var(--film-cursor-x, 0.95) *
+      (100% - 2 * var(--film-pad)) -
+      (
+        var(--film-cs) * var(--film-col) + (var(--film-cs) - 1) *
+          var(--film-gap)
+      ) /
+      2
+  );
+  top: calc(
+    var(--film-pad) + var(--film-cursor-y, 0.95) *
+      (100% - 2 * var(--film-pad)) -
+      (
+        var(--film-rs) * var(--film-row) + (var(--film-rs) - 1) *
+          var(--film-gap)
+      ) /
+      2
+  );
+  transform: rotate(2deg) scale(1.05);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--border) 90%, transparent),
+    0 2.6cqw 5.2cqw -1.8cqw
+      color-mix(in srgb, var(--foreground) 30%, transparent);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+
+.landing-film-arrange-layer {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-film-arrange-target {
+  border: 0.35cqw dashed color-mix(in srgb, var(--primary) 70%, transparent);
+  border-radius: 3.4cqw;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+.landing-film-cursor {
+  position: absolute;
+  z-index: 2;
+  left: calc(
+    var(--film-pad) + var(--film-cursor-x, 0.95) * (100% - 2 * var(--film-pad))
+  );
+  top: calc(
+    var(--film-pad) + var(--film-cursor-y, 0.95) * (100% - 2 * var(--film-pad))
+  );
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6cqw;
+  color: var(--foreground);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.landing-film-cursor[data-film-cursor-visible="true"] {
+  opacity: 1;
+}
+
+.landing-film-cursor-arrow,
+.landing-film-cursor-hand {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  flex: none;
+  filter: drop-shadow(
+    0 0.3cqw 0.5cqw color-mix(in srgb, var(--foreground) 35%, transparent)
+  );
+}
+
+.landing-film-cursor-arrow {
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+.landing-film-cursor-hand {
+  display: none;
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 1;
+}
+
+.landing-film-cursor[data-film-cursor-state="grabbing"]
+  .landing-film-cursor-arrow {
+  display: none;
+}
+
+.landing-film-cursor[data-film-cursor-state="grabbing"]
+  .landing-film-cursor-hand {
+  display: block;
+}
+
+.landing-film-cursor-label {
+  padding: 0.75cqw 1.7cqw;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--border) 90%, transparent),
+    0 0.9cqw 2.2cqw -1.2cqw
+      color-mix(in srgb, var(--foreground) 30%, transparent);
+  color: var(--card-foreground);
+  font-size: 1.65cqw;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .landing-compact-cta {
@@ -3023,6 +3204,58 @@
   .landing-film-grid [data-film-widget][data-placed="true"] {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+
+  .landing-film-grid [data-film-widget][data-film-lifted="true"] {
+    left: calc(
+      var(--film-pad) + var(--film-c0) * (var(--film-col) + var(--film-gap))
+    );
+    top: calc(
+      var(--film-pad) + var(--film-r0) * (var(--film-row) + var(--film-gap))
+    );
+    transform: none;
+    box-shadow: none;
+    transition: none;
+  }
+
+  .landing-film-preview [data-film-widget="links"] {
+    --film-c0: 2;
+    --film-cs: 2;
+    --film-r0: 0;
+    --film-rs: 1;
+  }
+
+  .landing-film-preview [data-film-widget="text"] {
+    --film-c0: 2;
+    --film-cs: 1;
+    --film-r0: 1;
+    --film-rs: 2;
+  }
+
+  .landing-film-preview [data-film-widget="spotify"] {
+    --film-c0: 0;
+    --film-cs: 2;
+    --film-r0: 1;
+    --film-rs: 1;
+  }
+
+  .landing-film-preview [data-film-widget="image"] {
+    --film-c0: 0;
+    --film-cs: 2;
+    --film-r0: 2;
+    --film-rs: 1;
+  }
+
+  .landing-film-preview [data-film-widget="gallery"] {
+    --film-c0: 3;
+    --film-cs: 1;
+    --film-r0: 1;
+    --film-rs: 2;
+  }
+
+  .landing-film-arrange-layer {
+    display: none;
   }
 
   .landing-compact-cta {
