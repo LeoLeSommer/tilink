@@ -5,7 +5,13 @@ import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useThemePlayground } from "@/features/theme-playground";
+import {
+  ThemeDock,
+  useThemePlayground,
+  type DemoThemeId,
+} from "@/features/theme-playground";
+import useReducedMotion from "@/shared/hooks/useReducedMotion";
+import { type ThemeMode, type TintId } from "@/themes/themeTokens";
 
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import { arrangeState, type ArrangeState } from "../helpers/arrange";
@@ -19,6 +25,10 @@ import {
   type FilmStep,
   type FilmWidgetId,
 } from "../helpers/film";
+import {
+  THEME_DOCK_INTERACTIVE_AT,
+  themeDemoTheme,
+} from "../helpers/themeDemo";
 import type { ShowcasePage } from "../types";
 import {
   CheckIcon,
@@ -70,7 +80,8 @@ function arrangeKey(state: ArrangeState): string {
 export default function LandingContent({ dashboardHref }: LandingContentProps) {
   const { t } = useTranslation();
   const cta = resolveLandingCta(dashboardHref);
-  const { state, resolved } = useThemePlayground();
+  const { state, resolved, actions } = useThemePlayground();
+  const reducedMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState<FilmStep>("hero");
   const [compactCta, setCompactCta] = useState(false);
@@ -78,7 +89,46 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
     ...FILM_WIDGET_IDS,
   ]);
   const [arrange, setArrange] = useState<ArrangeState>(() => arrangeState(0));
+  const [userTouched, setUserTouched] = useState(false);
+  const [themesInteractive, setThemesInteractive] = useState(false);
   const arrangeKeyRef = useRef(arrangeKey(arrange));
+  const userTouchedRef = useRef(userTouched);
+  const reducedMotionRef = useRef(reducedMotion);
+  const stateRef = useRef(state);
+  const actionsRef = useRef(actions);
+  const themesInteractiveRef = useRef(themesInteractive);
+
+  userTouchedRef.current = userTouched;
+  reducedMotionRef.current = reducedMotion;
+  stateRef.current = state;
+  actionsRef.current = actions;
+  themesInteractiveRef.current = themesInteractive;
+
+  const touch = () => {
+    userTouchedRef.current = true;
+    setUserTouched(true);
+  };
+
+  const selectTheme = (themeId: DemoThemeId) => {
+    touch();
+    actions.selectTheme(themeId);
+  };
+  const selectTint = (tintId: TintId) => {
+    touch();
+    actions.selectTint(tintId);
+  };
+  const selectHue = (hue: number) => {
+    touch();
+    actions.selectHue(hue);
+  };
+  const selectMode = (mode: ThemeMode) => {
+    touch();
+    actions.selectMode(mode);
+  };
+  const toggleBackground = () => {
+    touch();
+    actions.toggleBackground();
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -94,6 +144,7 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
 
       let gridProgress = 0;
       let arrangeProgress = 0;
+      let themesProgress = 0;
       const blocks: FilmBlock[] = [];
       const hero = root.querySelector<HTMLElement>(".landing-hero");
 
@@ -125,6 +176,10 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
 
         if (chapter === "arrange") {
           arrangeProgress = progress;
+        }
+
+        if (chapter === "themes") {
+          themesProgress = progress;
         }
 
         blocks.push({ step: chapter, top: rect.top, bottom: rect.bottom });
@@ -159,6 +214,24 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
         arrangeKeyRef.current = nextArrangeKey;
         setArrange(nextArrange);
       }
+
+      const demoTheme = themeDemoTheme(
+        themesProgress,
+        userTouchedRef.current || reducedMotionRef.current,
+        stateRef.current.themeId,
+      );
+
+      if (demoTheme !== stateRef.current.themeId) {
+        actionsRef.current.selectTheme(demoTheme);
+        stateRef.current = { ...stateRef.current, themeId: demoTheme };
+      }
+
+      const nextInteractive = themesProgress >= THEME_DOCK_INTERACTIVE_AT;
+
+      if (nextInteractive !== themesInteractiveRef.current) {
+        themesInteractiveRef.current = nextInteractive;
+        setThemesInteractive(nextInteractive);
+      }
     };
 
     const requestUpdate = () => {
@@ -182,6 +255,10 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
       window.removeEventListener("resize", requestUpdate);
     };
   }, []);
+
+  const dockInteractive =
+    activeStep === "themes" &&
+    (userTouched || reducedMotion || themesInteractive);
 
   return (
     <div className="landing-root">
@@ -333,6 +410,27 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
                   </div>
                 </ThemePreview>
               </div>
+            </div>
+
+            <div
+              className="landing-film-dock"
+              data-film-dock="true"
+              inert={!dockInteractive}
+            >
+              <ThemeDock
+                activeTintId={resolved.resolvedTint.tintId}
+                backgroundOnly={state.backgroundOnly}
+                fixedMode={resolved.fixedMode}
+                hue={resolved.resolvedTint.hue}
+                onSelectHue={selectHue}
+                onSelectMode={selectMode}
+                onSelectTheme={selectTheme}
+                onSelectTint={selectTint}
+                onToggleBackground={toggleBackground}
+                resolvedMode={resolved.resolvedMode}
+                themeId={state.themeId}
+                tintable={resolved.tintable}
+              />
             </div>
           </div>
         </div>

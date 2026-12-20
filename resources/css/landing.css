@@ -2798,6 +2798,13 @@
   max-width: 100%;
 }
 
+/* Scroll runway so the last chapter can pass the viewport top. */
+.landing-film-copy::after {
+  content: "";
+  display: block;
+  height: 45svh;
+}
+
 .landing-film .landing-hero {
   min-height: 100svh;
   padding: clamp(24px, 5vh, 48px) 0 32px;
@@ -2849,6 +2856,25 @@
 
 .landing-film[data-compact-cta="true"] .landing-film-stage {
   top: 64px;
+}
+
+.landing-film-dock {
+  min-height: 210px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease,
+    visibility 0.45s ease;
+}
+
+.landing-film[data-active-step="themes"] .landing-film-dock {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
 }
 
 .landing-film .landing-print {
@@ -3185,6 +3211,10 @@
     min-height: 60svh;
     max-width: 680px;
   }
+
+  .landing-film-dock {
+    min-height: 260px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3192,12 +3222,17 @@
     transform: none;
   }
 
+  .landing-film-dock,
   .landing-film-chapter,
   .landing-film-preview-hero,
   .landing-film-preview-canvas,
   .landing-film-grid [data-film-widget],
   .landing-film-grid [data-film-widget][data-placed="true"] {
     transition: none;
+  }
+
+  .landing-film-dock {
+    transform: none;
   }
 
   .landing-film-grid [data-film-widget],
