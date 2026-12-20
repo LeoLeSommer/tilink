@@ -102,6 +102,19 @@ Run these from the repository root:
   and check that the SSR HTML contains the page content.
 - When the E2E harness exists, run the affected flow before the full suite.
 
+## UI and visual changes
+
+- Any change that alters rendered UI is not done until the affected states have
+  been checked in a real browser at mobile 390×844 and desktop 1280×900; see
+  `docs/design-quality.md` for the visual contract, checklist, QA loop and
+  defect-vs-taste rules.
+- UI tickets carry a `Visual contract`; PRs carry a `Visual check` section with
+  the viewports, states, findings, fixes and links to the key captures.
+- The visual check is part of the Definition of Done for UI changes. Markup
+  tests (`renderToStaticMarkup`) are not visual verification.
+- Follow the always-on checklist and classify findings as blocker, major or
+  minor with a measurable consequence and a concrete fix.
+
 ## Workflow
 
 - The backlog lives in GitHub issues; one issue is one logical change, labelled
