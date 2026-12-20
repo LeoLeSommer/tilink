@@ -133,17 +133,18 @@ describe("landing hero copy and lightened hero", () => {
     expect(french).toContain("Aperçu vivant d'une page Tilink");
   });
 
-  it("drops tapes, stickers, the widget shelf and the theme dock from the hero", () => {
+  it("drops tapes, stickers and the widget shelf, and mounts the dock in the stage", () => {
     for (const locale of ["en", "fr"] as const) {
       const markup = renderLanding({ locale });
+      const dockMarkup = markup.match(/<div[^>]*data-film-dock="true"[^>]*>/);
 
       expect(markup).not.toContain("landing-tape");
       expect(markup).not.toContain("landing-sticker");
       expect(markup).not.toContain("landing-shelf");
-      expect(markup).not.toContain("landing-dock");
-      expect(markup).not.toContain("data-landing-theme=");
-      expect(markup).not.toContain("data-landing-mode=");
-      expect(markup).not.toContain("data-landing-tint=");
+      expect(heroSection(markup)).not.toContain("landing-dock");
+      expect(dockMarkup).not.toBeNull();
+      expect(dockMarkup![0]).toContain('class="landing-film-dock"');
+      expect(dockMarkup![0]).toContain("inert");
     }
   });
 
@@ -247,6 +248,61 @@ describe("landing scroll film", () => {
   it("keeps the compact CTA absent at the top of the page", () => {
     expect(renderLanding({ locale: "en" })).not.toContain(
       "data-landing-compact-cta",
+    );
+  });
+
+  it("renders the theme dock in the stage, inert outside the themes chapter, in both locales", () => {
+    const cases = [
+      {
+        locale: "en" as const,
+        labels: [
+          "Page theme",
+          "Display mode",
+          "Show background",
+          "Tint",
+          "+ more themes",
+        ],
+      },
+      {
+        locale: "fr" as const,
+        labels: [
+          "Thème de la page",
+          "Mode d'affichage",
+          "Voir le fond",
+          "Teinte",
+          "+ d'autres thèmes",
+        ],
+      },
+    ];
+
+    for (const { locale, labels } of cases) {
+      const markup = decode(renderLanding({ locale }));
+      const dock = markup.match(/<div[^>]*data-film-dock="true"[^>]*>/);
+
+      expect(markup).toContain('data-active-step="hero"');
+      expect(dock).not.toBeNull();
+      expect(dock![0]).toContain("inert");
+      expect(markup.match(/data-film-dock="true"/g) ?? []).toHaveLength(1);
+      expect(markup.match(/class="landing-dock"/g) ?? []).toHaveLength(1);
+      expect(markup).toContain('data-landing-theme="basic"');
+      expect(markup).toContain('data-landing-theme="aquarelle"');
+      expect(markup).toContain('data-landing-theme="sakura"');
+      expect(markup).toContain('data-landing-mode="light"');
+      expect(markup).toContain('data-landing-mode="dark"');
+      expect(markup).toContain('data-landing-tint="sage"');
+      expect(markup).toContain('data-landing-bg-toggle="true"');
+      expect(markup).toContain('data-landing-hue="true"');
+
+      for (const label of labels) {
+        expect(markup).toContain(label);
+      }
+    }
+
+    expect(decode(renderLanding({ locale: "en" }))).toContain(
+      "Themes to express your vibe.",
+    );
+    expect(decode(renderLanding({ locale: "fr" }))).toContain(
+      "Des thèmes pour exprimer ta vibe.",
     );
   });
 
