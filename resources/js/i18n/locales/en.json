@@ -184,6 +184,8 @@
         "chooseImage": "Choose a product image",
         "soldOut": "Sold out",
         "soldOutBadge": "Sold out",
+        "productTitleRequired": "Title is required",
+        "productUrlInvalid": "Invalid URL: it must start with http:// or https://",
         "removeProduct": "Remove product"
       }
     },

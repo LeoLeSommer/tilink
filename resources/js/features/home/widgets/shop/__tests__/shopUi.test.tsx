@@ -19,8 +19,12 @@ vi.mock("@inertiajs/react", () => ({
   router: { post: vi.fn(), visit: vi.fn(), reload: vi.fn() },
 }));
 
+import ShopProductRow from "@/features/home/widgets/shop/ShopProductRow";
 import ShopWidget from "@/features/home/widgets/shop/ShopWidget";
-import type { ShopWidgetData } from "@/features/home/widgets/shop/types";
+import type {
+  ShopProduct,
+  ShopWidgetData,
+} from "@/features/home/widgets/shop/types";
 import Providers from "@/shared/components/Providers";
 
 function render(
@@ -48,14 +52,16 @@ function render(
   );
 }
 
-const products = [
-  {
-    title: "T-shirt",
-    priceCents: 2_500,
-    url: "https://shop.example/tee",
-    image: "media:shop/tee.jpg",
-    soldOut: false,
-  },
+const validProduct: ShopProduct = {
+  title: "T-shirt",
+  priceCents: 2_500,
+  url: "https://shop.example/tee",
+  image: "media:shop/tee.jpg",
+  soldOut: false,
+};
+
+const products: ShopProduct[] = [
+  validProduct,
   {
     title: "Vinyle",
     priceCents: 1_550,
@@ -116,5 +122,103 @@ describe("ShopWidget", () => {
       "Show your products and link to where they are sold",
     );
     expect(markup).not.toContain("<a ");
+  });
+});
+
+function renderRow(product: ShopProduct, locale: "en" | "fr" = "en"): string {
+  return renderToStaticMarkup(
+    <Providers locale={locale}>
+      <ul>
+        <ShopProductRow
+          onChange={vi.fn()}
+          onRemove={vi.fn()}
+          product={product}
+        />
+      </ul>
+    </Providers>,
+  );
+}
+
+function inputTag(markup: string, label: string): string {
+  const attr = `aria-label="${label}"`;
+  const index = markup.indexOf(attr);
+
+  expect(index).toBeGreaterThan(-1);
+
+  const open = markup.lastIndexOf("<input", index);
+
+  return markup.slice(open, markup.indexOf(">", open) + 1);
+}
+
+describe("ShopProductRow", () => {
+  it("shows inline errors and marks the offending inputs invalid", () => {
+    const markup = renderRow({
+      title: "",
+      priceCents: 0,
+      url: "monshop.fr/tee",
+      soldOut: false,
+    });
+
+    expect(markup).toContain("Title is required");
+    expect(markup).toContain(
+      "Invalid URL: it must start with http:// or https://",
+    );
+    expect(inputTag(markup, "Product title")).toContain('aria-invalid="true"');
+    expect(inputTag(markup, "Product link")).toContain('aria-invalid="true"');
+  });
+
+  it("only flags the field that is invalid", () => {
+    const missingTitle = renderRow({
+      ...validProduct,
+      title: "   ",
+    });
+
+    expect(missingTitle).toContain("Title is required");
+    expect(missingTitle).not.toContain("Invalid URL");
+    expect(inputTag(missingTitle, "Product title")).toContain(
+      'aria-invalid="true"',
+    );
+    expect(inputTag(missingTitle, "Product link")).not.toContain(
+      'aria-invalid="true"',
+    );
+
+    const invalidUrl = renderRow({
+      ...validProduct,
+      url: "javascript:alert(1)",
+    });
+
+    expect(invalidUrl).not.toContain("Title is required");
+    expect(invalidUrl).toContain(
+      "Invalid URL: it must start with http:// or https://",
+    );
+    expect(inputTag(invalidUrl, "Product title")).not.toContain(
+      'aria-invalid="true"',
+    );
+    expect(inputTag(invalidUrl, "Product link")).toContain(
+      'aria-invalid="true"',
+    );
+  });
+
+  it("translates the inline errors", () => {
+    const markup = renderRow(
+      { title: "", priceCents: 0, url: "", soldOut: false },
+      "fr",
+    );
+
+    expect(markup).toContain("Le titre est obligatoire");
+    expect(markup).toContain(
+      "URL invalide : elle doit commencer par http:// ou https://",
+    );
+  });
+
+  it("renders a valid product without errors", () => {
+    const markup = renderRow(validProduct);
+
+    expect(markup).toContain('value="T-shirt"');
+    expect(markup).toContain('value="25"');
+    expect(markup).toContain('value="https://shop.example/tee"');
+    expect(markup).not.toContain('aria-invalid="true"');
+    expect(markup).not.toContain("Title is required");
+    expect(markup).not.toContain("Invalid URL");
   });
 });

@@ -5,8 +5,14 @@ import {
   parsePriceToCents,
   SHOP_MAX_PRICE_CENTS,
   SHOP_MAX_PRODUCTS,
+  SHOP_MAX_TITLE,
 } from "@/features/home/widgets/shop/price";
 import type { ShopProduct } from "@/features/home/widgets/shop/types";
+import {
+  getShopProductDraftErrors,
+  isHttpUrl,
+  isValidShopProduct,
+} from "@/features/home/widgets/shop/validation";
 
 function product(overrides: Partial<ShopProduct> = {}): ShopProduct {
   return {
@@ -192,6 +198,95 @@ describe("shopModel", () => {
     const clean = { type: "shop" as const, products: [product()] };
 
     expect(shopModel.normalize(clean)).toBe(clean);
+  });
+});
+
+describe("shop product validation", () => {
+  it("accepts a complete product with optional image omitted", () => {
+    expect(isValidShopProduct(product())).toBe(true);
+    expect(isValidShopProduct(product({ image: "media:shop/tee.jpg" }))).toBe(
+      true,
+    );
+    expect(
+      isValidShopProduct(product({ url: "http://shop.example/tee" })),
+    ).toBe(true);
+    expect(isValidShopProduct(product({ title: " T-shirt " }))).toBe(true);
+    expect(isValidShopProduct(product({ priceCents: 0 }))).toBe(true);
+    expect(
+      isValidShopProduct(product({ priceCents: SHOP_MAX_PRICE_CENTS })),
+    ).toBe(true);
+    expect(getShopProductDraftErrors(product())).toEqual({
+      title: null,
+      url: null,
+    });
+  });
+
+  it("requires a non-empty title of at most 120 characters", () => {
+    for (const title of ["", "   "]) {
+      expect(isValidShopProduct(product({ title })), title).toBe(false);
+      expect(getShopProductDraftErrors(product({ title })).title).toBe(
+        "required",
+      );
+    }
+
+    expect(
+      isValidShopProduct(product({ title: "a".repeat(SHOP_MAX_TITLE) })),
+    ).toBe(true);
+    expect(
+      isValidShopProduct(product({ title: "a".repeat(SHOP_MAX_TITLE + 1) })),
+    ).toBe(false);
+    expect(
+      getShopProductDraftErrors(
+        product({ title: "a".repeat(SHOP_MAX_TITLE + 1) }),
+      ).title,
+    ).toBe("tooLong");
+  });
+
+  it("only accepts http(s) URLs", () => {
+    for (const url of [
+      "",
+      "monshop.fr/tee",
+      "javascript:alert(1)",
+      "ftp://shop.example/tee",
+      "http://",
+      "https://",
+      `https://shop.example/${"a".repeat(2_030)}`,
+    ]) {
+      expect(isHttpUrl(url), url).toBe(false);
+      expect(isValidShopProduct(product({ url })), url).toBe(false);
+      expect(getShopProductDraftErrors(product({ url })).url).toBe("invalid");
+    }
+
+    expect(isHttpUrl("https://shop.example/tee")).toBe(true);
+    expect(isHttpUrl(" http://shop.example/tee ")).toBe(true);
+    expect(
+      getShopProductDraftErrors(product({ url: "https://shop.example/tee" })),
+    ).toEqual({ title: null, url: null });
+  });
+
+  it("keeps the price as an integer within bounds", () => {
+    for (const priceCents of [-1, 12.5, SHOP_MAX_PRICE_CENTS + 1, Number.NaN]) {
+      expect(
+        isValidShopProduct(product({ priceCents })),
+        String(priceCents),
+      ).toBe(false);
+    }
+  });
+
+  it("validates the optional image URI", () => {
+    for (const image of ["", "  ", "javascript:alert(1)", "media:../tee.jpg"]) {
+      expect(isValidShopProduct(product({ image })), image).toBe(false);
+    }
+
+    expect(isValidShopProduct(product({ image: "media:shop/tee.jpg" }))).toBe(
+      true,
+    );
+    expect(isValidShopProduct(product({ image: "/products/tee.jpg" }))).toBe(
+      true,
+    );
+    expect(
+      isValidShopProduct(product({ image: "https://cdn.example/tee.jpg" })),
+    ).toBe(true);
   });
 });
 

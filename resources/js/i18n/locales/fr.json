@@ -184,6 +184,8 @@
         "chooseImage": "Choisir une image de produit",
         "soldOut": "Rupture",
         "soldOutBadge": "Rupture",
+        "productTitleRequired": "Le titre est obligatoire",
+        "productUrlInvalid": "URL invalide : elle doit commencer par http:// ou https://",
         "removeProduct": "Supprimer le produit"
       }
     },
