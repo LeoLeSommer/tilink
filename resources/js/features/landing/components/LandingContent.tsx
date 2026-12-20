@@ -29,7 +29,6 @@ import {
   THEME_DOCK_INTERACTIVE_AT,
   themeDemoTheme,
 } from "../helpers/themeDemo";
-import type { ShowcasePage } from "../types";
 import {
   CheckIcon,
   LandingButton,
@@ -42,12 +41,9 @@ import LandingFooter from "./LandingFooter";
 import PreviewMockPage from "./PreviewMockPage";
 import ThemePreview from "./ThemePreview";
 
-export type { ShowcasePage } from "../types";
-
 export type LandingContentProps = {
   dashboardHref: string | null;
   hasPage: boolean;
-  showcase: ShowcasePage[];
 };
 
 const FILM_STYLE = {
@@ -57,7 +53,7 @@ const FILM_STYLE = {
 } as CSSProperties;
 
 const ARRANGE_LABEL_KEYS: Record<FilmWidgetId, string> = {
-  text: "landing.widgets.text",
+  text: "home.widgets.text.addLabel",
   links: "landing.preview.linksLabel",
   image: "landing.preview.imageLabel",
   gallery: "landing.preview.galleryLabel",

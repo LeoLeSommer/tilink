@@ -280,7 +280,6 @@
   "landing": {
     "title": "Tilink",
     "tagline": "Your personal space, on one page.",
-    "description": "Gather your links, images and music on a personalized grid.",
     "cta": {
       "create": "Create my page",
       "mine": "My page",
@@ -292,8 +291,6 @@
       "titleScript": "made by hand",
       "lede": "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
       "micro": "Free to start · nothing to install",
-      "stickerReal": "This is a real page · change the theme",
-      "stickerMoods": "themes for every mood",
       "previewLabel": "Live preview of a Tilink page"
     },
     "film": {
@@ -314,41 +311,6 @@
         "lede": "Free to start, nothing to install. You have your page in a few minutes.",
         "premium": "Want to go further? Discover Tilink Premium"
       }
-    },
-    "widgets": {
-      "label": "Your widgets",
-      "title": "A widget for everything you love.",
-      "description": "Text, links, photos, videos, YouTube, Spotify, Bandcamp, Apple Music, Deezer, gallery: add what you want, put it where you want.",
-      "text": "Text",
-      "links": "Links",
-      "images": "Images",
-      "videos": "Videos",
-      "youtube": "YouTube",
-      "spotify": "Spotify",
-      "bandcamp": "Bandcamp",
-      "appleMusic": "Apple Music",
-      "deezer": "Deezer",
-      "demo": {
-        "videoTitle": "Summer vlog",
-        "videoLength": "0:42",
-        "audioLength": "3:12",
-        "bandcampTitle": "Demo tape",
-        "bandcampSub": "Bandcamp · 4 tracks"
-      }
-    },
-    "playground": {
-      "title": "Try it yourself.",
-      "description": "Add a widget, drag it around, resize it — that's exactly how it works.",
-      "add": "Add a widget",
-      "reset": "Reset",
-      "remove": "Remove",
-      "resize": "Resize",
-      "moveWidget": "Move {{name}}",
-      "removeWidget": "Remove {{name}}",
-      "resizeWidget": "Resize {{name}}",
-      "note": "Nothing is saved — it's just for trying.",
-      "gridLabel": "Widget demo grid",
-      "full": "The demo is full: 8 widgets is the limit. Remove one to add another."
     },
     "preview": {
       "name": "Léa Le Sommer",
@@ -373,30 +335,7 @@
       "galleryLabel": "Gallery",
       "galleryCaption": "Summer 2026"
     },
-    "steps": {
-      "title": "Three steps, one page.",
-      "address": {
-        "title": "Pick your address",
-        "description": "Choose an address that feels like you: it is the link you will share."
-      },
-      "compose": {
-        "title": "Build your grid",
-        "description": "Text, links, images, video, music: add widgets and pick a theme."
-      },
-      "share": {
-        "title": "Share it",
-        "description": "Send your link: visitors see your page on phone and desktop."
-      }
-    },
-    "showcase": {
-      "title": "Pages made with Tilink"
-    },
-    "premium": "Premium",
-    "premiumCallout": {
-      "title": "Want to go further?",
-      "description": "Premium themes, page stats and even more personalisation.",
-      "cta": "Discover Premium"
-    }
+    "premium": "Premium"
   },
   "themePlayground": {
     "themeGroupLabel": "Page theme",
