@@ -26,6 +26,7 @@ import {
   GripVertical,
   Plus,
   Trash2,
+  Upload,
 } from "lucide-react";
 import {
   useEffect,
@@ -38,11 +39,16 @@ import { useTranslation } from "react-i18next";
 
 import type { WidgetOverlayProps } from "@/features/home/widgets/definition";
 import { moveShopProduct } from "@/features/home/widgets/shop/pagination";
-import { SHOP_MAX_PRODUCTS } from "@/features/home/widgets/shop/price";
+import { pickShopImageAsync } from "@/features/home/widgets/shop/picker";
 import {
-  ShopProductTile,
-  ShopProductToolbar,
-} from "@/features/home/widgets/shop/ShopProductEditor";
+  formatPriceCents,
+  SHOP_MAX_PRODUCTS,
+} from "@/features/home/widgets/shop/price";
+import {
+  ShopProductFields,
+  type ShopProductTouched,
+} from "@/features/home/widgets/shop/ShopProductFields";
+import { ShopProductVisual } from "@/features/home/widgets/shop/ShopProductTile";
 import type {
   ShopProduct,
   ShopWidgetData,
@@ -70,6 +76,7 @@ type ShopOverlayItem = {
   id: number;
   persisted: ShopProduct | null;
   draft: ShopProduct;
+  touched: ShopProductTouched;
 };
 
 function toItems(products: ShopProduct[]): ShopOverlayItem[] {
@@ -77,6 +84,7 @@ function toItems(products: ShopProduct[]): ShopOverlayItem[] {
     id: index,
     persisted: product,
     draft: product,
+    touched: { title: false, url: false },
   }));
 }
 
@@ -104,7 +112,7 @@ type SortableShopItemProps = {
   selected: boolean;
   reducedMotion: boolean;
   onSelect: (id: number) => void;
-  onDraftChange: (id: number, product: ShopProduct) => void;
+  onPickImage: (id: number) => void;
   onMove: (from: number, to: number) => void;
   onRemove: (id: number) => void;
 };
@@ -116,11 +124,11 @@ function SortableShopItem({
   selected,
   reducedMotion,
   onSelect,
-  onDraftChange,
+  onPickImage,
   onMove,
   onRemove,
 }: SortableShopItemProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     attributes,
     isDragging,
@@ -152,82 +160,117 @@ function SortableShopItem({
   return (
     <li
       className={cn(
-        "relative flex aspect-square w-40 shrink-0 flex-col overflow-hidden rounded-2xl bg-muted transition-opacity duration-200 sm:w-44",
+        "relative aspect-square w-40 shrink-0 overflow-hidden rounded-2xl bg-muted ring-2 transition-opacity duration-200 sm:w-44",
         isDragging
-          ? "opacity-35 ring-2 ring-primary/50"
+          ? "opacity-35 ring-primary/50"
           : selected
-            ? "ring-2 ring-primary"
-            : "ring-2 ring-transparent",
-        isDraft && "border-2 border-dashed border-primary/50 opacity-80",
+            ? "ring-primary"
+            : "ring-transparent",
+        isDraft && "border-2 border-dashed border-primary/50",
       )}
       data-shop-draft={isDraft ? "true" : undefined}
       data-shop-index={position}
       ref={setNodeRef}
       style={style}
     >
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        {selected ? (
-          <ShopProductTile
-            editing
-            onChange={(next) => onDraftChange(item.id, next)}
-            product={product}
-            tone="strip"
-          />
-        ) : (
-          <button
-            aria-label={t("home.widgets.shop.editProducts")}
-            className="block h-full w-full cursor-pointer text-left focus-visible:outline-none"
-            onClick={() => onSelect(item.id)}
-            type="button"
-          >
-            <ShopProductTile product={product} tone="strip" />
-          </button>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center justify-between gap-1 bg-gradient-to-t from-black/85 via-black/65 to-black/45 p-1.5">
+      <ShopProductVisual muted={product.soldOut} product={product} />
+      {selected ? (
         <button
-          {...attributes}
-          {...listeners}
-          aria-label={t("home.widgets.shop.dragProduct")}
-          className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-black/40 text-white transition hover:bg-black/60 active:cursor-grabbing active:scale-95"
-          ref={setActivatorNodeRef}
+          aria-label={t("home.widgets.shop.chooseImage")}
+          className="group/image absolute inset-0 block h-full w-full cursor-pointer overflow-hidden focus-visible:outline-none"
+          onClick={() => onPickImage(item.id)}
           type="button"
         >
-          <GripVertical className="size-4" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover/image:bg-black/35"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            <Upload
+              className="size-5 text-white opacity-0 transition-opacity duration-200 group-hover/image:opacity-100"
+              strokeWidth={1.8}
+            />
+          </span>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-1.5 top-1.5 z-10 flex size-6 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md"
+          >
+            <Upload className="size-3" />
+          </span>
         </button>
-        <div className="flex items-center gap-0.5">
-          <Button
-            aria-label={t("home.widgets.shop.moveProductLeft")}
-            className="text-white hover:bg-black/50 hover:text-white"
-            disabled={position === 0}
-            onClick={() => onMove(position, position - 1)}
-            size="icon-sm"
+      ) : (
+        <button
+          aria-label={t("home.widgets.shop.editProducts")}
+          className="absolute inset-0 block h-full w-full cursor-pointer focus-visible:outline-none"
+          onClick={() => onSelect(item.id)}
+          type="button"
+        />
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-0.5 bg-gradient-to-t from-black/85 via-black/60 to-transparent p-2 pt-8 text-white">
+        <div className="flex min-h-4 items-center justify-between gap-1">
+          <span className="flex min-w-5 items-center justify-center rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            {position + 1}
+          </span>
+          {product.soldOut ? (
+            <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              {t("home.widgets.shop.soldOutBadge")}
+            </span>
+          ) : null}
+        </div>
+        <span className="line-clamp-1 text-xs font-semibold">
+          {product.title}
+        </span>
+        <span className="text-xs font-bold">
+          {formatPriceCents(product.priceCents, i18n.language)}
+        </span>
+        <div className="pointer-events-auto flex items-center justify-between gap-0.5">
+          <button
+            {...attributes}
+            {...listeners}
+            aria-label={t("home.widgets.shop.dragProduct")}
+            className="flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg bg-black/40 text-white transition hover:bg-black/60 active:cursor-grabbing active:scale-95"
+            ref={setActivatorNodeRef}
             type="button"
-            variant="ghost"
           >
-            <ArrowLeft />
-          </Button>
-          <Button
-            aria-label={t("home.widgets.shop.moveProductRight")}
-            className="text-white hover:bg-black/50 hover:text-white"
-            disabled={position === count - 1}
-            onClick={() => onMove(position, position + 1)}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
-          >
-            <ArrowRight />
-          </Button>
-          <Button
-            aria-label={t("home.widgets.shop.removeProduct")}
-            className="text-white hover:bg-black/50 hover:text-white"
-            onClick={() => onRemove(item.id)}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
-          >
-            <Trash2 />
-          </Button>
+            <GripVertical className="size-4" />
+          </button>
+          <div className="flex items-center gap-0.5">
+            <Button
+              aria-label={t("home.widgets.shop.moveProductLeft")}
+              className="text-white hover:bg-black/50 hover:text-white"
+              disabled={position === 0}
+              onClick={() => onMove(position, position - 1)}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <ArrowLeft />
+            </Button>
+            <Button
+              aria-label={t("home.widgets.shop.moveProductRight")}
+              className="text-white hover:bg-black/50 hover:text-white"
+              disabled={position === count - 1}
+              onClick={() => onMove(position, position + 1)}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <ArrowRight />
+            </Button>
+            <Button
+              aria-label={t("home.widgets.shop.removeProduct")}
+              className="text-white hover:bg-black/50 hover:text-white"
+              onClick={() => onRemove(item.id)}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <Trash2 />
+            </Button>
+          </div>
         </div>
       </div>
     </li>
@@ -238,14 +281,27 @@ export default function ShopOverlay({
   widget,
   onChange,
   onClose,
+  initialSelection,
 }: WidgetOverlayProps<ShopWidgetData>) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [items, setItems] = useState<ShopOverlayItem[]>(() =>
     toItems(widget.products),
   );
+  const itemsRef = useRef(items);
   const nextItemId = useRef(items.length);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    if (
+      typeof initialSelection === "number" &&
+      Number.isInteger(initialSelection) &&
+      initialSelection >= 0 &&
+      initialSelection < items.length
+    ) {
+      return items[initialSelection]?.id ?? null;
+    }
+
+    return items[0]?.id ?? null;
+  });
   const listRef = useRef<HTMLUListElement | null>(null);
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   const [fadeLeft, setFadeLeft] = useState(false);
@@ -273,14 +329,14 @@ export default function ShopOverlay({
       );
 
       target?.scrollIntoView?.({
-        behavior: "smooth",
+        behavior: reducedMotion ? "auto" : "smooth",
         block: "nearest",
         inline: "end",
       });
     }
 
     previousCountRef.current = items.length;
-  }, [items.length]);
+  }, [items.length, reducedMotion]);
 
   useLayoutEffect(() => {
     if (!scroller) {
@@ -307,18 +363,21 @@ export default function ShopOverlay({
     };
   }, [items.length, scroller]);
 
-  const commit = (nextItems: ShopOverlayItem[]) => {
-    const products = committedProducts(nextItems);
+  const applyItems = (previous: ShopOverlayItem[], next: ShopOverlayItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
 
-    if (sameProducts(products, committedProducts(items))) {
-      return;
+    const before = committedProducts(previous);
+    const after = committedProducts(next);
+
+    if (!sameProducts(after, before)) {
+      onChange({ ...widget, products: after });
     }
-
-    onChange({ ...widget, products });
   };
 
   const handleDraftChange = (id: number, nextDraft: ShopProduct) => {
-    const nextItems = items.map((item) => {
+    const previous = itemsRef.current;
+    const next = previous.map((item) => {
       if (item.id !== id) {
         return item;
       }
@@ -330,30 +389,69 @@ export default function ShopOverlay({
       return { ...item, draft: nextDraft, persisted };
     });
 
-    setItems(nextItems);
-    commit(nextItems);
+    applyItems(previous, next);
   };
 
-  const changeSelection = (nextId: number | null) => {
+  const markTouched = (id: number, field: keyof ShopProductTouched) => {
+    const previous = itemsRef.current;
+    const next = previous.map((item) =>
+      item.id === id
+        ? { ...item, touched: { ...item.touched, [field]: true } }
+        : item,
+    );
+
+    itemsRef.current = next;
+    setItems(next);
+  };
+
+  const handlePickImage = async (id: number) => {
+    try {
+      const uri = await pickShopImageAsync();
+
+      if (uri === null) {
+        return;
+      }
+
+      const current = itemsRef.current.find((item) => item.id === id);
+
+      if (!current) {
+        return;
+      }
+
+      handleDraftChange(id, { ...current.draft, image: uri });
+    } catch {
+      // Keep the current image when the picker cannot open.
+    }
+  };
+
+  const changeSelection = (nextId: number) => {
     if (nextId === selectedId) {
       return;
     }
 
-    const nextItems = items
-      .filter((item) => !(item.id === selectedId && item.persisted === null))
-      .map((item) => {
-        if (item.id === selectedId && item.persisted !== null) {
-          return { ...item, draft: item.persisted };
-        }
+    const previous = itemsRef.current;
+    const next = previous.map((item) => {
+      if (item.id === selectedId && item.persisted !== null) {
+        return {
+          ...item,
+          draft: item.persisted,
+          touched: { title: false, url: false },
+        };
+      }
 
-        if (item.id === nextId && item.persisted !== null) {
-          return { ...item, draft: item.persisted };
-        }
+      if (item.id === nextId && item.persisted !== null) {
+        return {
+          ...item,
+          draft: item.persisted,
+          touched: { title: false, url: false },
+        };
+      }
 
-        return item;
-      });
+      return item;
+    });
 
-    setItems(nextItems);
+    itemsRef.current = next;
+    setItems(next);
     setSelectedId(nextId);
   };
 
@@ -362,48 +460,71 @@ export default function ShopOverlay({
       return;
     }
 
-    const baseItems = items
-      .filter((item) => !(item.id === selectedId && item.persisted === null))
-      .map((item) =>
-        item.id === selectedId && item.persisted !== null
-          ? { ...item, draft: item.persisted }
-          : item,
-      );
+    const previous = itemsRef.current;
+    const baseItems = previous.map((item) =>
+      item.id === selectedId && item.persisted !== null
+        ? {
+            ...item,
+            draft: item.persisted,
+            touched: { title: false, url: false },
+          }
+        : item,
+    );
     const id = nextItemId.current;
 
     nextItemId.current += 1;
-    setItems([
+
+    const next: ShopOverlayItem[] = [
       ...baseItems,
       {
         id,
         persisted: null,
         draft: { title: "", priceCents: 0, url: "", soldOut: false },
+        touched: { title: false, url: false },
       },
-    ]);
+    ];
+
+    itemsRef.current = next;
+    setItems(next);
     setSelectedId(id);
   };
 
   const handleRemove = (id: number) => {
-    const nextItems = items.filter((item) => item.id !== id);
+    const previous = itemsRef.current;
+    const index = previous.findIndex((item) => item.id === id);
 
-    setItems(nextItems);
-
-    if (selectedId === id) {
-      setSelectedId(null);
-    }
-
-    commit(nextItems);
-  };
-
-  const handleMove = (from: number, to: number) => {
-    const nextItems = moveShopProduct(items, from, to);
-
-    if (nextItems === items) {
+    if (index < 0) {
       return;
     }
 
-    setItems(nextItems);
-    commit(nextItems);
+    const next = previous.filter((item) => item.id !== id);
+
+    itemsRef.current = next;
+    setItems(next);
+
+    if (selectedId === id) {
+      const fallback = next[Math.min(index, next.length - 1)] ?? null;
+
+      setSelectedId(fallback?.id ?? null);
+    }
+
+    const before = committedProducts(previous);
+    const after = committedProducts(next);
+
+    if (!sameProducts(after, before)) {
+      onChange({ ...widget, products: after });
+    }
+  };
+
+  const handleMove = (from: number, to: number) => {
+    const previous = itemsRef.current;
+    const next = moveShopProduct(previous, from, to);
+
+    if (next === previous) {
+      return;
+    }
+
+    applyItems(previous, next);
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -419,8 +540,9 @@ export default function ShopOverlay({
       return;
     }
 
-    const from = items.findIndex((item) => item.id === Number(active.id));
-    const to = items.findIndex((item) => item.id === Number(over.id));
+    const current = itemsRef.current;
+    const from = current.findIndex((item) => item.id === Number(active.id));
+    const to = current.findIndex((item) => item.id === Number(over.id));
 
     if (from < 0 || to < 0) {
       return;
@@ -454,47 +576,46 @@ export default function ShopOverlay({
           showCloseButton={false}
         >
           <DialogHeader>
-            <DialogTitle>{t("home.widgets.shop.editorTitle")}</DialogTitle>
+            <div className="flex items-baseline justify-between gap-2">
+              <DialogTitle>{t("home.widgets.shop.editorTitle")}</DialogTitle>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {t("home.widgets.shop.productCount", {
+                  count: items.length,
+                  max: SHOP_MAX_PRODUCTS,
+                })}
+              </span>
+            </div>
             <DialogDescription>
               {t("home.widgets.shop.editorDescription")}
             </DialogDescription>
           </DialogHeader>
 
-          {selectedItem ? (
-            <ShopProductToolbar
-              key={selectedItem.id}
-              onChange={(next) => handleDraftChange(selectedItem.id, next)}
-              onClose={() => changeSelection(null)}
-              onRemove={() => handleRemove(selectedItem.id)}
-              product={selectedItem.draft}
-            />
-          ) : null}
-
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="relative min-w-0 flex-1">
-              <div
-                className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                ref={setScroller}
-              >
+          <div className="relative min-w-0">
+            <div
+              className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              data-shop-strip=""
+              ref={setScroller}
+            >
+              <div className="flex w-max gap-3">
                 {items.length === 0 ? (
-                  <p className="flex min-h-44 items-center justify-center px-3 text-center text-xs text-muted-foreground">
-                    {t("home.widgets.shop.emptyHint")}
+                  <p className="flex min-h-44 w-56 items-center justify-center px-3 text-center text-xs text-muted-foreground">
+                    {t("home.widgets.shop.overlayEmpty")}
                   </p>
                 ) : (
                   <SortableContext
                     items={items.map((item) => String(item.id))}
                     strategy={horizontalListSortingStrategy}
                   >
-                    <ul className="relative flex w-max gap-3" ref={listRef}>
+                    <ul className="relative flex gap-3" ref={listRef}>
                       {items.map((item, position) => (
                         <SortableShopItem
                           count={items.length}
                           item={item}
                           key={item.id}
-                          onDraftChange={handleDraftChange}
                           onMove={handleMove}
+                          onPickImage={(id) => void handlePickImage(id)}
                           onRemove={handleRemove}
-                          onSelect={(id) => changeSelection(id)}
+                          onSelect={changeSelection}
                           position={position}
                           reducedMotion={reducedMotion}
                           selected={selectedId === item.id}
@@ -503,35 +624,51 @@ export default function ShopOverlay({
                     </ul>
                   </SortableContext>
                 )}
-              </div>
-              <div
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-popover to-transparent transition-opacity duration-200",
-                  fadeLeft ? "opacity-100" : "opacity-0",
-                )}
-              />
-              <div
-                aria-hidden
-                className={cn(
-                  "pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-popover to-transparent transition-opacity duration-200",
-                  fadeRight ? "opacity-100" : "opacity-0",
-                )}
-              />
-            </div>
 
-            <button
-              aria-label={t("home.widgets.shop.addProduct")}
-              className="flex aspect-square w-40 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-primary/25 bg-popover shadow-md transition hover:scale-[1.02] hover:border-primary/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-44"
-              disabled={isFull}
-              onClick={handleAdd}
-              type="button"
-            >
-              <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Plus className="size-7" strokeWidth={1.5} />
-              </span>
-            </button>
+                <button
+                  aria-label={t("home.widgets.shop.addProduct")}
+                  className="flex aspect-square w-40 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/25 bg-popover transition hover:scale-[1.02] hover:border-primary/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-44"
+                  disabled={isFull}
+                  onClick={handleAdd}
+                  type="button"
+                >
+                  <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Plus className="size-7" strokeWidth={1.5} />
+                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {t("home.widgets.shop.addProduct")}
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-popover to-transparent transition-opacity duration-200",
+                fadeLeft ? "opacity-100" : "opacity-0",
+              )}
+            />
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-popover to-transparent transition-opacity duration-200",
+                fadeRight ? "opacity-100" : "opacity-0",
+              )}
+            />
           </div>
+
+          {selectedItem ? (
+            <section className="border-t border-border pt-4">
+              <ShopProductFields
+                key={selectedItem.id}
+                onChange={(next) => handleDraftChange(selectedItem.id, next)}
+                onRemove={() => handleRemove(selectedItem.id)}
+                onTouch={(field) => markTouched(selectedItem.id, field)}
+                product={selectedItem.draft}
+                touched={selectedItem.touched}
+              />
+            </section>
+          ) : null}
 
           <DialogFooter>
             <Button onClick={onClose} type="button">
@@ -543,10 +680,10 @@ export default function ShopOverlay({
 
       <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
         {activeItem ? (
-          <div className="aspect-square w-40 scale-105 rotate-[1.5deg] overflow-hidden rounded-2xl bg-muted shadow-2xl ring-2 ring-primary sm:w-44">
-            <ShopProductTile
+          <div className="relative aspect-square w-40 scale-105 rotate-[1.5deg] overflow-hidden rounded-2xl bg-muted shadow-2xl ring-2 ring-primary sm:w-44">
+            <ShopProductVisual
+              muted={(activeItem.persisted ?? activeItem.draft).soldOut}
               product={activeItem.persisted ?? activeItem.draft}
-              tone="strip"
             />
           </div>
         ) : null}

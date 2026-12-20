@@ -8,15 +8,15 @@ export type ShopPageLayout = {
 
 const DEFAULT_SHOP_PAGE_LAYOUT: ShopPageLayout = {
   columns: 2,
-  rows: 1,
-  perPage: 2,
+  rows: 2,
+  perPage: 4,
 };
 
 const SHOP_PAGE_LAYOUTS: Partial<Record<CardSize, ShopPageLayout>> = {
-  "2x2": DEFAULT_SHOP_PAGE_LAYOUT,
-  "2x4": { columns: 2, rows: 2, perPage: 4 },
-  "4x2": { columns: 4, rows: 1, perPage: 4 },
-  "4x4": { columns: 4, rows: 2, perPage: 8 },
+  "2x2": { columns: 2, rows: 2, perPage: 4 },
+  "2x4": { columns: 2, rows: 4, perPage: 8 },
+  "4x2": { columns: 4, rows: 2, perPage: 8 },
+  "4x4": { columns: 4, rows: 4, perPage: 16 },
 };
 
 export function getShopPageLayout(size: CardSize): ShopPageLayout {

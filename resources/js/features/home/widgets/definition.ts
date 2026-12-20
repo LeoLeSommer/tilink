@@ -18,7 +18,7 @@ export type WidgetBodyProps<T extends HomeWidget> = {
   onChange: (widget: T) => void;
   onFocus?: () => void;
   onFittedFontSize?: (fontSize: number) => void;
-  onOpenOverlay?: () => void;
+  onOpenOverlay?: (selection?: number) => void;
 };
 
 export type WidgetToolbarActionsProps<T extends HomeWidget> = {
@@ -40,6 +40,7 @@ export type WidgetOverlayProps<T extends HomeWidget> = {
   widget: T;
   onChange: (widget: T) => void;
   onClose: () => void;
+  initialSelection?: number;
 };
 
 export type WidgetModel<T extends HomeWidget> = {

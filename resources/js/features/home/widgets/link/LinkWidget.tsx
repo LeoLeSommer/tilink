@@ -111,7 +111,7 @@ export default function LinkWidget({
       <button
         aria-label={t("home.widgets.link.imageLabel")}
         className="transition active:opacity-60"
-        onClick={onOpenOverlay}
+        onClick={() => onOpenOverlay()}
         type="button"
       >
         {icon}

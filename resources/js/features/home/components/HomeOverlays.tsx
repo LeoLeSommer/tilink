@@ -20,6 +20,7 @@ export type HomeOverlaysProps = {
     | "handleConfirmDelete"
     | "overlayCard"
     | "overlayWidget"
+    | "overlaySelection"
     | "Overlay"
     | "handleCloseOverlay"
     | "avatarEditor"
@@ -51,6 +52,7 @@ export default function HomeOverlays({
     isAddMenuOpen,
     overlayCard,
     overlayWidget,
+    overlaySelection,
   } = editor;
 
   return (
@@ -69,6 +71,7 @@ export default function HomeOverlays({
 
       {Overlay && overlayCard && overlayWidget ? (
         <Overlay
+          initialSelection={overlaySelection ?? undefined}
           key={overlayCard.id}
           onChange={(next) => widgets.updateWidget(overlayCard.id, next)}
           onClose={handleCloseOverlay}

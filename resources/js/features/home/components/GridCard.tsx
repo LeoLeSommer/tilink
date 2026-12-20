@@ -30,7 +30,7 @@ export type GridCardProps = {
   onChangeWidget?: (widget: HomeWidget) => void;
   onWidgetFitted?: (fontSize: number) => void;
   onActivate?: (cardId: string) => void;
-  onOpenOverlay?: (cardId: string) => void;
+  onOpenOverlay?: (cardId: string, selection?: number) => void;
   onClickShouldIgnore?: () => boolean;
   initialWidgetFontSize?: number;
   focusUrlRequest?: number;
@@ -99,7 +99,11 @@ export default function GridCard({
         onChangeWidget={onChangeWidget ?? ignoreWidgetChange}
         onFittedFontSize={onWidgetFitted}
         onFocusWidget={onActivate ? () => onActivate(card.id) : undefined}
-        onOpenOverlay={onOpenOverlay ? () => onOpenOverlay(card.id) : undefined}
+        onOpenOverlay={
+          onOpenOverlay
+            ? (selection) => onOpenOverlay(card.id, selection)
+            : undefined
+        }
         placeholder={t("home.widgets.text.placeholder")}
         size={card.size}
         widget={widget}

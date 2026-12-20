@@ -12,7 +12,7 @@ export type WidgetRendererProps = {
   onChangeWidget: (widget: HomeWidget) => void;
   onFocusWidget?: () => void;
   onFittedFontSize?: (fontSize: number) => void;
-  onOpenOverlay?: () => void;
+  onOpenOverlay?: (selection?: number) => void;
   focusUrlRequest?: number;
   initialFontSize?: number;
   accessibilityLabel: string;
