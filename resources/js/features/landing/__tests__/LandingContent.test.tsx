@@ -25,11 +25,7 @@ function renderLanding({
 } = {}): string {
   return renderToStaticMarkup(
     <I18nProvider locale={locale}>
-      <LandingContent
-        dashboardHref={dashboardHref}
-        hasPage={hasPage}
-        showcase={[]}
-      />
+      <LandingContent dashboardHref={dashboardHref} hasPage={hasPage} />
     </I18nProvider>,
   );
 }
@@ -143,14 +139,11 @@ describe("landing hero copy and lightened hero", () => {
     expect(french).toContain("Aperçu vivant d'une page Tilink");
   });
 
-  it("drops tapes, stickers and the widget shelf, and mounts the dock in the stage", () => {
+  it("mounts the dock in the stage and keeps it out of the hero", () => {
     for (const locale of ["en", "fr"] as const) {
       const markup = renderLanding({ locale });
       const dockMarkup = markup.match(/<div[^>]*data-film-dock="true"[^>]*>/);
 
-      expect(markup).not.toContain("landing-tape");
-      expect(markup).not.toContain("landing-sticker");
-      expect(markup).not.toContain("landing-shelf");
       expect(heroSection(markup)).not.toContain("landing-dock");
       expect(dockMarkup).not.toBeNull();
       expect(dockMarkup![0]).toContain('class="landing-film-dock"');
@@ -237,18 +230,8 @@ describe("landing scroll film", () => {
     }
   });
 
-  it("removes the superseded sections and keeps the footer after the story", () => {
+  it("keeps the footer after the film story", () => {
     const markup = renderLanding({ locale: "en" });
-
-    expect(markup).not.toContain("landing-playground");
-    expect(markup).not.toContain("data-landing-playground");
-    expect(markup).not.toContain("landing-showcase");
-    expect(markup).not.toContain("landing-steps");
-    expect(markup).not.toContain("data-landing-steps");
-    expect(markup).not.toContain("landing-premium-card");
-    expect(markup).not.toContain("data-landing-premium");
-    expect(markup).not.toContain('id="widgets"');
-    expect(markup).not.toContain("landing-shelf");
 
     expect(markup.indexOf('data-landing-film="true"')).toBeLessThan(
       markup.indexOf('data-landing-film-final="true"'),
@@ -515,6 +498,5 @@ describe("landing closing CTA", () => {
     expect(markup.match(/data-landing-film-final="true"/g) ?? []).toHaveLength(
       1,
     );
-    expect(markup).not.toContain("landing-premium-callout");
   });
 });

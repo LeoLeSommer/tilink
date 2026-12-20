@@ -92,67 +92,6 @@ export function LandingDoodle({ className }: { className?: string }) {
   );
 }
 
-export function LandingEyebrow({ children }: { children: ReactNode }) {
-  return (
-    <span className="landing-section-tag">
-      <i aria-hidden="true" className="landing-section-tag-dot" />
-      {children}
-    </span>
-  );
-}
-
 export function LandingScript({ children }: { children: ReactNode }) {
   return <span className="landing-script">{children}</span>;
-}
-
-export function LandingSticker({
-  check = false,
-  children,
-  className,
-}: {
-  check?: boolean;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={["landing-sticker", className ?? ""].filter(Boolean).join(" ")}
-    >
-      {check ? <CheckIcon className="landing-sticker-check" /> : null}
-      {children}
-    </span>
-  );
-}
-
-export function LandingTape({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={["landing-tape", className ?? ""].filter(Boolean).join(" ")}
-    />
-  );
-}
-
-export function LandingSectionHeading({
-  description,
-  eyebrow,
-  id,
-  title,
-}: {
-  description?: string;
-  eyebrow?: string;
-  id: string;
-  title: string;
-}) {
-  return (
-    <header className="landing-section-head">
-      {eyebrow ? <LandingEyebrow>{eyebrow}</LandingEyebrow> : null}
-      <h2 className="landing-section-title" id={id}>
-        {title}
-      </h2>
-      {description ? (
-        <p className="landing-section-desc">{description}</p>
-      ) : null}
-    </header>
-  );
 }

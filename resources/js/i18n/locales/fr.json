@@ -280,7 +280,6 @@
   "landing": {
     "title": "Tilink",
     "tagline": "Votre espace personnel, en une page.",
-    "description": "Rassemblez vos liens, vos images et vos musiques sur une grille personnalisée.",
     "cta": {
       "create": "Créer ma page",
       "mine": "Ma page",
@@ -292,8 +291,6 @@
       "titleScript": "fait main",
       "lede": "Liens, photos, musique, vidéos : assemble tes widgets comme un collage, choisis un thème qui te ressemble, et partage juste un lien.",
       "micro": "Gratuit pour commencer · aucune installation",
-      "stickerReal": "C'est une vraie page · change le thème",
-      "stickerMoods": "des thèmes pour tous les goûts",
       "previewLabel": "Aperçu vivant d'une page Tilink"
     },
     "film": {
@@ -314,41 +311,6 @@
         "lede": "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
         "premium": "Envie d'aller plus loin ? Découvre Tilink Premium"
       }
-    },
-    "widgets": {
-      "label": "Tes widgets",
-      "title": "Un widget pour chaque envie.",
-      "description": "Texte, liens, photos, vidéos, YouTube, Spotify, Bandcamp, Apple Music, Deezer, galerie : ajoute ce que tu veux, place-le où tu veux.",
-      "text": "Texte",
-      "links": "Liens",
-      "images": "Images",
-      "videos": "Vidéos",
-      "youtube": "YouTube",
-      "spotify": "Spotify",
-      "bandcamp": "Bandcamp",
-      "appleMusic": "Apple Music",
-      "deezer": "Deezer",
-      "demo": {
-        "videoTitle": "Vlog d'été",
-        "videoLength": "0:42",
-        "audioLength": "3:12",
-        "bandcampTitle": "Maquette",
-        "bandcampSub": "Bandcamp · 4 titres"
-      }
-    },
-    "playground": {
-      "title": "Essaie-le.",
-      "description": "Ajoute un widget, déplace-le, redimensionne-le : c'est exactement comme ça que ça marche.",
-      "add": "Ajouter un widget",
-      "reset": "Réinitialiser",
-      "remove": "Supprimer",
-      "resize": "Redimensionner",
-      "moveWidget": "Déplacer {{name}}",
-      "removeWidget": "Supprimer {{name}}",
-      "resizeWidget": "Redimensionner {{name}}",
-      "note": "Rien n'est enregistré, c'est juste pour essayer.",
-      "gridLabel": "Grille de démonstration des widgets",
-      "full": "La démo est pleine : 8 widgets maximum. Supprimez-en un pour en ajouter un autre."
     },
     "preview": {
       "name": "Léa Le Sommer",
@@ -373,30 +335,7 @@
       "galleryLabel": "Galerie",
       "galleryCaption": "Été 2026"
     },
-    "steps": {
-      "title": "Trois étapes, une page.",
-      "address": {
-        "title": "Choisissez votre adresse",
-        "description": "Choisissez une adresse qui vous ressemble : c'est le lien que vous partagerez."
-      },
-      "compose": {
-        "title": "Composez votre grille",
-        "description": "Texte, liens, images, vidéos, musique : ajoutez des widgets et choisissez votre thème."
-      },
-      "share": {
-        "title": "Partagez-la",
-        "description": "Envoyez votre lien : vos visiteurs découvrent votre page, sur mobile comme sur ordinateur."
-      }
-    },
-    "showcase": {
-      "title": "Des pages faites avec Tilink"
-    },
-    "premium": "Premium",
-    "premiumCallout": {
-      "title": "Envie d'aller plus loin ?",
-      "description": "Thèmes premium, statistiques de la page et encore plus de personnalisation.",
-      "cta": "Découvrir Premium"
-    }
+    "premium": "Premium"
   },
   "themePlayground": {
     "themeGroupLabel": "Thème de la page",
