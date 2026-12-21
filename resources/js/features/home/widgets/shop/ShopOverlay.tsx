@@ -283,7 +283,7 @@ export default function ShopOverlay({
   onClose,
   initialSelection,
 }: WidgetOverlayProps<ShopWidgetData>) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [items, setItems] = useState<ShopOverlayItem[]>(() =>
     toItems(widget.products),
@@ -311,6 +311,9 @@ export default function ShopOverlay({
   const isFull = items.length >= SHOP_MAX_PRODUCTS;
   const selectedItem = items.find((item) => item.id === selectedId) ?? null;
   const activeItem = items.find((item) => item.id === activeId) ?? null;
+  const activeProduct = activeItem
+    ? (activeItem.persisted ?? activeItem.draft)
+    : null;
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -679,12 +682,20 @@ export default function ShopOverlay({
       </Dialog>
 
       <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
-        {activeItem ? (
+        {activeProduct ? (
           <div className="relative aspect-square w-40 scale-105 rotate-[1.5deg] overflow-hidden rounded-2xl bg-muted shadow-2xl ring-2 ring-primary sm:w-44">
             <ShopProductVisual
-              muted={(activeItem.persisted ?? activeItem.draft).soldOut}
-              product={activeItem.persisted ?? activeItem.draft}
+              muted={activeProduct.soldOut}
+              product={activeProduct}
             />
+            <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-0.5 bg-gradient-to-t from-black/85 via-black/60 to-transparent p-2 pt-8 text-white">
+              <span className="line-clamp-1 text-xs font-semibold">
+                {activeProduct.title}
+              </span>
+              <span className="text-xs font-bold">
+                {formatPriceCents(activeProduct.priceCents, i18n.language)}
+              </span>
+            </div>
           </div>
         ) : null}
       </DragOverlay>
