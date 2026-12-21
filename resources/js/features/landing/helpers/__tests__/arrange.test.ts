@@ -6,23 +6,39 @@ import {
   arrangeState,
   slotsForOrder,
 } from "@/features/landing/helpers/arrange";
-import type { FilmWidgetId } from "@/features/landing/helpers/film";
+import type { PageWidgetId } from "@/features/landing/helpers/timeline";
 
-const INITIAL: FilmWidgetId[] = [
+const SOCIAL: PageWidgetId[] = [
+  "social-instagram",
+  "social-tiktok",
+  "social-facebook",
+  "social-linkedin",
+];
+
+const INITIAL: PageWidgetId[] = [
+  "gallery",
   "text",
   "links",
-  "image",
-  "gallery",
+  "event",
   "spotify",
+  ...SOCIAL,
 ];
-const AFTER_MOVE_1: FilmWidgetId[] = [
+const AFTER_MOVE_1: PageWidgetId[] = [
   "links",
   "text",
-  "image",
+  "gallery",
+  "event",
+  "spotify",
+  ...SOCIAL,
+];
+const FINAL: PageWidgetId[] = [
+  "links",
+  "text",
   "gallery",
   "spotify",
+  "event",
+  ...SOCIAL,
 ];
-const FINAL: FilmWidgetId[] = ["links", "text", "spotify", "image", "gallery"];
 
 describe("arrangeState", () => {
   it("returns the initial order and hides the cursor at progress 0", () => {
@@ -90,7 +106,7 @@ describe("arrangeState", () => {
     expect(rest.cursor.labelWidget).toBeNull();
   });
 
-  it("drags spotify into slot 2 during move 2", () => {
+  it("drags spotify into slot 3 during move 2", () => {
     const approach = arrangeState(0.58);
 
     expect(approach.phase).toBe("approach");
@@ -103,7 +119,7 @@ describe("arrangeState", () => {
     expect(drag.move).toBe(2);
     expect(drag.order).toEqual(FINAL);
     expect(drag.dragged).toBe("spotify");
-    expect(drag.targetSlot).toBe(2);
+    expect(drag.targetSlot).toBe(3);
     expect(drag.slots).toEqual(slotsForOrder(AFTER_MOVE_1));
     expect(drag.cursor.state).toBe("grabbing");
     expect(drag.cursor.labelWidget).toBe("spotify");
@@ -142,8 +158,8 @@ describe("arrangeState", () => {
 
     expect(approachMid.cursor.x).toBeLessThan(approachStart.cursor.x);
     expect(approachMid.cursor.y).toBeLessThan(approachStart.cursor.y);
-    expect(lift.cursor.x).toBeCloseTo(0.625);
-    expect(lift.cursor.y).toBeCloseTo(2 / 3);
+    expect(lift.cursor.x).toBeCloseTo(0.25);
+    expect(lift.cursor.y).toBeCloseTo(0.5);
     expect(drag.cursor.x).toBeGreaterThan(lift.cursor.x);
     expect(drop.cursor.x).toBeCloseTo(0.75);
     expect(drop.cursor.y).toBeCloseTo(1 / 6);

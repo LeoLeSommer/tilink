@@ -213,4 +213,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - Theme: `ThemeProvider` reads the document. Never write theme state to localStorage. The root view sets the first-paint `<html>` attributes.
 - i18n: create a per-render instance with `createI18n(locale)` from `@/i18n`; do not switch a global language in effects.
 - SSR is enabled for every page: do not read `window`, `document`, `localStorage`, or `navigator` during render; use effects or `useSyncExternalStore` with a server snapshot. Do not preload theme UI before hydration.
+- Landing: chrome uses the app tokens and lets the global `AppBackground` show through, matching auth screens; `font-script` is the handwritten accent. Scroll-pinned scenes are driven by per-scene `--p` from a single rAF controller. SSR markup shows the complete final state; add `data-motion="ready"` only after hydration when reduced motion is off, and keep the live `ThemePreview` in the themes scene only.
 - Commands: `npm run test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build:ssr`.

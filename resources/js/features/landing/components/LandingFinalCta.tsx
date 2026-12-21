@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
-import { CheckIcon, LandingButton } from "./chrome";
+import { CheckIcon, LandingButton, LandingScript } from "./chrome";
 
 export default function LandingFinalCta({
   dashboardHref,
@@ -17,17 +17,18 @@ export default function LandingFinalCta({
 
   return (
     <section
-      aria-labelledby="landing-film-final-title"
-      className="landing-film-final"
-      data-landing-film-final="true"
+      aria-labelledby="landing-final-title"
+      className="landing-final"
+      data-landing-final="true"
     >
-      <div className="landing-shell landing-film-final-inner">
-        <h2 className="landing-film-final-title" id="landing-film-final-title">
-          {t("landing.film.final.title")}
+      <div className="landing-shell landing-final-inner">
+        <h2 className="landing-final-title" id="landing-final-title">
+          <span>{t("landing.final.titleLine1")}</span>
+          <span className="landing-final-title-script">
+            <LandingScript>{t("landing.final.titleLine2")}</LandingScript>
+          </span>
         </h2>
-        <p className="landing-film-final-lede">
-          {t("landing.film.final.lede")}
-        </p>
+        <p className="landing-final-lede">{t("landing.final.lede")}</p>
         <div className="landing-cta-row">
           <LandingButton arrow href={cta.href}>
             {t(cta.labelKey)}
@@ -42,9 +43,9 @@ export default function LandingFinalCta({
           <CheckIcon className="landing-micro-check" />
           {t("landing.hero.micro")}
         </p>
-        <Link className="landing-film-final-premium" href="/premium">
+        <Link className="landing-final-premium" href="/premium">
           <Sparkles aria-hidden="true" className="landing-premium-icon" />
-          {t("landing.film.final.premium")}
+          {t("landing.final.premium")}
         </Link>
       </div>
     </section>

@@ -13,7 +13,7 @@ import {
 import { useThemeUi } from "@/themes/themeUi";
 
 import type { DemoThemeId } from "@/features/theme-playground";
-import PreviewMockPage from "./PreviewMockPage";
+import PageBoard from "./PageBoard";
 
 export type ThemePreviewProps = {
   themeId: DemoThemeId;
@@ -85,9 +85,7 @@ export default function ThemePreview({
       ? {}
       : toCssVariables(resolveThemeColors(themeId, undefined, mode, hue))),
   } as CSSProperties;
-  const content = children ?? (
-    <PreviewMockPage backgroundOnly={backgroundOnly} />
-  );
+  const content = children ?? <PageBoard />;
 
   return (
     <div
@@ -109,7 +107,7 @@ export default function ThemePreview({
       {backgroundOnly ? (
         <div
           aria-hidden="true"
-          className="landing-film-slot landing-preview-grid-hidden"
+          className="landing-preview-slot landing-preview-grid-hidden"
         >
           {content}
         </div>

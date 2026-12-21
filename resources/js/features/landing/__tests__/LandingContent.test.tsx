@@ -31,12 +31,25 @@ function renderLanding({
 }
 
 function decode(markup: string): string {
-  return markup.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+  return markup
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&quot;", '"');
 }
 
-function heroSection(markup: string): string {
+function block(markup: string, attribute: string): string {
   const match = markup.match(
-    /<section[^>]*class="landing-hero"[^>]*>[\s\S]*?<\/section>/,
+    new RegExp(`<section[^>]*${attribute}="true"[^>]*>[\\s\\S]*?<\\/section>`),
+  );
+
+  expect(match, attribute).not.toBeNull();
+
+  return match![0];
+}
+
+function nav(markup: string): string {
+  const match = markup.match(
+    /<header[^>]*data-landing-nav="true"[^>]*>[\s\S]*?<\/header>/,
   );
 
   expect(match).not.toBeNull();
@@ -54,175 +67,207 @@ function footer(markup: string): string {
   return match![0];
 }
 
-function finalCta(markup: string): string {
+function scene(markup: string, name: string): string {
   const match = markup.match(
-    /<section[^>]*data-landing-film-final="true"[^>]*>[\s\S]*?<\/section>/,
+    new RegExp(
+      `<section[^>]*data-landing-scene="${name}"[^>]*>[\\s\\S]*?<\\/section>`,
+    ),
   );
 
-  expect(match).not.toBeNull();
+  expect(match, name).not.toBeNull();
 
   return match![0];
 }
 
-describe("landing hero CTAs", () => {
-  it("invites guests to create a page or sign in on /login", () => {
-    const markup = renderLanding({ locale: "en" });
-    const hero = heroSection(markup);
+describe("landing navigation", () => {
+  it("routes guests to /login and signed-in owners to their page", () => {
+    const english = nav(renderLanding({ locale: "en" }));
 
-    expect(hero.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(hero).toContain("Create my page");
-    expect(hero).toContain("Sign in");
-    expect(markup).not.toContain("My page");
-    expect(hero).toContain('href="/premium"');
+    expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(english).toContain("Create my page");
+    expect(english).toContain("Sign in");
+    expect(english).toContain('href="/premium"');
+    expect(english).toContain("Tilink");
+    expect(english).not.toContain("Page builder");
+    expect(english).not.toContain("Scene 01");
 
-    const french = renderLanding({ locale: "fr" });
-    const frenchHero = heroSection(french);
+    const french = nav(renderLanding({ locale: "fr" }));
 
-    expect(frenchHero.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(frenchHero).toContain("Créer ma page");
-    expect(frenchHero).toContain("Se connecter");
-    expect(frenchHero).toContain('href="/premium"');
-  });
+    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(french).toContain("Créer ma page");
+    expect(french).toContain("Se connecter");
+    expect(french).toContain("Tilink");
+    expect(french).not.toContain("Créateur de page");
+    expect(french).not.toContain("Scène 01");
 
-  it("shows a single primary link to the dashboard for signed-in owners", () => {
-    const markup = renderLanding({
-      dashboardHref: "/alice",
-      hasPage: true,
-      locale: "en",
-    });
+    const owner = nav(
+      renderLanding({ dashboardHref: "/alice", hasPage: true, locale: "en" }),
+    );
 
-    expect(markup).toContain('href="/alice"');
-    expect(markup).toContain("My page");
-    expect(markup).not.toContain("Create my page");
-    expect(markup).not.toContain("Sign in");
-    expect(markup).not.toContain('href="/login"');
+    expect(owner).toContain('href="/alice"');
+    expect(owner).toContain("My page");
+    expect(owner).not.toContain("Create my page");
+    expect(owner).not.toContain("Sign in");
+    expect(owner).not.toContain('href="/login"');
 
-    const onboarding = renderLanding({
-      dashboardHref: "/onboarding/slug",
-      hasPage: false,
-      locale: "fr",
-    });
+    const onboarding = nav(
+      renderLanding({
+        dashboardHref: "/onboarding/slug",
+        hasPage: false,
+        locale: "fr",
+      }),
+    );
 
     expect(onboarding).toContain('href="/onboarding/slug"');
     expect(onboarding).toContain("Ma page");
     expect(onboarding).not.toContain("Se connecter");
     expect(onboarding).not.toContain('href="/login"');
   });
-});
 
-describe("landing hero copy and lightened hero", () => {
-  it("renders the headline, lede, micro line and preview in both locales", () => {
-    const english = decode(renderLanding({ locale: "en" }));
-
-    expect(english).not.toContain("landing-eyebrow");
-    expect(english).not.toContain("your corner of the web, handmade");
-    expect(english).toContain("Your corner");
-    expect(english).toContain("of the internet,");
-    expect(english).toContain("made by hand");
-    expect(english).toContain(
-      "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
-    );
-    expect(english).toContain("Free to start · nothing to install");
-    expect(english).toContain("Live preview of a Tilink page");
-
-    const french = decode(renderLanding({ locale: "fr" }));
-
-    expect(french).not.toContain("landing-eyebrow");
-    expect(french).not.toContain("sans costard");
-    expect(french).toContain("Ton coin");
-    expect(french).toContain("d'internet,");
-    expect(french).toContain("fait main");
-    expect(french).toContain(
-      "Liens, photos, musique, vidéos : assemble tes widgets comme un collage, choisis un thème qui te ressemble, et partage juste un lien.",
-    );
-    expect(french).toContain("Gratuit pour commencer · aucune installation");
-    expect(french).toContain("Aperçu vivant d'une page Tilink");
-  });
-
-  it("mounts the dock in the stage and keeps it out of the hero", () => {
-    for (const locale of ["en", "fr"] as const) {
-      const markup = renderLanding({ locale });
-      const dockMarkup = markup.match(/<div[^>]*data-film-dock="true"[^>]*>/);
-
-      expect(heroSection(markup)).not.toContain("landing-dock");
-      expect(dockMarkup).not.toBeNull();
-      expect(dockMarkup![0]).toContain('class="landing-film-dock"');
-      expect(dockMarkup![0]).toContain("inert");
-    }
-  });
-
-  it("renders the framed mock page preview by default", () => {
+  it("provides a skip link and a single main target", () => {
     const markup = renderLanding({ locale: "en" });
 
-    expect(markup).toContain('role="img"');
-    expect(markup).toContain('data-landing-preview="true"');
-    expect(markup).toContain("landing-preview-grid");
-    expect(markup).toContain("Léa Le Sommer");
-    expect(markup).toContain("A corner of the web all mine.");
-    expect(markup).toContain("Sunset");
-    expect(markup).toContain("Summer 2026");
-    expect(markup.match(/data-landing-preview="true"/g) ?? []).toHaveLength(1);
-    expect(markup).not.toContain("data-film-canvas");
+    expect(markup).toContain('class="landing-skip" href="#landing-main"');
+    expect(markup).toContain('id="landing-main"');
+    expect(markup.match(/data-landing-nav="true"/g) ?? []).toHaveLength(1);
+    expect(markup).toMatch(
+      /<header[^>]*data-landing-nav="true"[^>]*data-scrolled="false"/,
+    );
+    expect(markup).not.toContain("data-landing-compact-cta");
   });
 });
 
-describe("landing scroll film", () => {
-  it("emits the film contract and all chapter copy in order in English", () => {
+describe("landing hero", () => {
+  it("renders the new headline, lede, scroll cue and board in both locales", () => {
+    const english = decode(
+      block(renderLanding({ locale: "en" }), "data-landing-hero"),
+    );
+
+    expect(english).toContain("Everything");
+    expect(english).toContain("in one link.");
+    expect(english).toContain(
+      "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
+    );
+    expect(english).toContain("Scroll to build your page");
+    expect(english).not.toContain("landing-marquee");
+    expect(english).not.toContain("LINKS · PHOTOS · MUSIC · THEMES · VIDEOS");
+    expect(english).toContain("landing-script");
+    expect(english).not.toContain("landing-frame-handles");
+    expect(english).not.toContain("landing-hero-rules");
+    expect(english).toContain("landing-hero-frame");
+    expect(english).toContain('data-page-board="true"');
+    expect(english).not.toContain("landing-dock");
+
+    const french = decode(
+      block(renderLanding({ locale: "fr" }), "data-landing-hero"),
+    );
+
+    expect(french).toContain("Tout tient");
+    expect(french).toContain("dans un lien.");
+    expect(french).toContain(
+      "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager.",
+    );
+    expect(french).toContain("Défile pour monter ta page");
+    expect(french).not.toContain("landing-marquee");
+    expect(french).not.toContain("LIENS · PHOTOS · MUSIQUE · THÈMES · VIDÉOS");
+    expect(french).toContain("landing-script");
+  });
+
+  it("invites guests to create a page or sign in on /login", () => {
+    const hero = block(renderLanding({ locale: "en" }), "data-landing-hero");
+
+    expect(hero.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(hero).toContain("Create my page");
+    expect(hero).toContain("Sign in");
+    expect(hero).not.toContain("landing-dock");
+
+    const french = decode(
+      block(renderLanding({ locale: "fr" }), "data-landing-hero"),
+    );
+
+    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(french).toContain("Créer ma page");
+    expect(french).toContain("Se connecter");
+  });
+
+  it("shows only the dashboard CTA to signed-in owners", () => {
+    const hero = block(
+      renderLanding({ dashboardHref: "/alice", hasPage: true, locale: "en" }),
+      "data-landing-hero",
+    );
+
+    expect(hero).toContain('href="/alice"');
+    expect(hero).toContain("My page");
+    expect(hero).not.toContain("Create my page");
+    expect(hero).not.toContain("Sign in");
+    expect(hero).not.toContain('href="/login"');
+  });
+});
+
+describe("landing four-scene film", () => {
+  it("emits the four scenes in order with the new copy and full SSR state", () => {
     const markup = decode(renderLanding({ locale: "en" }));
     const film = markup.indexOf('data-landing-film="true"');
 
     expect(film).toBeGreaterThan(-1);
     expect(markup).toContain('data-active-step="hero"');
-    expect(markup).toContain("--film-grid-progress");
-    expect(markup).toContain("--film-arrange-progress");
-    expect(markup).toContain("--film-themes-progress");
+    expect(markup).not.toContain('data-motion="ready"');
 
     const markers = [
-      'data-film-step="grid"',
-      'data-film-step="arrange"',
-      'data-film-step="themes"',
+      'data-landing-scene="place"',
+      'data-landing-scene="compose"',
+      'data-landing-scene="themes"',
+      'data-landing-scene="share"',
     ];
     const positions = markers.map((marker) => markup.indexOf(marker));
 
     expect(positions.every((position) => position > film)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
 
-    const chapters = [
+    for (const [title, body] of [
       [
-        "A widget grid for everything you make.",
-        "Text, links, photos, music, videos: set down whatever you want, at your own pace. No template, no hidden menu — just building blocks that fit together.",
+        "Set your pieces.",
+        "Profile, links, photos, music: every widget finds its spot on the grid.",
+      ],
+      ["Move the lines.", "Grab, move, reorder. The grid follows your hand."],
+      [
+        "Change the mood.",
+        "Eleven themes, tints, light or dark. The whole page changes skin.",
       ],
       [
-        "Reorder your grid however you like.",
-        "Grab a widget, move it, drop it: the grid rearranges around it. Your page, your layout.",
+        "One link. That's it.",
+        "Your page lives at its own address. Share it anywhere.",
       ],
-      [
-        "Themes to express your vibe.",
-        "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS.",
-      ],
-    ];
-
-    for (const [title, body] of chapters) {
+    ]) {
       expect(markup).toContain(title);
       expect(markup).toContain(body);
     }
+
+    // The first copy block is the full revealed state for SSR and reduced motion.
+    const copySteps = markup.match(/data-copy-step="3"/g) ?? [];
+
+    expect(copySteps).toHaveLength(4);
   });
 
-  it("renders the exact French chapter copy", () => {
+  it("renders the exact French scene copy", () => {
     const markup = decode(renderLanding({ locale: "fr" }));
 
     for (const [title, body] of [
       [
-        "Une grille de widgets pour partager tes créations.",
-        "Texte, liens, photos, musique, vidéos : pose ce que tu veux, à ton rythme. Pas de template, pas de menu caché — juste des briques qui s'assemblent.",
+        "Pose tes pièces.",
+        "Profil, liens, photos, musique : chaque widget trouve sa place sur la grille.",
       ],
       [
-        "Réordonne ta grille comme tu le sens.",
-        "Attrape un widget, déplace-le, lâche-le : la grille se réorganise autour de lui. Ta page, ta mise en page.",
+        "Bouge les lignes.",
+        "Attrape, déplace, réordonne. La grille suit ta main.",
       ],
       [
-        "Des thèmes pour exprimer ta vibe.",
-        "Clair ou sombre, un motif, une teinte : change d'ambiance en un clic. Ta page te ressemble sans écrire une ligne de CSS.",
+        "Change d'humeur.",
+        "Onze thèmes, des teintes, du clair au sombre. Toute la page change de peau.",
+      ],
+      [
+        "Un lien. C'est tout.",
+        "Ta page vit à son adresse. Partage-la partout.",
       ],
     ]) {
       expect(markup).toContain(title);
@@ -230,24 +275,120 @@ describe("landing scroll film", () => {
     }
   });
 
-  it("keeps the footer after the film story", () => {
-    const markup = renderLanding({ locale: "en" });
+  it("uses the fictional singer Miku as the mock page persona", () => {
+    const english = decode(renderLanding({ locale: "en" }));
 
-    expect(markup.indexOf('data-landing-film="true"')).toBeLessThan(
-      markup.indexOf('data-landing-film-final="true"'),
+    expect(english).toContain("Virtual singer and songwriter.");
+    expect(english).toContain("My links");
+    expect(english).toContain("Neon Pulse");
+    expect(english).toContain("Shows");
+    expect(english).toContain("Channel");
+    expect(english).toContain("Shop");
+    expect(english).toContain("Tokyo live");
+    expect(english).toContain("Tickets");
+    expect(english).toContain("Express your vibe!");
+    expect(
+      english.match(/data-page-widget="social-instagram"/g) ?? [],
+    ).toHaveLength(5);
+    expect(english.match(/landing-profile-avatar-img/g) ?? []).toHaveLength(5);
+    expect(english).toContain("/examples/miku.webp");
+    expect(english).not.toContain("miku-guitar");
+    expect(english).not.toContain('data-page-widget="image"');
+
+    for (const stale of [
+      "Léa",
+      "Le Sommer",
+      "tilink.app/lea",
+      "github/lea",
+      "lettre.lea.fr",
+      "lea.fr",
+      "Portfolio",
+      "GitHub",
+      "Letter",
+      "Sunset",
+      "Petit Biscuit",
+    ]) {
+      expect(english).not.toContain(stale);
+    }
+
+    const french = decode(renderLanding({ locale: "fr" }));
+
+    expect(french).toContain("Chanteuse virtuelle et compositrice.");
+    expect(french).toContain("Mes liens");
+    expect(french).toContain("Neon Pulse");
+    expect(french).toContain("Concerts");
+    expect(french).toContain("Chaîne");
+    expect(french).toContain("Boutique");
+    expect(french).toContain("Live à Tokyo");
+    expect(french).toContain("Billets");
+    expect(french).toContain("Exprimez votre vibe !");
+    expect(
+      french.match(/data-page-widget="social-linkedin"/g) ?? [],
+    ).toHaveLength(5);
+    expect(french).not.toContain("miku-guitar");
+
+    for (const stale of [
+      "Léa",
+      "Le Sommer",
+      "tilink.app/lea",
+      "github/lea",
+      "lettre.lea.fr",
+      "lea.fr",
+      "Portfolio",
+      "GitHub",
+      "Lettre",
+      "Sunset",
+      "Petit Biscuit",
+    ]) {
+      expect(french).not.toContain(stale);
+    }
+  });
+
+  it("mounts one live ThemePreview, the dock inert, and complete boards in both locales", () => {
+    for (const locale of ["en", "fr"] as const) {
+      const markup = decode(renderLanding({ locale }));
+      const themes = scene(markup, "themes");
+      const dock = themes.match(/<div[^>]*data-landing-dock="true"[^>]*>/);
+
+      expect(markup.match(/data-landing-preview="true"/g) ?? []).toHaveLength(
+        1,
+      );
+      expect(dock).not.toBeNull();
+      expect(dock![0]).toContain('class="landing-theme-dock"');
+      expect(dock![0]).toContain("inert");
+      expect(dock![0]).toContain('data-dock-visible="true"');
+      expect(themes.match(/class="landing-dock"/g) ?? []).toHaveLength(1);
+      expect(themes).toContain('data-landing-theme="basic"');
+      expect(themes).toContain('data-landing-theme="pool"');
+      expect(themes).not.toContain('data-landing-theme="stripes"');
+      expect(themes).toContain('data-landing-theme="aquarelle"');
+      expect(themes).toContain('data-landing-theme="sakura"');
+      expect(themes).toContain('data-landing-mode="light"');
+      expect(themes).toContain('data-landing-mode="dark"');
+      expect(themes).toContain('data-landing-tint="sage"');
+      expect(themes).toContain('data-landing-bg-toggle="true"');
+      expect(themes).toContain('data-landing-hue="true"');
+
+      expect(markup.match(/data-page-board="true"/g) ?? []).toHaveLength(5);
+      expect(markup.match(/data-page-widget="links"/g) ?? []).toHaveLength(5);
+      expect(markup.match(/data-placed="true"/g) ?? []).toHaveLength(45);
+      expect(markup).not.toContain('data-placed="false"');
+      expect(markup).not.toContain('data-page-widget="image"');
+      expect(markup).not.toContain("<iframe");
+      expect(markup).toContain('role="img"');
+      expect(markup).toContain("landing-preview");
+      expect(markup).toContain("Miku");
+    }
+
+    expect(decode(renderLanding({ locale: "en" }))).toContain(
+      "Live preview of a Tilink page",
     );
-    expect(markup.indexOf('data-landing-film-final="true"')).toBeLessThan(
-      markup.indexOf('data-landing-footer="true"'),
+    expect(decode(renderLanding({ locale: "fr" }))).toContain(
+      "Aperçu vivant d'une page Tilink",
     );
   });
 
-  it("keeps the compact CTA absent at the top of the page", () => {
-    expect(renderLanding({ locale: "en" })).not.toContain(
-      "data-landing-compact-cta",
-    );
-  });
-
-  it("renders the theme dock in the stage, inert outside the themes chapter, in both locales", () => {
+  it("keeps the dock controls labelled in both locales", () => {
     const cases = [
       {
         locale: "en" as const,
@@ -273,172 +414,55 @@ describe("landing scroll film", () => {
 
     for (const { locale, labels } of cases) {
       const markup = decode(renderLanding({ locale }));
-      const dock = markup.match(/<div[^>]*data-film-dock="true"[^>]*>/);
-
-      expect(markup).toContain('data-active-step="hero"');
-      expect(dock).not.toBeNull();
-      expect(dock![0]).toContain("inert");
-      expect(markup.match(/data-film-dock="true"/g) ?? []).toHaveLength(1);
-      expect(markup.match(/class="landing-dock"/g) ?? []).toHaveLength(1);
-      expect(markup).toContain('data-landing-theme="basic"');
-      expect(markup).toContain('data-landing-theme="aquarelle"');
-      expect(markup).toContain('data-landing-theme="sakura"');
-      expect(markup).toContain('data-landing-mode="light"');
-      expect(markup).toContain('data-landing-mode="dark"');
-      expect(markup).toContain('data-landing-tint="sage"');
-      expect(markup).toContain('data-landing-bg-toggle="true"');
-      expect(markup).toContain('data-landing-hue="true"');
 
       for (const label of labels) {
         expect(markup).toContain(label);
       }
     }
-
-    expect(decode(renderLanding({ locale: "en" }))).toContain(
-      "Themes to express your vibe.",
-    );
-    expect(decode(renderLanding({ locale: "fr" }))).toContain(
-      "Des thèmes pour exprimer ta vibe.",
-    );
   });
 
-  it("shows the full film grid with the five mock widgets in both locales", () => {
-    const english = decode(renderLanding({ locale: "en" }));
-    const french = decode(renderLanding({ locale: "fr" }));
+  it("exposes both the arrangement cursor layer and share URL", () => {
+    const markup = decode(renderLanding({ locale: "en" }));
+    const compose = scene(markup, "compose");
+    const share = scene(markup, "share");
 
-    for (const markup of [english, french]) {
-      expect(markup).not.toContain("<iframe");
-      expect(markup).toContain("landing-film-preview-hero");
-      expect(markup).toContain("landing-film-preview-canvas");
-      expect(markup.match(/landing-preview-grid/g) ?? []).toHaveLength(2);
-
-      const grid = markup.slice(markup.indexOf('data-film-grid="true"'));
-
-      expect(grid).toContain("landing-profile-name");
-      expect(grid).toContain("landing-profile-desc");
-      expect(grid).toContain("landing-profile-handle");
-      expect(grid).toContain("landing-profile-avatar");
-      expect(grid.match(/data-placed="true"/g) ?? []).toHaveLength(5);
-      expect(grid).not.toContain('data-placed="false"');
-
-      const widgets = ["links", "text", "spotify", "image", "gallery"];
-      const positions = widgets.map((widget) =>
-        grid.indexOf(`data-film-widget="${widget}"`),
-      );
-
-      expect(positions.every((position) => position > -1)).toBe(true);
-      expect(positions).toEqual([...positions].sort((a, b) => a - b));
-
-      expect(markup).toMatch(
-        /<div[^>]*aria-hidden="true"[^>]*data-film-arrange-layer="true"/,
-      );
-      expect(markup).toMatch(
-        /<div[^>]*aria-hidden="true"[^>]*data-film-cursor="true"/,
-      );
-    }
-
-    for (const label of [
-      "Léa Le Sommer",
-      "Pages that look like their owner.",
-      "tilink.app/lea",
-      "Welcome",
-      "A corner of the web all mine.",
-      "Design, code, smoked tea",
-      "Links",
-      "Portfolio",
-      "GitHub",
-      "Letter",
-      "Photo",
-      "A corner of home",
-      "Gallery",
-      "Summer 2026",
-      "Spotify",
-      "Sunset",
-      "Petit Biscuit",
-    ]) {
-      expect(english).toContain(label);
-    }
-
-    for (const label of [
-      "Léa Le Sommer",
-      "Des pages qui ressemblent à leur propriétaire.",
-      "tilink.app/lea",
-      "Bienvenue",
-      "Un coin du web rien qu'à moi.",
-      "Liens",
-      "Lettre",
-      "Photo",
-      "Un coin de chez moi",
-      "Galerie",
-      "Été 2026",
-      "Spotify",
-      "Sunset",
-      "Petit Biscuit",
-    ]) {
-      expect(french).toContain(label);
-    }
+    expect(compose).toContain('data-landing-stage="compose"');
+    expect(compose).toContain("landing-compose-layer");
+    expect(compose).toContain("landing-compose-cursor");
+    expect(share).toContain("landing-share-url");
+    expect(share).toContain("tilink.app/");
+    expect(share).toContain(">miku<");
+    expect(share).toContain("landing-share-card");
   });
 });
 
-describe("landing footer", () => {
-  it("shows two /login CTAs for guests in both locales", () => {
-    const english = footer(renderLanding({ locale: "en" }));
-
-    expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(english).toContain("Create my page");
-    expect(english).toContain("Sign in");
-    expect(english).toContain("Tilink");
-    expect(english).toContain("Your personal space, on one page.");
-
-    const french = footer(renderLanding({ locale: "fr" }));
-
-    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
-    expect(french).toContain("Créer ma page");
-    expect(french).toContain("Se connecter");
-    expect(french).toContain("Votre espace personnel, en une page.");
-  });
-
-  it("shows a single dashboard CTA for signed-in visitors", () => {
-    const english = footer(
-      renderLanding({ dashboardHref: "/alice", locale: "en" }),
+describe("landing closing CTA and footer", () => {
+  it("renders the final copy and guest CTAs in both locales", () => {
+    const english = decode(
+      block(renderLanding({ locale: "en" }), "data-landing-final"),
     );
 
-    expect(english).toContain('href="/alice"');
-    expect(english).toContain("My page");
-    expect(english).not.toContain('href="/login"');
-    expect(english).not.toContain("Sign in");
-
-    const french = footer(
-      renderLanding({ dashboardHref: "/onboarding/slug", locale: "fr" }),
-    );
-
-    expect(french).toContain('href="/onboarding/slug"');
-    expect(french).toContain("Ma page");
-    expect(french).not.toContain('href="/login"');
-    expect(french).not.toContain("Se connecter");
-  });
-});
-
-describe("landing closing CTA", () => {
-  it("renders the exact copy, micro line and guest CTAs in both locales", () => {
-    const english = decode(finalCta(renderLanding({ locale: "en" })));
-
-    expect(english).toContain("Your corner of the internet is waiting.");
+    expect(english).toContain("Your corner of the internet");
+    expect(english).toContain("is ready.");
+    expect(english).toContain("landing-script");
+    expect(english).not.toContain("landing-final-mark");
     expect(english).toContain(
       "Free to start, nothing to install. You have your page in a few minutes.",
     );
     expect(english).toContain("Want to go further? Discover Tilink Premium");
     expect(english).toContain('href="/premium"');
-    expect(english).toContain("landing-micro-check");
     expect(english).toContain("Free to start · nothing to install");
     expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
     expect(english).toContain("Create my page");
     expect(english).toContain("Sign in");
-    expect(english).not.toContain(">My page<");
 
-    const french = decode(finalCta(renderLanding({ locale: "fr" })));
+    const french = decode(
+      block(renderLanding({ locale: "fr" }), "data-landing-final"),
+    );
 
-    expect(french).toContain("Ton coin d'internet t'attend.");
+    expect(french).toContain("Ton coin d'internet");
+    expect(french).toContain("est prêt.");
+    expect(french).toContain("landing-script");
     expect(french).toContain(
       "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
     );
@@ -446,57 +470,76 @@ describe("landing closing CTA", () => {
       "Envie d'aller plus loin ? Découvre Tilink Premium",
     );
     expect(french).toContain('href="/premium"');
-    expect(french).toContain("landing-micro-check");
-    expect(french).toContain("Gratuit pour commencer · aucune installation");
     expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
     expect(french).toContain("Créer ma page");
     expect(french).toContain("Se connecter");
-    expect(french).not.toContain(">Ma page<");
   });
 
-  it("shows a single dashboard CTA to signed-in owners in both locales", () => {
+  it("routes signed-in owners to their page from the closing CTA", () => {
     const english = decode(
-      finalCta(renderLanding({ dashboardHref: "/alice", locale: "en" })),
+      block(
+        renderLanding({ dashboardHref: "/alice", locale: "en" }),
+        "data-landing-final",
+      ),
     );
 
     expect(english).toContain('href="/alice"');
-    expect(english).toContain(">My page<");
-    expect(english).toContain("Your corner of the internet is waiting.");
-    expect(english).toContain("Want to go further? Discover Tilink Premium");
-    expect(english).toContain('href="/premium"');
+    expect(english).toContain("My page");
+    expect(english).toContain("Your corner of the internet");
     expect(english).not.toContain("Create my page");
     expect(english).not.toContain("Sign in");
     expect(english).not.toContain('href="/login"');
 
     const french = decode(
-      finalCta(
+      block(
         renderLanding({ dashboardHref: "/onboarding/slug", locale: "fr" }),
+        "data-landing-final",
       ),
     );
 
     expect(french).toContain('href="/onboarding/slug"');
-    expect(french).toContain(">Ma page<");
-    expect(french).toContain("Ton coin d'internet t'attend.");
-    expect(french).toContain(
-      "Envie d'aller plus loin ? Découvre Tilink Premium",
-    );
-    expect(french).toContain('href="/premium"');
+    expect(french).toContain("Ma page");
+    expect(french).toContain("Ton coin d'internet");
     expect(french).not.toContain("Créer ma page");
     expect(french).not.toContain("Se connecter");
     expect(french).not.toContain('href="/login"');
   });
 
-  it("stays after the film and before the footer", () => {
+  it("keeps the final CTA and footer after the four scenes", () => {
     const markup = renderLanding({ locale: "en" });
-    const themes = markup.indexOf('data-film-step="themes"');
-    const final = markup.indexOf('data-landing-film-final="true"');
+    const share = markup.indexOf('data-landing-scene="share"');
+    const final = markup.indexOf('data-landing-final="true"');
     const footerIndex = markup.indexOf('data-landing-footer="true"');
 
-    expect(themes).toBeGreaterThan(-1);
-    expect(final).toBeGreaterThan(themes);
+    expect(share).toBeGreaterThan(-1);
+    expect(final).toBeGreaterThan(share);
     expect(footerIndex).toBeGreaterThan(final);
-    expect(markup.match(/data-landing-film-final="true"/g) ?? []).toHaveLength(
-      1,
+    expect(markup.match(/data-landing-final="true"/g) ?? []).toHaveLength(1);
+  });
+
+  it("shows two /login CTAs for guests in the footer and one dashboard CTA for owners", () => {
+    const english = decode(footer(renderLanding({ locale: "en" })));
+
+    expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(english).toContain("Create my page");
+    expect(english).toContain("Sign in");
+    expect(english).toContain("Tilink");
+    expect(english).toContain("Your personal space, on one page.");
+
+    const french = decode(footer(renderLanding({ locale: "fr" })));
+
+    expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
+    expect(french).toContain("Créer ma page");
+    expect(french).toContain("Se connecter");
+    expect(french).toContain("Votre espace personnel, en une page.");
+
+    const owner = footer(
+      renderLanding({ dashboardHref: "/alice", locale: "en" }),
     );
+
+    expect(owner).toContain('href="/alice"');
+    expect(owner).toContain("My page");
+    expect(owner).not.toContain('href="/login"');
+    expect(owner).not.toContain("Sign in");
   });
 });

@@ -24,7 +24,7 @@ function tintButtons(markup: string): string[] {
 }
 
 function renderDock(
-  themeId: "hippie" | "basic" | "cloud" | "sakura" | "stripes" | "aquarelle",
+  themeId: "hippie" | "basic" | "cloud" | "sakura" | "pool" | "aquarelle",
 ): string {
   const resolved = resolveDemoState({ ...INITIAL_DEMO_STATE, themeId });
 
@@ -72,7 +72,7 @@ describe("ThemeDock controls", () => {
       expect(markup).toContain("+ more themes");
     }
 
-    for (const themeId of ["basic", "stripes", "aquarelle"] as const) {
+    for (const themeId of ["basic", "aquarelle"] as const) {
       const markup = renderDock(themeId);
 
       expect(markup).toContain("or drag the wheel");
@@ -93,5 +93,28 @@ describe("ThemeDock controls", () => {
       expect(hue![0]).not.toContain("disabled");
       expect(markup).toContain("+ more themes");
     }
+  });
+
+  it("offers Pool instead of Stripes and keeps its modes editable", () => {
+    const markup = renderDock("pool");
+
+    expect(markup).toContain('data-landing-theme="pool"');
+    expect(markup).not.toContain('data-landing-theme="stripes"');
+    expect(markup).toContain("Fixed palette for this theme");
+    expect(markup).not.toContain("or drag the wheel");
+    expect(buttonTag(markup, 'data-landing-mode="light"')).not.toContain(
+      "disabled",
+    );
+    expect(buttonTag(markup, 'data-landing-mode="dark"')).not.toContain(
+      "disabled",
+    );
+    expect(tintButtons(markup)).toHaveLength(6);
+    for (const button of tintButtons(markup)) {
+      expect(button).toContain("disabled");
+    }
+    const hue = markup.match(/<input[^>]*data-landing-hue="true"[^>]*>/);
+
+    expect(hue).not.toBeNull();
+    expect(hue![0]).toContain("disabled");
   });
 });
