@@ -26,6 +26,7 @@ describe("WIDGET_MODELS", () => {
       "spotify",
       "deezer",
       "apple_music",
+      "shop",
     ]);
   });
 

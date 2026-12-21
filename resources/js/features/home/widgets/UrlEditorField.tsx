@@ -14,6 +14,7 @@ export type UrlEditorFieldProps = {
   validateLabel: string;
   invalid?: boolean;
   busy?: boolean;
+  describedBy?: string;
   inputType?: "url" | "text";
 };
 
@@ -26,11 +27,13 @@ export default function UrlEditorField({
   validateLabel,
   invalid = false,
   busy = false,
+  describedBy,
   inputType = "url",
 }: UrlEditorFieldProps) {
   return (
     <div className="flex flex-1 items-center gap-2">
       <Input
+        aria-describedby={describedBy}
         aria-invalid={invalid ? true : undefined}
         aria-label={label}
         autoCapitalize="off"

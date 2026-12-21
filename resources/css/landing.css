@@ -265,11 +265,37 @@
 /* ---------------- Hero ---------------- */
 
 .landing-hero {
+  --landing-hero-pad-top: clamp(28px, 4.6vh, 58px);
+  --landing-hero-pad-bottom: max(
+    clamp(28px, 3.4vh, 48px),
+    calc(88px + env(safe-area-inset-bottom, 0px))
+  );
+  --landing-hero-gap-top: clamp(24px, 3.8vh, 46px);
+  --landing-hero-gap: clamp(24px, 4vw, 56px);
+  --landing-hero-title-size: clamp(3rem, min(7.6vw, 12svh), 7.4rem);
+  --landing-hero-title-lines: 2.4;
+  --landing-hero-copy-reserve: 0px;
+  --landing-hero-stack-space: 0px;
+  --landing-hero-frame-inset: 24px;
+  --landing-hero-frame-budget: calc(
+    100svh - var(--landing-nav-h) - var(--landing-hero-pad-top) -
+      var(--landing-hero-pad-bottom) - var(--landing-hero-gap-top) -
+      var(--landing-hero-title-size) * var(--landing-hero-title-lines) -
+      var(--landing-hero-stack-space)
+  );
+  --landing-hero-frame-max-width: clamp(
+    0px,
+    calc(
+      (var(--landing-hero-frame-budget) - var(--landing-hero-frame-inset) / 4) *
+        4 / 3
+    ),
+    620px
+  );
   position: relative;
   display: flex;
   min-height: calc(100svh - var(--landing-nav-h));
   flex-direction: column;
-  padding: clamp(28px, 4.6vh, 58px) 0 clamp(28px, 3.4vh, 48px);
+  padding: var(--landing-hero-pad-top) 0 var(--landing-hero-pad-bottom);
   color: var(--foreground);
 }
 
@@ -286,7 +312,7 @@
   width: 100%;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(3rem, min(7.6vw, 12svh), 7.4rem);
+  font-size: var(--landing-hero-title-size);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.94;
@@ -329,8 +355,8 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: center;
-  gap: clamp(24px, 4vw, 56px);
-  margin-top: clamp(24px, 3.8vh, 46px);
+  gap: var(--landing-hero-gap);
+  margin-top: var(--landing-hero-gap-top);
 }
 
 .landing-hero-copy {
@@ -352,7 +378,7 @@
   right: 0;
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   left: 0;
-  z-index: 40;
+  z-index: 50;
   display: flex;
   width: fit-content;
   max-width: calc(100% - 2 * var(--landing-pad));
@@ -414,12 +440,12 @@
 
 .landing-hero-frame-wrap {
   position: relative;
-  max-width: 620px;
+  max-width: var(--landing-hero-frame-max-width);
   margin-left: auto;
 }
 
 .landing-hero-frame {
-  max-width: 620px;
+  max-width: var(--landing-hero-frame-max-width);
   margin-left: auto;
   animation: landing-hero-frame-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s
     both;
@@ -2421,6 +2447,14 @@
     display: none;
   }
 
+  .landing-hero {
+    --landing-hero-title-lines: 2.33;
+    --landing-hero-copy-reserve: 174px;
+    --landing-hero-stack-space: calc(
+      var(--landing-hero-copy-reserve) + var(--landing-hero-gap)
+    );
+  }
+
   .landing-scene-inner {
     align-content: center;
     align-items: center;
@@ -2488,8 +2522,8 @@
   }
 
   .landing-hero-frame {
-    max-width: none;
-    margin: 0;
+    max-width: var(--landing-hero-frame-max-width);
+    margin-inline: auto;
   }
 
   .landing-hero-frame-wrap {
@@ -2569,11 +2603,12 @@
   }
 
   .landing-hero {
-    padding-top: 24px;
-  }
-
-  .landing-hero-title {
-    font-size: clamp(2.3rem, 12.2vw, 4.4rem);
+    --landing-hero-pad-top: 24px;
+    --landing-hero-title-size: clamp(2.3rem, 12.2vw, 4.4rem);
+    --landing-hero-gap-top: 20px;
+    --landing-hero-gap: 22px;
+    --landing-hero-copy-reserve: 164px;
+    --landing-hero-frame-inset: 16px;
   }
 
   .landing-hero-line-script .landing-script {
@@ -2583,11 +2618,6 @@
   .landing-hero-lede {
     max-width: 48ch;
     font-size: 0.98rem;
-  }
-
-  .landing-hero-below {
-    margin-top: 20px;
-    gap: 22px;
   }
 
   .landing-hero-frame {
@@ -2694,8 +2724,9 @@
     font-size: 1.02rem;
   }
 
-  .landing-hero-title {
-    font-size: clamp(2.05rem, 12vw, 3.2rem);
+  .landing-hero {
+    --landing-hero-title-size: clamp(2.05rem, 12vw, 3.2rem);
+    --landing-hero-copy-reserve: 188px;
   }
 
   .landing-cta-row .landing-btn {
@@ -2721,6 +2752,10 @@
 }
 
 @media (max-width: 350px) {
+  .landing-hero {
+    --landing-hero-copy-reserve: 248px;
+  }
+
   .landing-scene-hint {
     display: none;
   }
@@ -2732,6 +2767,17 @@
 
   .landing-theme-preview-wrap {
     padding: 6px 8px 4px;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 600px),
+  (max-width: 350px) and (max-height: 760px) {
+  .landing-hero {
+    --landing-hero-frame-max-width: 100%;
+  }
+
+  .landing-hero-scroll {
+    display: none;
   }
 }
 

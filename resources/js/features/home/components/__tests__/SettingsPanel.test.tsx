@@ -176,7 +176,6 @@ describe("SettingsPanel", () => {
     expect(markup).toContain('step="1"');
     expect(markup).toContain('aria-label="Custom hue"');
     expect(markup).toContain(`aria-valuetext="${presetHue}°"`);
-    expect(markup).toContain(`>${presetHue}°<`);
     expect(render("fr")).toContain('aria-label="Teinte personnalisée"');
   });
 

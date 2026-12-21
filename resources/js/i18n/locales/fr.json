@@ -24,7 +24,8 @@
         "essentials": "Essentiels",
         "images": "Images",
         "video": "Vidéo",
-        "music": "Musique"
+        "music": "Musique",
+        "shop": "Boutique"
       },
       "text": {
         "addLabel": "Texte",
@@ -166,6 +167,36 @@
         "empty": "Ajouter un lien Apple Music",
         "emptyHint": "Collez un lien Apple Music en mode édition",
         "invalid": "Ce lien Apple Music n'est pas valide"
+      },
+      "shop": {
+        "addLabel": "Boutique",
+        "addHint": "Renvoie vers vos produits",
+        "empty": "Ajoutez votre premier produit",
+        "emptyHint": "Montrez vos produits et renvoyez vers leur vente",
+        "visitorEmpty": "Aucun produit pour le moment",
+        "overlayEmpty": "Aucun produit pour l'instant. Ajoutez votre premier produit.",
+        "addProduct": "Ajouter un produit",
+        "editProducts": "Modifier la boutique",
+        "editorTitle": "Produits de la boutique",
+        "editorDescription": "Ajoutez, modifiez et supprimez les produits",
+        "productCount": "{{count}} / {{max}} produits",
+        "productTitle": "Titre du produit",
+        "productPrice": "Prix en euros",
+        "productUrl": "Lien du produit",
+        "productImage": "Image du produit",
+        "chooseImage": "Choisir une image de produit",
+        "soldOut": "Rupture",
+        "soldOutBadge": "Rupture",
+        "productTitleRequired": "Le titre est obligatoire",
+        "productUrlInvalid": "URL invalide : elle doit commencer par http:// ou https://",
+        "removeProduct": "Supprimer le produit",
+        "goToPage": "Aller à la page {{index}}",
+        "previousPage": "Page précédente",
+        "nextPage": "Page suivante",
+        "moveProductLeft": "Déplacer le produit vers la gauche",
+        "moveProductRight": "Déplacer le produit vers la droite",
+        "dragProduct": "Glisser pour réordonner",
+        "done": "Terminé"
       }
     },
     "imageCropHint": "Pincez pour zoomer, faites glisser pour recadrer",

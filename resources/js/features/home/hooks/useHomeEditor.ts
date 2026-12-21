@@ -78,13 +78,14 @@ export type HomeEditor = {
   deleteCardId: string | null;
   overlayCard: GridCard | null;
   overlayWidget: HomeWidget | null;
+  overlaySelection: number | null;
   Overlay: ComponentType<WidgetOverlayProps<HomeWidget>> | undefined;
   avatarEditor: { uri: string } | null;
   handleOpenAddMenu: () => void;
   handleCloseAddMenu: () => void;
   handleActivateCard: (cardId: string) => void;
   handlePressLink: () => void;
-  handleOpenOverlay: (cardId: string) => void;
+  handleOpenOverlay: (cardId: string, selection?: number) => void;
   handleRequestDelete: (cardId: string) => void;
   handleCloseOverlay: () => void;
   handlePickAvatar: () => Promise<void>;
@@ -112,6 +113,7 @@ export default function useHomeEditor({
   const [focusUrlRequest, setFocusUrlRequest] =
     useState<FocusUrlRequest | null>(null);
   const [overlayCardId, setOverlayCardId] = useState<string | null>(null);
+  const [overlaySelection, setOverlaySelection] = useState<number | null>(null);
   const [avatarEditor, setAvatarEditor] = useState<{ uri: string } | null>(
     null,
   );
@@ -148,10 +150,14 @@ export default function useHomeEditor({
     }));
   }, [activeCardId]);
 
-  const handleOpenOverlay = useCallback((cardId: string) => {
-    setActiveCardId(cardId);
-    setOverlayCardId(cardId);
-  }, []);
+  const handleOpenOverlay = useCallback(
+    (cardId: string, selection?: number) => {
+      setActiveCardId(cardId);
+      setOverlaySelection(selection ?? null);
+      setOverlayCardId(cardId);
+    },
+    [],
+  );
 
   const handleRequestDelete = useCallback((cardId: string) => {
     setDeleteCardId(cardId);
@@ -159,6 +165,7 @@ export default function useHomeEditor({
 
   const handleCloseOverlay = useCallback(() => {
     setOverlayCardId(null);
+    setOverlaySelection(null);
   }, []);
 
   const handlePickAvatar = useCallback(async () => {
@@ -200,6 +207,7 @@ export default function useHomeEditor({
       setActiveCardId(null);
       setFocusUrlRequest(null);
       setOverlayCardId(null);
+      setOverlaySelection(null);
       setAvatarEditor(null);
     },
     [cards, normalizeWidgets, setIsPanelOpen, setMobilePreview, trimTextEnds],
@@ -279,6 +287,7 @@ export default function useHomeEditor({
     setActiveCardId(null);
     setFocusUrlRequest(null);
     setOverlayCardId(null);
+    setOverlaySelection(null);
   }, [deleteCardId, removeCard, removeWidget]);
 
   const handleCancelDelete = useCallback(() => {
@@ -301,6 +310,7 @@ export default function useHomeEditor({
     deleteCardId,
     overlayCard,
     overlayWidget,
+    overlaySelection,
     Overlay,
     avatarEditor,
     handleOpenAddMenu,
