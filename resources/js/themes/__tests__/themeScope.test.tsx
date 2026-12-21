@@ -89,7 +89,12 @@ describe("page theme boundaries", () => {
 
   it("scopes the landing preview as the only page-theme wrapper during SSR", () => {
     const markup = renderToStaticMarkup(
-      <Landing dashboardHref={null} hasPage={false} locale="en" />,
+      <Landing
+        baseUrl="https://tilink.test"
+        dashboardHref={null}
+        hasPage={false}
+        locale="en"
+      />,
     );
 
     expect(markup.match(/page-theme/g) ?? []).toHaveLength(1);

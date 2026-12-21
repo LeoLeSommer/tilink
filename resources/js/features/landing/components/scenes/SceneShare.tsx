@@ -2,10 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 
-import PageBoard from "../PageBoard";
-
-const LINK_PATH =
-  "M6.8 9.2a3.2 3.2 0 0 0 4.5 0l1.5-1.5a3.2 3.2 0 0 0-4.5-4.5L7.1 4.4M9.2 6.8a3.2 3.2 0 0 0-4.5 0L3.2 8.3a3.2 3.2 0 0 0 4.5 4.5l1.2-1.2";
+import { usePreviewHandle } from "../LandingPreviewContext";
 
 export default function SceneShare({
   copyStep,
@@ -15,7 +12,7 @@ export default function SceneShare({
   phase: number;
 }) {
   const { t } = useTranslation();
-  const handle = t("landing.preview.handle");
+  const handle = usePreviewHandle();
   const slash = handle.indexOf("/");
   const host = slash >= 0 ? handle.slice(0, slash + 1) : handle;
   const path = slash >= 0 ? handle.slice(slash + 1) : "";
@@ -55,24 +52,6 @@ export default function SceneShare({
             className="landing-scene-visual landing-share-visual"
             data-share-phase={phase}
           >
-            <div className="landing-share-card">
-              <div className="landing-frame landing-share-frame">
-                <div className="landing-board-frame landing-share-board">
-                  <PageBoard tone="wire" />
-                </div>
-              </div>
-              <span className="landing-share-badge">
-                <svg
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="1.8"
-                  viewBox="0 0 16 16"
-                >
-                  <path d={LINK_PATH} />
-                </svg>
-              </span>
-            </div>
             <p className="landing-share-url">
               <span className="landing-share-line landing-share-host">
                 <span>{host}</span>

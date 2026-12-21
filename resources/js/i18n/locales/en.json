@@ -294,10 +294,8 @@
       "line2": "in one link.",
       "lede": "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
       "micro": "Free to start · nothing to install",
-      "scroll": "Scroll to build your page",
-      "previewLabel": "Live preview of a Tilink page",
-      "live": "Live",
-      "drag": "drag"
+      "scroll": "Scroll to discover Tilink",
+      "previewLabel": "Live preview of a Tilink page"
     },
     "scenes": {
       "place": {
@@ -313,13 +311,13 @@
       "themes": {
         "label": "Dress",
         "title": "Change the mood.",
-        "body": "Eleven themes, tints, light or dark. The whole page changes skin.",
-        "hint": "Your turn: change the mood"
+        "body": "Many themes available. The whole page changes skin.",
+        "hint": "Your turn: change the theme"
       },
       "share": {
         "label": "Publish",
         "title": "One link. That's it.",
-        "body": "Your page lives at its own address. Share it anywhere."
+        "body": "Your page is publicly accessible. Share it anywhere."
       }
     },
     "final": {
@@ -331,7 +329,6 @@
     "preview": {
       "name": "Miku",
       "description": "Virtual singer and songwriter.",
-      "handle": "tilink.app/miku",
       "textWidget": "Express your vibe!",
       "linksLabel": "My links",
       "linkShows": "Shows",

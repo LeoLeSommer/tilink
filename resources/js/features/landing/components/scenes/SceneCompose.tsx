@@ -3,20 +3,9 @@
 import { useTranslation } from "react-i18next";
 
 import type { ArrangeState } from "../../helpers/arrange";
-import { PAGE_WIDGET_IDS, type PageWidgetId } from "../../helpers/timeline";
+import { PAGE_WIDGET_IDS } from "../../helpers/timeline";
+import { ARRANGE_LABEL_KEYS } from "../../helpers/traveler";
 import PageBoard from "../PageBoard";
-
-const ARRANGE_LABEL_KEYS: Record<PageWidgetId, string> = {
-  text: "landing.preview.textWidget",
-  event: "landing.preview.eventLabel",
-  links: "landing.preview.linksLabel",
-  gallery: "landing.preview.galleryLabel",
-  spotify: "landing.preview.musicSource",
-  "social-instagram": "landing.preview.socialInstagram",
-  "social-tiktok": "landing.preview.socialTiktok",
-  "social-facebook": "landing.preview.socialFacebook",
-  "social-linkedin": "landing.preview.socialLinkedin",
-};
 
 const CURSOR_PATH = "M1 1 1 13.4 4.5 10.2 7.1 15.8 9.3 14.7 6.7 9.3 11.5 9.1Z";
 const HAND_PATH =
@@ -46,8 +35,14 @@ export default function SceneCompose({
             aria-hidden="true"
             className="landing-scene-visual landing-compose-visual"
           >
-            <div className="landing-frame landing-scene-frame landing-compose-frame">
-              <div className="landing-board-frame landing-compose-board">
+            <div
+              className="landing-frame landing-scene-frame landing-compose-frame"
+              data-landing-anchor="compose"
+            >
+              <div
+                aria-hidden="true"
+                className="landing-board-frame landing-compose-board"
+              >
                 <PageBoard
                   lifted={arrange.dragged}
                   placed={PAGE_WIDGET_IDS}

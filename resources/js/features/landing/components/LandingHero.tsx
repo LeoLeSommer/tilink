@@ -6,12 +6,12 @@ import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import { CheckIcon, LandingButton, LandingScript } from "./chrome";
 import PageBoard from "./PageBoard";
 
-const CURSOR_PATH = "M1 1 1 13.4 4.5 10.2 7.1 15.8 9.3 14.7 6.7 9.3 11.5 9.1Z";
-
 export default function LandingHero({
   dashboardHref,
+  scrolled,
 }: {
   dashboardHref: string | null;
+  scrolled: boolean;
 }) {
   const { t } = useTranslation();
   const cta = resolveLandingCta(dashboardHref);
@@ -53,30 +53,36 @@ export default function LandingHero({
               <CheckIcon className="landing-micro-check" />
               {t("landing.hero.micro")}
             </p>
-            <p className="landing-hero-scroll">
-              <span aria-hidden="true" className="landing-hero-scroll-dot" />
-              {t("landing.hero.scroll")}
-            </p>
           </div>
 
           <div aria-hidden="true" className="landing-hero-visual">
-            <div className="landing-frame landing-hero-frame">
-              <span className="landing-frame-tag">
-                {t("landing.hero.live")}
-              </span>
-              <div className="landing-board-frame landing-hero-board">
-                <PageBoard tone="wire" />
+            <div className="landing-hero-frame-wrap">
+              <div
+                className="landing-frame landing-hero-frame"
+                data-landing-anchor="hero"
+              >
+                <div className="landing-board-frame landing-hero-board">
+                  <PageBoard tone="wire" />
+                </div>
               </div>
-              <span className="landing-hero-cursor">
-                <svg fill="currentColor" viewBox="0 0 16 16">
-                  <path d={CURSOR_PATH} />
-                </svg>
-                <span>{t("landing.hero.drag")}</span>
-              </span>
             </div>
           </div>
         </div>
       </div>
+      <p
+        className="landing-hero-scroll"
+        data-hidden={scrolled ? "true" : undefined}
+      >
+        <span>{t("landing.hero.scroll")}</span>
+        <span aria-hidden="true" className="landing-hero-scroll-icon">
+          <svg fill="none" viewBox="0 0 16 8">
+            <path d="M1.5 1.5 8 6.5l6.5-5" />
+          </svg>
+          <svg fill="none" viewBox="0 0 16 8">
+            <path d="M1.5 1.5 8 6.5l6.5-5" />
+          </svg>
+        </span>
+      </p>
     </section>
   );
 }

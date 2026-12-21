@@ -11,11 +11,8 @@ export const DEMO_CYCLE_THEME_IDS: readonly DemoThemeId[] = [
   "sakura",
 ];
 
-/** Themes scene progress from which the dock slides into the stage. */
-export const THEME_DOCK_VISIBLE_AT = 0.64;
-
-/** Themes scene progress from which the dock accepts manual input. */
-export const THEME_DOCK_INTERACTIVE_AT = 0.7;
+/** Themes scene progress from which the manual-input hint is shown. */
+export const THEME_HINT_VISIBLE_AT = 0.64;
 
 /**
  * Theme shown by the scroll-driven demo. Untouched, progress cycles

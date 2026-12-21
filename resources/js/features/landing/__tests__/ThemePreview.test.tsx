@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import ThemePreview from "@/features/landing/components/ThemePreview";
+import { LandingPreviewProvider } from "@/features/landing/components/LandingPreviewContext";
 import {
   INITIAL_DEMO_STATE,
   resolveDemoState,
@@ -12,25 +13,30 @@ import I18nProvider from "@/shared/components/I18nProvider";
 function renderPreview({
   backgroundOnly = false,
   children,
+  look,
 }: {
   backgroundOnly?: boolean;
   children?: ReactNode;
+  look?: "theme" | "wire";
 } = {}): string {
   const resolved = resolveDemoState(INITIAL_DEMO_STATE);
 
   return renderToStaticMarkup(
     <I18nProvider locale="en">
-      <ThemePreview
-        backgroundOnly={backgroundOnly}
-        colors={resolved.colors}
-        hue={resolved.resolvedTint.hue}
-        label="Live preview of a Tilink page"
-        mode={resolved.resolvedMode}
-        themeId={INITIAL_DEMO_STATE.themeId}
-        tintId={resolved.resolvedTint.tintId}
-      >
-        {children}
-      </ThemePreview>
+      <LandingPreviewProvider baseUrl="https://tilink.app">
+        <ThemePreview
+          backgroundOnly={backgroundOnly}
+          colors={resolved.colors}
+          hue={resolved.resolvedTint.hue}
+          label="Live preview of a Tilink page"
+          look={look}
+          mode={resolved.resolvedMode}
+          themeId={INITIAL_DEMO_STATE.themeId}
+          tintId={resolved.resolvedTint.tintId}
+        >
+          {children}
+        </ThemePreview>
+      </LandingPreviewProvider>
     </I18nProvider>,
   );
 }
@@ -62,5 +68,18 @@ describe("ThemePreview slot", () => {
 
     expect(markup).toContain("landing-preview-grid-hidden");
     expect(markup).toContain('data-custom-slot="true"');
+  });
+
+  it("renders a wire look without theme variables or backdrop", () => {
+    const markup = renderPreview({
+      look: "wire",
+      children: <div data-custom-slot="true">wire canvas</div>,
+    });
+
+    expect(markup).toContain('data-look="wire"');
+    expect(markup).toContain('data-custom-slot="true"');
+    expect(markup).not.toContain("landing-preview-backdrop");
+    expect(markup).not.toContain("data-theme=");
+    expect(markup).not.toContain("color-scheme");
   });
 });

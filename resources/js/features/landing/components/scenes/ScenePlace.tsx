@@ -2,11 +2,9 @@
 
 import { useTranslation } from "react-i18next";
 
-import { ARRANGE_INITIAL_ORDER, slotsForOrder } from "../../helpers/arrange";
+import { ARRANGE_INITIAL_SLOTS } from "../../helpers/arrange";
 import type { PageWidgetId } from "../../helpers/timeline";
 import PageBoard from "../PageBoard";
-
-const PLACE_SLOTS = slotsForOrder(ARRANGE_INITIAL_ORDER);
 
 export default function ScenePlace({
   copyStep,
@@ -51,12 +49,18 @@ export default function ScenePlace({
             aria-hidden="true"
             className="landing-scene-visual landing-place-visual"
           >
-            <div className="landing-frame landing-scene-frame">
-              <div className="landing-board-frame landing-place-board">
+            <div
+              className="landing-frame landing-scene-frame"
+              data-landing-anchor="place"
+            >
+              <div
+                aria-hidden="true"
+                className="landing-board-frame landing-place-board"
+              >
                 <PageBoard
                   placed={placed}
                   showSlots
-                  slots={PLACE_SLOTS}
+                  slots={ARRANGE_INITIAL_SLOTS}
                   tone="wire"
                 />
               </div>

@@ -133,6 +133,9 @@ export function slotsForOrder(
   return slots as Record<PageWidgetId, number>;
 }
 
+export const ARRANGE_INITIAL_SLOTS = slotsForOrder(ARRANGE_INITIAL_ORDER);
+export const ARRANGE_FINAL_SLOTS = slotsForOrder(ARRANGE_FINAL_ORDER);
+
 function cursor(
   visible: boolean,
   state: ArrangeCursorState,

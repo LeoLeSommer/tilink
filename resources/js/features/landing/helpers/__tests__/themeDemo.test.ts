@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  THEME_DOCK_INTERACTIVE_AT,
-  THEME_DOCK_VISIBLE_AT,
+  THEME_HINT_VISIBLE_AT,
   themeDemoTheme,
 } from "@/features/landing/helpers/themeDemo";
 
@@ -41,9 +40,7 @@ describe("themeDemoTheme", () => {
     }
   });
 
-  it("shows the dock before accepting input", () => {
-    expect(THEME_DOCK_VISIBLE_AT).toBe(0.64);
-    expect(THEME_DOCK_INTERACTIVE_AT).toBe(0.7);
-    expect(THEME_DOCK_VISIBLE_AT).toBeLessThan(THEME_DOCK_INTERACTIVE_AT);
+  it("reveals the manual hint after the automatic cycle", () => {
+    expect(THEME_HINT_VISIBLE_AT).toBe(0.64);
   });
 });

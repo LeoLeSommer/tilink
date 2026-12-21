@@ -294,10 +294,8 @@
       "line2": "dans un lien.",
       "lede": "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager.",
       "micro": "Gratuit pour commencer · aucune installation",
-      "scroll": "Défile pour monter ta page",
-      "previewLabel": "Aperçu vivant d'une page Tilink",
-      "live": "En direct",
-      "drag": "glisse"
+      "scroll": "Défile pour découvrir Tilink",
+      "previewLabel": "Aperçu vivant d'une page Tilink"
     },
     "scenes": {
       "place": {
@@ -313,13 +311,13 @@
       "themes": {
         "label": "Habille",
         "title": "Change d'humeur.",
-        "body": "Onze thèmes, des teintes, du clair au sombre. Toute la page change de peau.",
-        "hint": "À toi : change l'humeur"
+        "body": "De nombreux thèmes disponibles. Toute la page change de peau.",
+        "hint": "À toi : change le thème"
       },
       "share": {
         "label": "Publie",
         "title": "Un lien. C'est tout.",
-        "body": "Ta page vit à son adresse. Partage-la partout."
+        "body": "Ta page est accessible publiquement. Partage-la partout."
       }
     },
     "final": {
@@ -331,7 +329,6 @@
     "preview": {
       "name": "Miku",
       "description": "Chanteuse virtuelle et compositrice.",
-      "handle": "tilink.app/miku",
       "textWidget": "Exprimez votre vibe !",
       "linksLabel": "Mes liens",
       "linkShows": "Concerts",

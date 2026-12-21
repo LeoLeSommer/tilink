@@ -4,6 +4,8 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { SocialIcon } from "react-social-icons";
 
+import { usePreviewHandle } from "./LandingPreviewContext";
+
 export type MockCardProps = {
   "data-page-widget"?: string;
   "data-page-slot"?: number;
@@ -13,7 +15,6 @@ export type MockCardProps = {
 };
 
 const LINK_ARROW_PATH = "M3 9 9 3M4.4 3H9v4.6";
-const MIKU_AVATAR = "/examples/miku.webp";
 
 function LinkRow({
   icon,
@@ -47,6 +48,7 @@ function LinkRow({
 
 export function ProfileCard(props: MockCardProps) {
   const { t } = useTranslation();
+  const handle = usePreviewHandle();
 
   return (
     <article
@@ -55,13 +57,62 @@ export function ProfileCard(props: MockCardProps) {
       {...props}
     >
       <div className="landing-profile-surface theme-profile-surface">
-        <span className="landing-profile-avatar theme-avatar">
-          <img
-            alt=""
-            className="landing-profile-avatar-img"
-            draggable={false}
-            src={MIKU_AVATAR}
-          />
+        <span className="landing-profile-avatar">
+          <svg
+            aria-hidden="true"
+            className="landing-profile-avatar-art"
+            fill="none"
+            viewBox="0 0 48 48"
+          >
+            <path
+              className="landing-profile-avatar-shoulders"
+              d="M7 48c1.7-8.4 7.8-13 17-13s15.3 4.6 17 13Z"
+            />
+            <path
+              className="landing-profile-avatar-hair"
+              d="M11.4 24.4C11.4 15.8 16.5 9.6 24 9.6s12.6 6.2 12.6 14.8c0 4.8-1.6 8.6-4.6 11.4L30 20.2l-6-3.1-6 3.1-2 15.6c-3-2.8-4.6-6.6-4.6-11.4Z"
+            />
+            <circle
+              className="landing-profile-avatar-face"
+              cx="24"
+              cy="23"
+              r="8.2"
+            />
+            <path
+              className="landing-profile-avatar-fringe"
+              d="M15.8 21.2c1-5.4 4.2-8.6 8.2-8.6s7.2 3.2 8.2 8.6c-2.2-2.4-4.8-3.6-8.2-3.6s-6 1.4-8.2 3.6Z"
+            />
+            <circle
+              className="landing-profile-avatar-blush"
+              cx="17.8"
+              cy="25.7"
+              r="1.6"
+            />
+            <circle
+              className="landing-profile-avatar-blush"
+              cx="30.2"
+              cy="25.7"
+              r="1.6"
+            />
+            <ellipse
+              className="landing-profile-avatar-eye"
+              cx="20.8"
+              cy="23.5"
+              rx="1.05"
+              ry="1.2"
+            />
+            <ellipse
+              className="landing-profile-avatar-eye"
+              cx="27.2"
+              cy="23.5"
+              rx="1.05"
+              ry="1.2"
+            />
+            <path
+              className="landing-profile-avatar-mouth"
+              d="M21.8 26.6c1.3 1.2 3.1 1.2 4.4 0"
+            />
+          </svg>
         </span>
         <span className="landing-profile-meta">
           <span className="landing-profile-name">
@@ -70,9 +121,7 @@ export function ProfileCard(props: MockCardProps) {
           <p className="landing-profile-desc">
             {t("landing.preview.description")}
           </p>
-          <span className="landing-profile-handle">
-            {t("landing.preview.handle")}
-          </span>
+          <span className="landing-profile-handle">{handle}</span>
         </span>
       </div>
     </article>

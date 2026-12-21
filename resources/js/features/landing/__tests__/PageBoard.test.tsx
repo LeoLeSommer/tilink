@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import PageBoard from "@/features/landing/components/PageBoard";
+import { LandingPreviewProvider } from "@/features/landing/components/LandingPreviewContext";
 import {
   ARRANGE_FINAL_ORDER,
   arrangeState,
@@ -28,15 +29,17 @@ function renderBoard({
 } = {}): string {
   return renderToStaticMarkup(
     <I18nProvider locale="en">
-      <div className="landing-board-frame">
-        <PageBoard
-          lifted={lifted}
-          placed={placed}
-          showSlots={showSlots}
-          slots={slots}
-          tone={tone}
-        />
-      </div>
+      <LandingPreviewProvider baseUrl="https://tilink.app">
+        <div className="landing-board-frame">
+          <PageBoard
+            lifted={lifted}
+            placed={placed}
+            showSlots={showSlots}
+            slots={slots}
+            tone={tone}
+          />
+        </div>
+      </LandingPreviewProvider>
     </I18nProvider>,
   );
 }
@@ -121,8 +124,9 @@ describe("PageBoard", () => {
   it("uses Miku's avatar with text and social widgets and a gallery carousel", () => {
     const markup = renderBoard();
 
-    expect(markup.match(/landing-profile-avatar-img/g) ?? []).toHaveLength(1);
-    expect(markup).toContain("/examples/miku.webp");
+    expect(markup.match(/landing-profile-avatar-art/g) ?? []).toHaveLength(1);
+    expect(markup).toContain("tilink.app/mon-lien");
+    expect(markup).not.toContain("/examples/miku.webp");
     expect(markup).not.toContain("miku-guitar");
     expect(markup).not.toContain("landing-card-image");
     expect(markup).not.toContain("landing-image-fill");

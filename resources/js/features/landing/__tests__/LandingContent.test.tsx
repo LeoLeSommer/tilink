@@ -15,17 +15,23 @@ import LandingContent from "@/features/landing/components/LandingContent";
 import I18nProvider from "@/shared/components/I18nProvider";
 
 function renderLanding({
+  baseUrl = "https://tilink.app",
   dashboardHref = null,
   hasPage = false,
   locale = "en" as const,
 }: {
+  baseUrl?: string;
   dashboardHref?: string | null;
   hasPage?: boolean;
   locale?: "en" | "fr";
 } = {}): string {
   return renderToStaticMarkup(
     <I18nProvider locale={locale}>
-      <LandingContent dashboardHref={dashboardHref} hasPage={hasPage} />
+      <LandingContent
+        baseUrl={baseUrl}
+        dashboardHref={dashboardHref}
+        hasPage={hasPage}
+      />
     </I18nProvider>,
   );
 }
@@ -148,7 +154,7 @@ describe("landing hero", () => {
     expect(english).toContain(
       "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
     );
-    expect(english).toContain("Scroll to build your page");
+    expect(english).toContain("Scroll to discover Tilink");
     expect(english).not.toContain("landing-marquee");
     expect(english).not.toContain("LINKS · PHOTOS · MUSIC · THEMES · VIDEOS");
     expect(english).toContain("landing-script");
@@ -167,7 +173,7 @@ describe("landing hero", () => {
     expect(french).toContain(
       "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager.",
     );
-    expect(french).toContain("Défile pour monter ta page");
+    expect(french).toContain("Défile pour découvrir Tilink");
     expect(french).not.toContain("landing-marquee");
     expect(french).not.toContain("LIENS · PHOTOS · MUSIQUE · THÈMES · VIDÉOS");
     expect(french).toContain("landing-script");
@@ -232,11 +238,11 @@ describe("landing four-scene film", () => {
       ["Move the lines.", "Grab, move, reorder. The grid follows your hand."],
       [
         "Change the mood.",
-        "Eleven themes, tints, light or dark. The whole page changes skin.",
+        "Many themes available. The whole page changes skin.",
       ],
       [
         "One link. That's it.",
-        "Your page lives at its own address. Share it anywhere.",
+        "Your page is publicly accessible. Share it anywhere.",
       ],
     ]) {
       expect(markup).toContain(title);
@@ -263,11 +269,11 @@ describe("landing four-scene film", () => {
       ],
       [
         "Change d'humeur.",
-        "Onze thèmes, des teintes, du clair au sombre. Toute la page change de peau.",
+        "De nombreux thèmes disponibles. Toute la page change de peau.",
       ],
       [
         "Un lien. C'est tout.",
-        "Ta page vit à son adresse. Partage-la partout.",
+        "Ta page est accessible publiquement. Partage-la partout.",
       ],
     ]) {
       expect(markup).toContain(title);
@@ -289,9 +295,10 @@ describe("landing four-scene film", () => {
     expect(english).toContain("Express your vibe!");
     expect(
       english.match(/data-page-widget="social-instagram"/g) ?? [],
-    ).toHaveLength(5);
-    expect(english.match(/landing-profile-avatar-img/g) ?? []).toHaveLength(5);
-    expect(english).toContain("/examples/miku.webp");
+    ).toHaveLength(4);
+    expect(english.match(/landing-profile-avatar-art/g) ?? []).toHaveLength(4);
+    expect(english).toContain("tilink.app/mon-lien");
+    expect(english).not.toContain("/examples/miku.webp");
     expect(english).not.toContain("miku-guitar");
     expect(english).not.toContain('data-page-widget="image"');
 
@@ -324,7 +331,7 @@ describe("landing four-scene film", () => {
     expect(french).toContain("Exprimez votre vibe !");
     expect(
       french.match(/data-page-widget="social-linkedin"/g) ?? [],
-    ).toHaveLength(5);
+    ).toHaveLength(4);
     expect(french).not.toContain("miku-guitar");
 
     for (const stale of [
@@ -356,7 +363,6 @@ describe("landing four-scene film", () => {
       expect(dock).not.toBeNull();
       expect(dock![0]).toContain('class="landing-theme-dock"');
       expect(dock![0]).toContain("inert");
-      expect(dock![0]).toContain('data-dock-visible="true"');
       expect(themes.match(/class="landing-dock"/g) ?? []).toHaveLength(1);
       expect(themes).toContain('data-landing-theme="basic"');
       expect(themes).toContain('data-landing-theme="pool"');
@@ -369,9 +375,9 @@ describe("landing four-scene film", () => {
       expect(themes).toContain('data-landing-bg-toggle="true"');
       expect(themes).toContain('data-landing-hue="true"');
 
-      expect(markup.match(/data-page-board="true"/g) ?? []).toHaveLength(5);
-      expect(markup.match(/data-page-widget="links"/g) ?? []).toHaveLength(5);
-      expect(markup.match(/data-placed="true"/g) ?? []).toHaveLength(45);
+      expect(markup.match(/data-page-board="true"/g) ?? []).toHaveLength(4);
+      expect(markup.match(/data-page-widget="links"/g) ?? []).toHaveLength(4);
+      expect(markup.match(/data-placed="true"/g) ?? []).toHaveLength(36);
       expect(markup).not.toContain('data-placed="false"');
       expect(markup).not.toContain('data-page-widget="image"');
       expect(markup).not.toContain("<iframe");
@@ -421,7 +427,21 @@ describe("landing four-scene film", () => {
     }
   });
 
-  it("exposes both the arrangement cursor layer and share URL", () => {
+  it("exposes every preview anchor and leaves the single traveler to hydration", () => {
+    const markup = renderLanding({ locale: "en" });
+
+    for (const anchor of ["hero", "place", "compose", "themes"]) {
+      expect(markup).toContain(`data-landing-anchor="${anchor}"`);
+    }
+
+    expect(markup).not.toContain('data-landing-anchor="share"');
+    expect(markup).toContain("landing-hero-frame-wrap");
+    expect(markup.match(/data-page-board="true"/g) ?? []).toHaveLength(4);
+    expect(markup).not.toContain("data-landing-traveler");
+    expect(markup).not.toContain("data-motion");
+  });
+
+  it("exposes both the arrangement cursor layer and the single-line share URL", () => {
     const markup = decode(renderLanding({ locale: "en" }));
     const compose = scene(markup, "compose");
     const share = scene(markup, "share");
@@ -431,8 +451,21 @@ describe("landing four-scene film", () => {
     expect(compose).toContain("landing-compose-cursor");
     expect(share).toContain("landing-share-url");
     expect(share).toContain("tilink.app/");
-    expect(share).toContain(">miku<");
-    expect(share).toContain("landing-share-card");
+    expect(share).toContain(">mon-lien<");
+    expect(share).not.toContain("data-page-board");
+    expect(share).not.toContain("landing-share-card");
+  });
+
+  it("builds the preview handle and share URL from APP_URL", () => {
+    const markup = decode(
+      renderLanding({ baseUrl: "https://demo.example.com/" }),
+    );
+    const share = scene(markup, "share");
+
+    expect(markup).toContain("demo.example.com/mon-lien");
+    expect(markup).not.toContain("tilink.app");
+    expect(share).toContain("demo.example.com/");
+    expect(share).toContain(">mon-lien<");
   });
 });
 

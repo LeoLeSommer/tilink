@@ -5,14 +5,24 @@ interface Props {
   locale: string;
   dashboardHref: string | null;
   hasPage: boolean;
+  baseUrl: string;
 }
 
-export default function Landing({ locale, dashboardHref, hasPage }: Props) {
+export default function Landing({
+  locale,
+  dashboardHref,
+  hasPage,
+  baseUrl,
+}: Props) {
   const supportedLocale = locale === "fr" ? "fr" : "en";
 
   return (
     <I18nProvider locale={supportedLocale}>
-      <LandingContent dashboardHref={dashboardHref} hasPage={hasPage} />
+      <LandingContent
+        baseUrl={baseUrl}
+        dashboardHref={dashboardHref}
+        hasPage={hasPage}
+      />
     </I18nProvider>
   );
 }

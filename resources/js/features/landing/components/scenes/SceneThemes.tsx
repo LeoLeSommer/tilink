@@ -17,7 +17,7 @@ export type SceneThemesProps = {
   backgroundOnly: boolean;
   copyStep: number;
   dockInteractive: boolean;
-  dockVisible: boolean;
+  hintVisible: boolean;
   onSelectHue: (hue: number) => void;
   onSelectMode: (mode: ThemeMode) => void;
   onSelectTheme: (themeId: DemoThemeId) => void;
@@ -31,7 +31,7 @@ export default function SceneThemes({
   backgroundOnly,
   copyStep,
   dockInteractive,
-  dockVisible,
+  hintVisible,
   onSelectHue,
   onSelectMode,
   onSelectTheme,
@@ -75,7 +75,7 @@ export default function SceneThemes({
             </p>
             <p
               className="landing-scene-hint"
-              data-visible={dockVisible ? "true" : "false"}
+              data-visible={hintVisible ? "true" : "false"}
             >
               {t("landing.scenes.themes.hint")}
             </p>
@@ -92,7 +92,10 @@ export default function SceneThemes({
             key={`wipe-${themeId}`}
           />
           <div className="landing-theme-preview-wrap">
-            <div className="landing-frame landing-theme-frame">
+            <div
+              className="landing-frame landing-theme-frame"
+              data-landing-anchor="themes"
+            >
               <ThemePreview
                 backgroundOnly={backgroundOnly}
                 colors={resolved.colors}
@@ -110,7 +113,6 @@ export default function SceneThemes({
           </div>
           <div
             className="landing-theme-dock"
-            data-dock-visible={dockVisible ? "true" : "false"}
             data-landing-dock="true"
             inert={!dockInteractive}
           >
