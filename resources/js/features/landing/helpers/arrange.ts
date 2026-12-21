@@ -1,19 +1,28 @@
-import { clamp, type FilmWidgetId } from "./film";
+import { clamp, type PageWidgetId } from "./timeline";
 
-export const ARRANGE_INITIAL_ORDER: readonly FilmWidgetId[] = [
-  "text",
-  "links",
-  "image",
-  "gallery",
-  "spotify",
+const SOCIAL_ORDER: readonly PageWidgetId[] = [
+  "social-instagram",
+  "social-tiktok",
+  "social-facebook",
+  "social-linkedin",
 ];
 
-export const ARRANGE_FINAL_ORDER: readonly FilmWidgetId[] = [
+export const ARRANGE_INITIAL_ORDER: readonly PageWidgetId[] = [
+  "gallery",
+  "text",
+  "links",
+  "event",
+  "spotify",
+  ...SOCIAL_ORDER,
+];
+
+export const ARRANGE_FINAL_ORDER: readonly PageWidgetId[] = [
   "links",
   "text",
-  "spotify",
-  "image",
   "gallery",
+  "spotify",
+  "event",
+  ...SOCIAL_ORDER,
 ];
 
 export type ArrangePhase =
@@ -30,7 +39,7 @@ export type ArrangeCursorState = "pointer" | "grabbing";
 export type ArrangeCursor = {
   visible: boolean;
   state: ArrangeCursorState;
-  labelWidget: FilmWidgetId | null;
+  labelWidget: PageWidgetId | null;
   x: number;
   y: number;
 };
@@ -38,9 +47,9 @@ export type ArrangeCursor = {
 export type ArrangeState = {
   phase: ArrangePhase;
   move: 1 | 2 | null;
-  order: readonly FilmWidgetId[];
-  slots: Record<FilmWidgetId, number>;
-  dragged: FilmWidgetId | null;
+  order: readonly PageWidgetId[];
+  slots: Record<PageWidgetId, number>;
+  dragged: PageWidgetId | null;
   targetSlot: number | null;
   cursor: ArrangeCursor;
 };
@@ -49,9 +58,9 @@ export type ArrangeMove = {
   id: 1 | 2;
   start: number;
   end: number;
-  widget: FilmWidgetId;
+  widget: PageWidgetId;
   targetSlot: number;
-  order: readonly FilmWidgetId[];
+  order: readonly PageWidgetId[];
 };
 
 export const ARRANGE_MOVES: readonly ArrangeMove[] = [
@@ -61,15 +70,15 @@ export const ARRANGE_MOVES: readonly ArrangeMove[] = [
     end: 0.5,
     widget: "links",
     targetSlot: 0,
-    order: ["links", "text", "image", "gallery", "spotify"],
+    order: ["links", "text", "gallery", "event", "spotify", ...SOCIAL_ORDER],
   },
   {
     id: 2,
     start: 0.55,
     end: 0.85,
     widget: "spotify",
-    targetSlot: 2,
-    order: ["links", "text", "spotify", "image", "gallery"],
+    targetSlot: 3,
+    order: ["links", "text", "gallery", "spotify", "event", ...SOCIAL_ORDER],
   },
 ];
 
@@ -82,10 +91,14 @@ type Point = { x: number; y: number };
 /** Center of each grid slot as a fraction of the grid content box. */
 export const ARRANGE_SLOT_CENTERS: readonly Point[] = [
   { x: 0.75, y: 1 / 6 },
-  { x: 0.625, y: 2 / 3 },
+  { x: 0.875, y: 0.5 },
   { x: 0.25, y: 0.5 },
   { x: 0.25, y: 5 / 6 },
-  { x: 0.875, y: 2 / 3 },
+  { x: 0.75, y: 5 / 6 },
+  { x: 0.5625, y: 5 / 12 },
+  { x: 0.6875, y: 5 / 12 },
+  { x: 0.5625, y: 7 / 12 },
+  { x: 0.6875, y: 7 / 12 },
 ];
 
 const CURSOR_START: Point = { x: 0.95, y: 0.95 };
@@ -109,21 +122,24 @@ function slotCenter(slot: number): Point {
 
 /** Maps each widget to the slot index it occupies in the given order. */
 export function slotsForOrder(
-  order: readonly FilmWidgetId[],
-): Record<FilmWidgetId, number> {
-  const slots: Partial<Record<FilmWidgetId, number>> = {};
+  order: readonly PageWidgetId[],
+): Record<PageWidgetId, number> {
+  const slots: Partial<Record<PageWidgetId, number>> = {};
 
   order.forEach((widget, slot) => {
     slots[widget] = slot;
   });
 
-  return slots as Record<FilmWidgetId, number>;
+  return slots as Record<PageWidgetId, number>;
 }
+
+export const ARRANGE_INITIAL_SLOTS = slotsForOrder(ARRANGE_INITIAL_ORDER);
+export const ARRANGE_FINAL_SLOTS = slotsForOrder(ARRANGE_FINAL_ORDER);
 
 function cursor(
   visible: boolean,
   state: ArrangeCursorState,
-  labelWidget: FilmWidgetId | null,
+  labelWidget: PageWidgetId | null,
   point: Point,
 ): ArrangeCursor {
   return { visible, state, labelWidget, x: point.x, y: point.y };
@@ -136,7 +152,7 @@ function cursor(
 export function arrangeState(progress: number): ArrangeState {
   const p = clamp(progress, 0, 1);
 
-  let previousOrder: readonly FilmWidgetId[] = ARRANGE_INITIAL_ORDER;
+  let previousOrder: readonly PageWidgetId[] = ARRANGE_INITIAL_ORDER;
   let previousPoint: Point = CURSOR_START;
 
   for (const move of ARRANGE_MOVES) {

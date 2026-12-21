@@ -285,55 +285,72 @@
       "mine": "My page",
       "signIn": "Sign in"
     },
+    "nav": {
+      "label": "Main navigation",
+      "skip": "Skip to content"
+    },
     "hero": {
-      "titleLine1": "Your corner",
-      "titleLine2": "of the internet,",
-      "titleScript": "made by hand",
-      "lede": "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
+      "line1": "Everything",
+      "line2": "in one link.",
+      "lede": "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
       "micro": "Free to start · nothing to install",
+      "scroll": "Scroll to discover Tilink",
       "previewLabel": "Live preview of a Tilink page"
     },
-    "film": {
-      "grid": {
-        "title": "A widget grid for everything you make.",
-        "body": "Text, links, photos, music, videos: set down whatever you want, at your own pace. No template, no hidden menu — just building blocks that fit together."
+    "scenes": {
+      "place": {
+        "label": "Place",
+        "title": "Set your pieces.",
+        "body": "Profile, links, photos, music: every widget finds its spot on the grid."
       },
-      "arrange": {
-        "title": "Reorder your grid however you like.",
-        "body": "Grab a widget, move it, drop it: the grid rearranges around it. Your page, your layout."
+      "compose": {
+        "label": "Compose",
+        "title": "Move the lines.",
+        "body": "Grab, move, reorder. The grid follows your hand."
       },
       "themes": {
-        "title": "Themes to express your vibe.",
-        "body": "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS."
+        "label": "Dress",
+        "title": "Change the mood.",
+        "body": "Many themes available. The whole page changes skin.",
+        "hint": "Your turn: change the theme"
       },
-      "final": {
-        "title": "Your corner of the internet is waiting.",
-        "lede": "Free to start, nothing to install. You have your page in a few minutes.",
-        "premium": "Want to go further? Discover Tilink Premium"
+      "share": {
+        "label": "Publish",
+        "title": "One link. That's it.",
+        "body": "Your page is publicly accessible. Share it anywhere."
       }
     },
+    "final": {
+      "titleLine1": "Your corner of the internet",
+      "titleLine2": "is ready.",
+      "lede": "Free to start, nothing to install. You have your page in a few minutes.",
+      "premium": "Want to go further? Discover Tilink Premium"
+    },
     "preview": {
-      "name": "Léa Le Sommer",
-      "description": "Pages that look like their owner.",
-      "handle": "tilink.app/lea",
-      "avatar": "L",
-      "kicker": "Welcome",
-      "title": "A corner of the web all mine.",
-      "body": "Design, code, smoked tea — and way too many themes.",
-      "linksLabel": "Links",
-      "linkPortfolio": "Portfolio",
-      "linkPortfolioSub": "lea.fr",
-      "linkGithub": "GitHub",
-      "linkGithubSub": "github/lea",
-      "linkLetter": "Letter",
-      "linkLetterSub": "lettre.lea.fr",
+      "name": "Miku",
+      "description": "Virtual singer and songwriter.",
+      "textWidget": "Express your vibe!",
+      "linksLabel": "My links",
+      "linkShows": "Shows",
+      "linkShowsSub": "tour 2026",
+      "linkChannel": "Channel",
+      "linkChannelSub": "miku.tv",
+      "linkShop": "Shop",
+      "linkShopSub": "shop.miku",
+      "eventLabel": "Event",
+      "eventDay": "12",
+      "eventMonth": "Jun",
+      "eventTitle": "Tokyo live",
+      "eventVenue": "Shibuya Hall · 8pm",
+      "eventCta": "Tickets",
       "musicSource": "Spotify",
-      "musicTitle": "Sunset",
-      "musicArtist": "Petit Biscuit",
-      "imageLabel": "Photo",
-      "imageCaption": "A corner of home",
+      "musicTitle": "Neon Pulse",
+      "musicArtist": "Miku",
       "galleryLabel": "Gallery",
-      "galleryCaption": "Summer 2026"
+      "socialInstagram": "Instagram",
+      "socialTiktok": "TikTok",
+      "socialFacebook": "Facebook",
+      "socialLinkedin": "LinkedIn"
     },
     "premium": "Premium"
   },

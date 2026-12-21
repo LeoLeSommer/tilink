@@ -23,8 +23,8 @@ describe("slugPreviewUrl", () => {
   });
 
   it("trims the slug and strips leading slashes", () => {
-    expect(slugPreviewUrl("https://tilink.app/", "  /lea  ")).toBe(
-      "https://tilink.app/lea",
+    expect(slugPreviewUrl("https://tilink.app/", "  /miku  ")).toBe(
+      "https://tilink.app/miku",
     );
   });
 

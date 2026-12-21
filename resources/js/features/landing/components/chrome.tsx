@@ -14,12 +14,16 @@ export function CheckIcon({ className }: { className?: string }) {
       fill="none"
       stroke="currentColor"
       strokeLinecap="round"
-      strokeWidth="1.6"
+      strokeWidth="1.8"
       viewBox="0 0 16 16"
     >
       <path d={CHECK_PATH} />
     </svg>
   );
+}
+
+export function LandingScript({ children }: { children: ReactNode }) {
+  return <span className="landing-script">{children}</span>;
 }
 
 export function LandingButton({
@@ -57,7 +61,7 @@ export function LandingButton({
           stroke="currentColor"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.8"
+          strokeWidth="2"
           viewBox="0 0 16 16"
         >
           <path d={ARROW_PATH} />
@@ -65,33 +69,4 @@ export function LandingButton({
       ) : null}
     </Link>
   );
-}
-
-export function LandingDoodle({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={["landing-doodle", className ?? ""].filter(Boolean).join(" ")}
-      fill="none"
-      viewBox="0 0 320 12"
-    >
-      <path
-        d="M3 8.5C48 3 96 3 142 6.2c46 3.2 92-2.4 132-1.2 18 .5 32 2 42 3.4"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M36 11c52-2.6 105-2.1 158-.4"
-        opacity=".45"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.4"
-      />
-    </svg>
-  );
-}
-
-export function LandingScript({ children }: { children: ReactNode }) {
-  return <span className="landing-script">{children}</span>;
 }

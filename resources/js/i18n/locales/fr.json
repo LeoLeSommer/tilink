@@ -285,55 +285,72 @@
       "mine": "Ma page",
       "signIn": "Se connecter"
     },
+    "nav": {
+      "label": "Navigation principale",
+      "skip": "Aller au contenu"
+    },
     "hero": {
-      "titleLine1": "Ton coin",
-      "titleLine2": "d'internet,",
-      "titleScript": "fait main",
-      "lede": "Liens, photos, musique, vidéos : assemble tes widgets comme un collage, choisis un thème qui te ressemble, et partage juste un lien.",
+      "line1": "Tout tient",
+      "line2": "dans un lien.",
+      "lede": "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager.",
       "micro": "Gratuit pour commencer · aucune installation",
+      "scroll": "Défile pour découvrir Tilink",
       "previewLabel": "Aperçu vivant d'une page Tilink"
     },
-    "film": {
-      "grid": {
-        "title": "Une grille de widgets pour partager tes créations.",
-        "body": "Texte, liens, photos, musique, vidéos : pose ce que tu veux, à ton rythme. Pas de template, pas de menu caché — juste des briques qui s'assemblent."
+    "scenes": {
+      "place": {
+        "label": "Pose",
+        "title": "Pose tes pièces.",
+        "body": "Profil, liens, photos, musique : chaque widget trouve sa place sur la grille."
       },
-      "arrange": {
-        "title": "Réordonne ta grille comme tu le sens.",
-        "body": "Attrape un widget, déplace-le, lâche-le : la grille se réorganise autour de lui. Ta page, ta mise en page."
+      "compose": {
+        "label": "Compose",
+        "title": "Bouge les lignes.",
+        "body": "Attrape, déplace, réordonne. La grille suit ta main."
       },
       "themes": {
-        "title": "Des thèmes pour exprimer ta vibe.",
-        "body": "Clair ou sombre, un motif, une teinte : change d'ambiance en un clic. Ta page te ressemble sans écrire une ligne de CSS."
+        "label": "Habille",
+        "title": "Change d'humeur.",
+        "body": "De nombreux thèmes disponibles. Toute la page change de peau.",
+        "hint": "À toi : change le thème"
       },
-      "final": {
-        "title": "Ton coin d'internet t'attend.",
-        "lede": "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
-        "premium": "Envie d'aller plus loin ? Découvre Tilink Premium"
+      "share": {
+        "label": "Publie",
+        "title": "Un lien. C'est tout.",
+        "body": "Ta page est accessible publiquement. Partage-la partout."
       }
     },
+    "final": {
+      "titleLine1": "Ton coin d'internet",
+      "titleLine2": "est prêt.",
+      "lede": "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
+      "premium": "Envie d'aller plus loin ? Découvre Tilink Premium"
+    },
     "preview": {
-      "name": "Léa Le Sommer",
-      "description": "Des pages qui ressemblent à leur propriétaire.",
-      "handle": "tilink.app/lea",
-      "avatar": "L",
-      "kicker": "Bienvenue",
-      "title": "Un coin du web rien qu'à moi.",
-      "body": "Design, code, thé fumé — et beaucoup trop de thèmes.",
-      "linksLabel": "Liens",
-      "linkPortfolio": "Portfolio",
-      "linkPortfolioSub": "lea.fr",
-      "linkGithub": "GitHub",
-      "linkGithubSub": "github/lea",
-      "linkLetter": "Lettre",
-      "linkLetterSub": "lettre.lea.fr",
+      "name": "Miku",
+      "description": "Chanteuse virtuelle et compositrice.",
+      "textWidget": "Exprimez votre vibe !",
+      "linksLabel": "Mes liens",
+      "linkShows": "Concerts",
+      "linkShowsSub": "tournée 2026",
+      "linkChannel": "Chaîne",
+      "linkChannelSub": "miku.tv",
+      "linkShop": "Boutique",
+      "linkShopSub": "shop.miku",
+      "eventLabel": "Événement",
+      "eventDay": "12",
+      "eventMonth": "Juin",
+      "eventTitle": "Live à Tokyo",
+      "eventVenue": "Shibuya Hall · 20 h",
+      "eventCta": "Billets",
       "musicSource": "Spotify",
-      "musicTitle": "Sunset",
-      "musicArtist": "Petit Biscuit",
-      "imageLabel": "Photo",
-      "imageCaption": "Un coin de chez moi",
+      "musicTitle": "Neon Pulse",
+      "musicArtist": "Miku",
       "galleryLabel": "Galerie",
-      "galleryCaption": "Été 2026"
+      "socialInstagram": "Instagram",
+      "socialTiktok": "TikTok",
+      "socialFacebook": "Facebook",
+      "socialLinkedin": "LinkedIn"
     },
     "premium": "Premium"
   },

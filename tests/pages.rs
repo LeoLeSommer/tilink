@@ -41,7 +41,8 @@ async fn the_home_page_renders_the_landing_page(app: Application) {
         .equals("auth.user", json!(null))
         .equals("dashboardHref", json!(null))
         .equals("hasPage", json!(false))
-        .equals("showcase", json!([]));
+        .equals("showcase", json!([]))
+        .equals("baseUrl", laravel::config().app.url.clone());
 
     app.assert_database_count("pages", 0).await;
 }

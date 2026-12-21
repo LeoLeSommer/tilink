@@ -1,7 +1,7 @@
 "use client";
 
 import { PROFILE_BUBBLE_COUNT } from "./bubbles";
-import PoolBubbles from "./Bubbles";
+import PoolBubbles from "./PoolBubbles";
 
 export default function PoolProfileDecoration() {
   return (

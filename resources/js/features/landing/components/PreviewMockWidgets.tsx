@@ -2,11 +2,14 @@
 
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { SocialIcon } from "react-social-icons";
+
+import { usePreviewHandle } from "./LandingPreviewContext";
 
 export type MockCardProps = {
-  "data-film-widget"?: string;
-  "data-film-slot"?: number;
-  "data-film-lifted"?: "true" | "false";
+  "data-page-widget"?: string;
+  "data-page-slot"?: number;
+  "data-page-lifted"?: "true" | "false";
   "data-placed"?: "true" | "false";
   style?: CSSProperties;
 };
@@ -45,6 +48,7 @@ function LinkRow({
 
 export function ProfileCard(props: MockCardProps) {
   const { t } = useTranslation();
+  const handle = usePreviewHandle();
 
   return (
     <article
@@ -53,8 +57,62 @@ export function ProfileCard(props: MockCardProps) {
       {...props}
     >
       <div className="landing-profile-surface theme-profile-surface">
-        <span className="landing-profile-avatar theme-avatar">
-          {t("landing.preview.avatar")}
+        <span className="landing-profile-avatar">
+          <svg
+            aria-hidden="true"
+            className="landing-profile-avatar-art"
+            fill="none"
+            viewBox="0 0 48 48"
+          >
+            <path
+              className="landing-profile-avatar-shoulders"
+              d="M7 48c1.7-8.4 7.8-13 17-13s15.3 4.6 17 13Z"
+            />
+            <path
+              className="landing-profile-avatar-hair"
+              d="M11.4 24.4C11.4 15.8 16.5 9.6 24 9.6s12.6 6.2 12.6 14.8c0 4.8-1.6 8.6-4.6 11.4L30 20.2l-6-3.1-6 3.1-2 15.6c-3-2.8-4.6-6.6-4.6-11.4Z"
+            />
+            <circle
+              className="landing-profile-avatar-face"
+              cx="24"
+              cy="23"
+              r="8.2"
+            />
+            <path
+              className="landing-profile-avatar-fringe"
+              d="M15.8 21.2c1-5.4 4.2-8.6 8.2-8.6s7.2 3.2 8.2 8.6c-2.2-2.4-4.8-3.6-8.2-3.6s-6 1.4-8.2 3.6Z"
+            />
+            <circle
+              className="landing-profile-avatar-blush"
+              cx="17.8"
+              cy="25.7"
+              r="1.6"
+            />
+            <circle
+              className="landing-profile-avatar-blush"
+              cx="30.2"
+              cy="25.7"
+              r="1.6"
+            />
+            <ellipse
+              className="landing-profile-avatar-eye"
+              cx="20.8"
+              cy="23.5"
+              rx="1.05"
+              ry="1.2"
+            />
+            <ellipse
+              className="landing-profile-avatar-eye"
+              cx="27.2"
+              cy="23.5"
+              rx="1.05"
+              ry="1.2"
+            />
+            <path
+              className="landing-profile-avatar-mouth"
+              d="M21.8 26.6c1.3 1.2 3.1 1.2 4.4 0"
+            />
+          </svg>
         </span>
         <span className="landing-profile-meta">
           <span className="landing-profile-name">
@@ -63,28 +121,51 @@ export function ProfileCard(props: MockCardProps) {
           <p className="landing-profile-desc">
             {t("landing.preview.description")}
           </p>
-          <span className="landing-profile-handle">
-            {t("landing.preview.handle")}
-          </span>
+          <span className="landing-profile-handle">{handle}</span>
         </span>
       </div>
     </article>
   );
 }
 
-export function TextCard(props: MockCardProps) {
+export function EventCard(props: MockCardProps) {
   const { t } = useTranslation();
 
   return (
     <article
-      className="landing-card landing-card-text theme-card"
+      className="landing-card landing-card-event theme-card"
       data-accent="1"
       {...props}
     >
-      <div className="landing-card-body theme-card-body">
-        <span className="landing-kicker">{t("landing.preview.kicker")}</span>
-        <p className="landing-w-title">{t("landing.preview.title")}</p>
-        <p className="landing-w-body">{t("landing.preview.body")}</p>
+      <div className="landing-card-body theme-card-body landing-event-body">
+        <span className="landing-event-date">
+          <b>{t("landing.preview.eventDay")}</b>
+          <em>{t("landing.preview.eventMonth")}</em>
+        </span>
+        <span className="landing-event-info">
+          <span className="landing-event-label">
+            {t("landing.preview.eventLabel")}
+          </span>
+          <b className="landing-event-title">
+            {t("landing.preview.eventTitle")}
+          </b>
+          <em className="landing-event-venue">
+            {t("landing.preview.eventVenue")}
+          </em>
+        </span>
+        <span className="landing-event-cta">
+          {t("landing.preview.eventCta")}
+          <svg
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.6"
+            viewBox="0 0 12 12"
+          >
+            <path d={LINK_ARROW_PATH} />
+          </svg>
+        </span>
       </div>
     </article>
   );
@@ -108,15 +189,17 @@ export function LinksCard(props: MockCardProps) {
             <svg
               fill="none"
               stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               strokeWidth="1.6"
               viewBox="0 0 16 16"
             >
-              <circle cx="8" cy="8" r="5.6" />
-              <path d="M2.4 8h11.2M8 2.4c2.2 2 2.2 9.2 0 11.2M8 2.4c-2.2 2-2.2 9.2 0 11.2" />
+              <path d="M2.6 4.5h10.8v2a1.5 1.5 0 0 0 0 3v2H2.6v-2a1.5 1.5 0 0 0 0-3v-2Z" />
+              <path d="M8 5.6v1.1M8 7.5v1M8 9.4v1" />
             </svg>
           }
-          subtitle={t("landing.preview.linkPortfolioSub")}
-          title={t("landing.preview.linkPortfolio")}
+          subtitle={t("landing.preview.linkShowsSub")}
+          title={t("landing.preview.linkShows")}
         />
         <LinkRow
           icon={
@@ -128,11 +211,12 @@ export function LinksCard(props: MockCardProps) {
               strokeWidth="1.6"
               viewBox="0 0 16 16"
             >
-              <path d="M5.6 5.2 2.9 8l2.7 2.8M10.4 5.2 13.1 8l-2.7 2.8M9 3.6 7 12.4" />
+              <rect height="8" rx="1.8" width="8.4" x="1.8" y="4" />
+              <path d="m10.2 7 4-1.9v5.8l-4-1.9" />
             </svg>
           }
-          subtitle={t("landing.preview.linkGithubSub")}
-          title={t("landing.preview.linkGithub")}
+          subtitle={t("landing.preview.linkChannelSub")}
+          title={t("landing.preview.linkChannel")}
         />
         <LinkRow
           icon={
@@ -144,66 +228,111 @@ export function LinksCard(props: MockCardProps) {
               strokeWidth="1.6"
               viewBox="0 0 16 16"
             >
-              <rect height="8.8" rx="1.6" width="11.2" x="2.4" y="3.6" />
-              <path d="m2.9 4.6 5.1 4 5.1-4" />
+              <path d="M3.4 5.4h9.2l.8 7.2H2.6l.8-7.2Z" />
+              <path d="M5.4 5.4a2.6 2.6 0 0 1 5.2 0" />
             </svg>
           }
-          subtitle={t("landing.preview.linkLetterSub")}
-          title={t("landing.preview.linkLetter")}
+          subtitle={t("landing.preview.linkShopSub")}
+          title={t("landing.preview.linkShop")}
         />
       </div>
     </article>
   );
 }
 
-export function ImageCard(props: MockCardProps) {
+export function TextCard(props: MockCardProps) {
   const { t } = useTranslation();
 
   return (
     <article
-      className="landing-card landing-card-image theme-card"
-      data-accent="4"
+      className="landing-card landing-card-text theme-card"
+      data-accent="1"
       {...props}
     >
-      <div className="landing-card-body theme-card-body">
-        <span className="landing-widget-label">
-          {t("landing.preview.imageLabel")}
-        </span>
-        <figure className="landing-image-frame">
-          <i className="landing-tile landing-tile-sunset" />
-          <figcaption className="landing-image-caption">
-            {t("landing.preview.imageCaption")}
-          </figcaption>
-        </figure>
+      <div className="landing-card-body theme-card-body landing-text-body">
+        <p className="landing-text-copy">{t("landing.preview.textWidget")}</p>
       </div>
     </article>
   );
 }
 
-export function GalleryCard(props: MockCardProps) {
-  const { t } = useTranslation();
+function SocialLinkCard({
+  network,
+  ...props
+}: MockCardProps & {
+  network: "instagram" | "tiktok" | "facebook" | "linkedin";
+}) {
+  return (
+    <article className="landing-card landing-card-social theme-card" {...props}>
+      <div className="landing-card-body theme-card-body landing-social-body">
+        <span className="landing-social-icon">
+          <SocialIcon
+            as="span"
+            bgColor="transparent"
+            borderRadius="0"
+            fgColor="currentColor"
+            network={network}
+            style={{ height: "100%", width: "100%" }}
+          />
+        </span>
+      </div>
+    </article>
+  );
+}
 
+export function SocialInstagramCard(props: MockCardProps) {
+  return <SocialLinkCard {...props} network="instagram" />;
+}
+
+export function SocialTikTokCard(props: MockCardProps) {
+  return <SocialLinkCard {...props} network="tiktok" />;
+}
+
+export function SocialFacebookCard(props: MockCardProps) {
+  return <SocialLinkCard {...props} network="facebook" />;
+}
+
+export function SocialLinkedInCard(props: MockCardProps) {
+  return <SocialLinkCard {...props} network="linkedin" />;
+}
+
+export function GalleryCard(props: MockCardProps) {
   return (
     <article
       className="landing-card landing-card-gallery theme-card"
       data-accent="3"
       {...props}
     >
-      <div className="landing-card-body theme-card-body">
-        <div className="landing-gallery-head">
-          <span className="landing-widget-label">
-            {t("landing.preview.galleryLabel")}
-          </span>
-          <span className="landing-gallery-caption">
-            {t("landing.preview.galleryCaption")}
-          </span>
-        </div>
-        <div className="landing-gallery-tiles">
-          <i className="landing-tile landing-tile-lagoon" />
-          <i className="landing-tile landing-tile-sunset" />
-          <i className="landing-tile landing-tile-cloud" />
-        </div>
-      </div>
+      <span className="landing-gallery-slide" />
+      <span className="landing-gallery-nav landing-gallery-nav-prev">
+        <svg
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.8"
+          viewBox="0 0 12 12"
+        >
+          <path d="M7.4 2.4 3.6 6l3.8 3.6" />
+        </svg>
+      </span>
+      <span className="landing-gallery-nav landing-gallery-nav-next">
+        <svg
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.8"
+          viewBox="0 0 12 12"
+        >
+          <path d="m4.6 2.4 3.8 3.6-3.8 3.6" />
+        </svg>
+      </span>
+      <span className="landing-gallery-dots">
+        <i />
+        <i />
+        <i />
+      </span>
     </article>
   );
 }

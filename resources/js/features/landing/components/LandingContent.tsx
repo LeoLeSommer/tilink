@@ -1,67 +1,87 @@
 "use client";
 
-import { Link } from "@inertiajs/react";
-import { Sparkles } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useTranslation } from "react-i18next";
+import { useEffect, useRef, useState } from "react";
 
 import {
-  ThemeDock,
   useThemePlayground,
   type DemoThemeId,
 } from "@/features/theme-playground";
 import useReducedMotion from "@/shared/hooks/useReducedMotion";
-import { type ThemeMode, type TintId } from "@/themes/themeTokens";
+import { preloadThemeUi } from "@/themes/themeUi";
+import type { ThemeMode, TintId } from "@/themes/themeTokens";
 
-import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
-import { arrangeState, type ArrangeState } from "../helpers/arrange";
 import {
-  FILM_CHAPTERS,
-  FILM_WIDGET_IDS,
-  chapterProgress,
+  ARRANGE_INITIAL_SLOTS,
+  arrangeState,
+  type ArrangeState,
+} from "../helpers/arrange";
+import {
+  COPY_THRESHOLDS,
+  LANDING_SCENES,
+  PAGE_WIDGET_IDS,
+  clamp,
   placedWidgets,
-  resolveFilmStep,
-  type FilmBlock,
-  type FilmStep,
-  type FilmWidgetId,
-} from "../helpers/film";
+  resolveActiveScene,
+  revealStep,
+  sceneProgress,
+  type LandingScene,
+  type LandingStep,
+  type PageWidgetId,
+  type SceneBlock,
+} from "../helpers/timeline";
 import {
-  THEME_DOCK_INTERACTIVE_AT,
+  DEMO_CYCLE_THEME_IDS,
+  THEME_HINT_VISIBLE_AT,
   themeDemoTheme,
 } from "../helpers/themeDemo";
 import {
-  CheckIcon,
-  LandingButton,
-  LandingDoodle,
-  LandingScript,
-} from "./chrome";
-import FilmGrid from "./FilmGrid";
+  TRAVELER_BASE_HEIGHT,
+  TRAVELER_BASE_WIDTH,
+  copyLeaving,
+  heroHandoffProgress,
+  isTravelerScene,
+  resolveTravelerPlacement,
+  type TravelerBox,
+  type TravelerLook,
+  type TravelerPlacement,
+  type TravelerSceneInput,
+} from "../helpers/traveler";
 import LandingFinalCta from "./LandingFinalCta";
 import LandingFooter from "./LandingFooter";
-import PreviewMockPage from "./PreviewMockPage";
-import ThemePreview from "./ThemePreview";
+import LandingHero from "./LandingHero";
+import LandingNav from "./LandingNav";
+import { LandingPreviewProvider } from "./LandingPreviewContext";
+import LandingTraveler from "./LandingTraveler";
+import SceneCompose from "./scenes/SceneCompose";
+import ScenePlace from "./scenes/ScenePlace";
+import SceneShare from "./scenes/SceneShare";
+import SceneThemes from "./scenes/SceneThemes";
 
 export type LandingContentProps = {
+  baseUrl: string;
   dashboardHref: string | null;
   hasPage: boolean;
 };
 
-const FILM_STYLE = {
-  "--film-grid-progress": 0,
-  "--film-arrange-progress": 0,
-  "--film-themes-progress": 0,
-} as CSSProperties;
-
-const ARRANGE_LABEL_KEYS: Record<FilmWidgetId, string> = {
-  text: "home.widgets.text.addLabel",
-  links: "landing.preview.linksLabel",
-  image: "landing.preview.imageLabel",
-  gallery: "landing.preview.galleryLabel",
-  spotify: "landing.preview.musicSource",
+const INITIAL_COPY_STEPS: Record<LandingScene, number> = {
+  place: 3,
+  compose: 3,
+  themes: 3,
+  share: 3,
 };
 
-/** Discrete slice of the arrange state; cursor coordinates update via CSS vars. */
-function arrangeKey(state: ArrangeState): string {
+const SHARE_BEATS = [0.1, 0.34, 0.58] as const;
+
+type SceneMetric = {
+  scene: LandingScene;
+  wrapper: HTMLElement;
+  wrapperTop: number;
+  progress: number;
+  liveBox: TravelerBox | null;
+  pinnedBox: TravelerBox | null;
+};
+
+function arrangeDiscreteKey(state: ArrangeState): string {
   return [
     state.phase,
     state.move ?? "",
@@ -74,32 +94,67 @@ function arrangeKey(state: ArrangeState): string {
   ].join("|");
 }
 
-export default function LandingContent({ dashboardHref }: LandingContentProps) {
-  const { t } = useTranslation();
-  const cta = resolveLandingCta(dashboardHref);
+function sameWidgets(
+  previous: readonly PageWidgetId[],
+  next: readonly PageWidgetId[],
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((widget, index) => widget === next[index])
+  );
+}
+
+function sameSteps(
+  previous: Record<LandingScene, number>,
+  next: Record<LandingScene, number>,
+): boolean {
+  return LANDING_SCENES.every((scene) => previous[scene] === next[scene]);
+}
+
+function rectBox(rect: DOMRect): TravelerBox {
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+export default function LandingContent({
+  baseUrl,
+  dashboardHref,
+}: LandingContentProps) {
   const { state, resolved, actions } = useThemePlayground();
   const reducedMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [activeStep, setActiveStep] = useState<FilmStep>("hero");
-  const [compactCta, setCompactCta] = useState(false);
-  const [placed, setPlaced] = useState<FilmWidgetId[]>(() => [
-    ...FILM_WIDGET_IDS,
+  const travelerRef = useRef<HTMLDivElement>(null);
+  const requestUpdateRef = useRef<() => void>(() => {});
+  const [activeScene, setActiveScene] = useState<LandingStep>("hero");
+  const [motionReady, setMotionReady] = useState(false);
+  const [travelerLook, setTravelerLook] = useState<TravelerLook>("hero");
+  const [navScrolled, setNavScrolled] = useState(false);
+  const [placed, setPlaced] = useState<PageWidgetId[]>(() => [
+    ...PAGE_WIDGET_IDS,
   ]);
-  const [arrange, setArrange] = useState<ArrangeState>(() => arrangeState(0));
+  const [arrange, setArrange] = useState<ArrangeState>(() => arrangeState(1));
+  const [copySteps, setCopySteps] =
+    useState<Record<LandingScene, number>>(INITIAL_COPY_STEPS);
+  const [sharePhase, setSharePhase] = useState(3);
   const [userTouched, setUserTouched] = useState(false);
-  const [themesInteractive, setThemesInteractive] = useState(false);
-  const arrangeKeyRef = useRef(arrangeKey(arrange));
+  const [themesHintVisible, setThemesHintVisible] = useState(true);
+  const arrangeKeyRef = useRef(arrangeDiscreteKey(arrangeState(1)));
+  const travelerLookRef = useRef<TravelerLook>("hero");
   const userTouchedRef = useRef(userTouched);
   const reducedMotionRef = useRef(reducedMotion);
   const stateRef = useRef(state);
   const actionsRef = useRef(actions);
-  const themesInteractiveRef = useRef(themesInteractive);
+  const preloadedRef = useRef(false);
+  const motionActive = motionReady && !reducedMotion;
 
   userTouchedRef.current = userTouched;
   reducedMotionRef.current = reducedMotion;
   stateRef.current = state;
   actionsRef.current = actions;
-  themesInteractiveRef.current = themesInteractive;
 
   const touch = () => {
     userTouchedRef.current = true;
@@ -128,93 +183,250 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
   };
 
   useEffect(() => {
+    const motionQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    const sync = () => setMotionReady(!(motionQuery?.matches ?? false));
+
+    sync();
+    motionQuery?.addEventListener("change", sync);
+
+    return () => motionQuery?.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (motionActive) {
+      requestUpdateRef.current();
+    }
+  }, [motionActive]);
+
+  useEffect(() => {
     const root = rootRef.current;
 
     if (!root) {
       return;
     }
 
+    const motionQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    const isReduced = () => motionQuery?.matches ?? reducedMotionRef.current;
     let frame = 0;
 
     const update = () => {
       frame = 0;
+      const viewportHeight = window.innerHeight;
+      const reduced = isReduced();
+      const blocks: SceneBlock[] = [];
+      const nextCopySteps: Record<LandingScene, number> = {
+        ...INITIAL_COPY_STEPS,
+      };
 
-      let gridProgress = 0;
-      let arrangeProgress = 0;
+      let placeProgress = 0;
+      let composeProgress = 0;
       let themesProgress = 0;
-      const blocks: FilmBlock[] = [];
+      let shareProgress = 0;
+
       const hero = root.querySelector<HTMLElement>(".landing-hero");
+      let heroProgress = 0;
 
       if (hero) {
         const rect = hero.getBoundingClientRect();
 
-        blocks.push({
-          step: "hero",
-          top: rect.top,
-          bottom: rect.bottom,
-        });
+        heroProgress = clamp(-rect.top / Math.max(viewportHeight, 1), 0, 1);
       }
 
-      for (const chapter of FILM_CHAPTERS) {
-        const element = root.querySelector<HTMLElement>(
-          `[data-film-step="${chapter}"]`,
+      const sceneReads: {
+        scene: LandingScene;
+        wrapper: HTMLElement;
+        wrapperRect: DOMRect;
+        stage: HTMLElement | null;
+        stageRect: DOMRect | null;
+        progress: number;
+      }[] = [];
+
+      for (const scene of LANDING_SCENES) {
+        const wrapper = root.querySelector<HTMLElement>(
+          `[data-landing-scene="${scene}"]`,
         );
 
-        if (!element) {
+        if (!wrapper) {
           continue;
         }
 
-        const rect = element.getBoundingClientRect();
-        const progress = chapterProgress(rect.top, rect.height);
+        const wrapperRect = wrapper.getBoundingClientRect();
+        const stage = wrapper.querySelector<HTMLElement>(
+          "[data-landing-stage]",
+        );
+        const stageRect = stage?.getBoundingClientRect() ?? null;
+        const progress = sceneProgress(
+          wrapperRect.top,
+          wrapperRect.height,
+          viewportHeight,
+        );
 
-        if (chapter === "grid") {
-          gridProgress = progress;
+        if (scene === "themes" && !preloadedRef.current) {
+          if (
+            wrapperRect.top < viewportHeight * 1.5 &&
+            wrapperRect.bottom > -viewportHeight
+          ) {
+            preloadedRef.current = true;
+            for (const themeId of DEMO_CYCLE_THEME_IDS) {
+              preloadThemeUi(themeId);
+            }
+          }
         }
 
-        if (chapter === "arrange") {
-          arrangeProgress = progress;
-        }
+        blocks.push({
+          scene,
+          top: wrapperRect.top,
+          bottom: wrapperRect.bottom,
+        });
+        sceneReads.push({
+          scene,
+          wrapper,
+          wrapperRect,
+          stage,
+          stageRect,
+          progress,
+        });
 
-        if (chapter === "themes") {
+        if (scene === "place") {
+          placeProgress = progress;
+        } else if (scene === "compose") {
+          composeProgress = progress;
+        } else if (scene === "themes") {
           themesProgress = progress;
+        } else {
+          shareProgress = progress;
+        }
+      }
+
+      if (!reduced) {
+        if (hero) {
+          hero.style.setProperty("--hero-p", heroProgress.toFixed(4));
         }
 
-        blocks.push({ step: chapter, top: rect.top, bottom: rect.bottom });
-        root.style.setProperty(
-          `--film-${chapter}-progress`,
-          progress.toFixed(4),
+        for (const read of sceneReads) {
+          read.stage?.style.setProperty("--p", read.progress.toFixed(4));
+        }
+      }
+
+      const heroAnchorRect =
+        root
+          .querySelector<HTMLElement>('[data-landing-anchor="hero"]')
+          ?.getBoundingClientRect() ?? null;
+      const sceneMetrics: SceneMetric[] = sceneReads.map((read) => {
+        const anchorRect =
+          read.wrapper
+            .querySelector<HTMLElement>(`[data-landing-anchor="${read.scene}"]`)
+            ?.getBoundingClientRect() ?? null;
+        const liveBox = anchorRect ? rectBox(anchorRect) : null;
+        const pinnedBox =
+          anchorRect && read.stageRect
+            ? {
+                left: anchorRect.left - read.stageRect.left,
+                top: anchorRect.top - read.stageRect.top,
+                width: anchorRect.width,
+                height: anchorRect.height,
+              }
+            : liveBox;
+
+        return {
+          scene: read.scene,
+          wrapper: read.wrapper,
+          wrapperTop: read.wrapperRect.top,
+          progress: read.progress,
+          liveBox,
+          pinnedBox,
+        };
+      });
+
+      const nextActive = resolveActiveScene(blocks, viewportHeight);
+
+      setActiveScene((previous) =>
+        previous === nextActive ? previous : nextActive,
+      );
+
+      const nextNavScrolled = window.scrollY > 8;
+
+      setNavScrolled((previous) =>
+        previous === nextNavScrolled ? previous : nextNavScrolled,
+      );
+
+      if (reduced) {
+        return;
+      }
+
+      for (const scene of LANDING_SCENES) {
+        const progress =
+          scene === "place"
+            ? placeProgress
+            : scene === "compose"
+              ? composeProgress
+              : scene === "themes"
+                ? themesProgress
+                : shareProgress;
+
+        nextCopySteps[scene] = revealStep(progress, COPY_THRESHOLDS[scene]);
+      }
+
+      setCopySteps((previous) =>
+        sameSteps(previous, nextCopySteps) ? previous : nextCopySteps,
+      );
+
+      const nextPlaced = placedWidgets(placeProgress);
+
+      setPlaced((previous) =>
+        sameWidgets(previous, nextPlaced) ? previous : nextPlaced,
+      );
+
+      const nextArrange = arrangeState(composeProgress);
+      const composeStage = root.querySelector<HTMLElement>(
+        '[data-landing-stage="compose"]',
+      );
+      const traveler = travelerRef.current;
+
+      if (composeStage) {
+        composeStage.style.setProperty(
+          "--cursor-x",
+          nextArrange.cursor.x.toFixed(4),
+        );
+        composeStage.style.setProperty(
+          "--cursor-y",
+          nextArrange.cursor.y.toFixed(4),
         );
       }
 
-      setActiveStep(resolveFilmStep(blocks, window.innerHeight));
-      setCompactCta(hero ? hero.getBoundingClientRect().bottom <= 0 : false);
-      setPlaced((previous) => {
-        const next = placedWidgets(gridProgress);
+      if (traveler) {
+        traveler.style.setProperty(
+          "--cursor-x",
+          nextArrange.cursor.x.toFixed(4),
+        );
+        traveler.style.setProperty(
+          "--cursor-y",
+          nextArrange.cursor.y.toFixed(4),
+        );
+      }
 
-        return previous.length === next.length ? previous : next;
-      });
-
-      const nextArrange = arrangeState(arrangeProgress);
-
-      root.style.setProperty(
-        "--film-cursor-x",
-        nextArrange.cursor.x.toFixed(4),
-      );
-      root.style.setProperty(
-        "--film-cursor-y",
-        nextArrange.cursor.y.toFixed(4),
-      );
-
-      const nextArrangeKey = arrangeKey(nextArrange);
+      const nextArrangeKey = arrangeDiscreteKey(nextArrange);
 
       if (nextArrangeKey !== arrangeKeyRef.current) {
         arrangeKeyRef.current = nextArrangeKey;
         setArrange(nextArrange);
       }
 
+      const nextSharePhase = revealStep(shareProgress, SHARE_BEATS);
+
+      setSharePhase((previous) =>
+        previous === nextSharePhase ? previous : nextSharePhase,
+      );
+
       const demoTheme = themeDemoTheme(
         themesProgress,
-        userTouchedRef.current || reducedMotionRef.current,
+        userTouchedRef.current,
         stateRef.current.themeId,
       );
 
@@ -223,11 +435,90 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
         stateRef.current = { ...stateRef.current, themeId: demoTheme };
       }
 
-      const nextInteractive = themesProgress >= THEME_DOCK_INTERACTIVE_AT;
+      const nextHintVisible =
+        themesProgress >= THEME_HINT_VISIBLE_AT || userTouchedRef.current;
 
-      if (nextInteractive !== themesInteractiveRef.current) {
-        themesInteractiveRef.current = nextInteractive;
-        setThemesInteractive(nextInteractive);
+      setThemesHintVisible((previous) =>
+        previous === nextHintVisible ? previous : nextHintVisible,
+      );
+
+      for (const metric of sceneMetrics) {
+        const copyBlock = metric.wrapper.querySelector<HTMLElement>(
+          ".landing-copy-block",
+        );
+
+        if (!copyBlock) {
+          continue;
+        }
+
+        if (copyLeaving(metric.scene, metric.progress)) {
+          copyBlock.dataset.copyLeaving = "true";
+        } else {
+          delete copyBlock.dataset.copyLeaving;
+        }
+      }
+
+      let placement: TravelerPlacement | null = null;
+      let heroHandoff = 0;
+
+      if (heroAnchorRect) {
+        const inputs: TravelerSceneInput[] = [];
+
+        for (const metric of sceneMetrics) {
+          if (
+            !isTravelerScene(metric.scene) ||
+            !metric.liveBox ||
+            !metric.pinnedBox
+          ) {
+            continue;
+          }
+
+          inputs.push({
+            scene: metric.scene,
+            active: metric.wrapperTop <= 0,
+            progress: metric.progress,
+            liveBox: metric.liveBox,
+            pinnedBox: metric.pinnedBox,
+          });
+        }
+
+        const placeTop =
+          sceneMetrics.find((metric) => metric.scene === "place")?.wrapperTop ??
+          viewportHeight;
+
+        heroHandoff = heroHandoffProgress(placeTop, viewportHeight);
+        placement = resolveTravelerPlacement(
+          rectBox(heroAnchorRect),
+          heroHandoff,
+          inputs,
+        );
+      }
+
+      if (placement?.look === "hero" && heroHandoff > 0.002) {
+        root.dataset.travelerHandoff = "true";
+      } else {
+        delete root.dataset.travelerHandoff;
+      }
+
+      if (placement) {
+        if (placement.look !== travelerLookRef.current) {
+          travelerLookRef.current = placement.look;
+          setTravelerLook(placement.look);
+        }
+
+        if (traveler) {
+          const scaleX = placement.box.width / TRAVELER_BASE_WIDTH;
+          const scaleY = placement.box.height / TRAVELER_BASE_HEIGHT;
+          const rotation =
+            placement.look === "hero" ? -2.2 * (1 - heroHandoff) : 0;
+
+          traveler.style.setProperty(
+            "--traveler-rotate",
+            `${rotation.toFixed(3)}deg`,
+          );
+          traveler.style.transform = `translate3d(${placement.box.left.toFixed(2)}px, ${placement.box.top.toFixed(2)}px, 0) scale(${scaleX.toFixed(5)}, ${scaleY.toFixed(5)})`;
+          traveler.dataset.landingReady = "true";
+        }
       }
     };
 
@@ -239,211 +530,84 @@ export default function LandingContent({ dashboardHref }: LandingContentProps) {
       frame = window.requestAnimationFrame(update);
     };
 
+    requestUpdateRef.current = requestUpdate;
     update();
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
+    motionQuery?.addEventListener("change", requestUpdate);
 
     return () => {
+      requestUpdateRef.current = () => {};
+
       if (frame !== 0) {
         window.cancelAnimationFrame(frame);
       }
 
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
+      motionQuery?.removeEventListener("change", requestUpdate);
     };
   }, []);
 
-  const dockInteractive =
-    activeStep === "themes" &&
-    (userTouched || reducedMotion || themesInteractive);
+  const dockInteractive = reducedMotion || activeScene === "themes";
+  const travelerSlots =
+    travelerLook === "place"
+      ? ARRANGE_INITIAL_SLOTS
+      : travelerLook === "compose"
+        ? arrange.slots
+        : undefined;
 
   return (
-    <div className="landing-root">
-      <main className="landing-main">
-        <div
-          className="landing-film"
-          data-active-step={activeStep}
-          data-compact-cta={compactCta ? "true" : undefined}
-          data-landing-film="true"
-          ref={rootRef}
-          style={FILM_STYLE}
-        >
-          <div className="landing-film-copy">
-            <section
-              aria-labelledby="landing-hero-title"
-              className="landing-hero"
-            >
-              <div className="landing-topbar">
-                <Link className="landing-premium-link" href="/premium">
-                  <Sparkles
-                    aria-hidden="true"
-                    className="landing-premium-icon"
-                  />
-                  {t("landing.premium")}
-                </Link>
-              </div>
-              <div className="landing-copy">
-                <h1 className="landing-display" id="landing-hero-title">
-                  <span className="landing-display-line">
-                    {t("landing.hero.titleLine1")}
-                  </span>
-                  <span className="landing-display-line">
-                    {t("landing.hero.titleLine2")}
-                  </span>
-                  <span className="landing-display-line">
-                    <LandingScript>
-                      {t("landing.hero.titleScript")}
-                    </LandingScript>
-                  </span>
-                </h1>
-                <LandingDoodle />
-                <p className="landing-lede">{t("landing.hero.lede")}</p>
-                <div className="landing-cta-row">
-                  <LandingButton arrow href={cta.href}>
-                    {t(cta.labelKey)}
-                  </LandingButton>
-                  {dashboardHref === null ? (
-                    <LandingButton href={GUEST_SIGN_IN_HREF} variant="ghost">
-                      {t("landing.cta.signIn")}
-                    </LandingButton>
-                  ) : null}
-                </div>
-                <p className="landing-micro">
-                  <CheckIcon className="landing-micro-check" />
-                  {t("landing.hero.micro")}
-                </p>
-              </div>
-            </section>
-
-            {FILM_CHAPTERS.map((step) => (
-              <section
-                aria-labelledby={`landing-film-${step}-title`}
-                className="landing-film-chapter"
-                data-film-step={step}
-                key={step}
-              >
-                <h2
-                  className="landing-film-title"
-                  id={`landing-film-${step}-title`}
-                >
-                  {t(`landing.film.${step}.title`)}
-                </h2>
-                <p className="landing-film-body">
-                  {t(`landing.film.${step}.body`)}
-                </p>
-              </section>
-            ))}
+    <LandingPreviewProvider baseUrl={baseUrl}>
+      <div
+        className="landing-root"
+        data-motion={motionActive ? "ready" : undefined}
+        data-traveler-look={motionActive ? travelerLook : undefined}
+        ref={rootRef}
+      >
+        <LandingNav dashboardHref={dashboardHref} scrolled={navScrolled} />
+        <main className="landing-main" id="landing-main">
+          <LandingHero dashboardHref={dashboardHref} scrolled={navScrolled} />
+          <div
+            className="landing-film"
+            data-active-step={activeScene}
+            data-landing-film="true"
+          >
+            <ScenePlace copyStep={copySteps.place} placed={placed} />
+            <SceneCompose arrange={arrange} copyStep={copySteps.compose} />
+            <SceneThemes
+              backgroundOnly={state.backgroundOnly}
+              copyStep={copySteps.themes}
+              dockInteractive={dockInteractive}
+              hintVisible={themesHintVisible}
+              onSelectHue={selectHue}
+              onSelectMode={selectMode}
+              onSelectTheme={selectTheme}
+              onSelectTint={selectTint}
+              onToggleBackground={toggleBackground}
+              resolved={resolved}
+              themeId={state.themeId}
+            />
+            <SceneShare copyStep={copySteps.share} phase={sharePhase} />
           </div>
-
-          <div className="landing-film-stage">
-            <div className="landing-print">
-              <div className="landing-page-shell">
-                <ThemePreview
-                  backgroundOnly={state.backgroundOnly}
-                  colors={resolved.colors}
-                  hue={resolved.resolvedTint.hue}
-                  label={t("landing.hero.previewLabel")}
-                  mode={resolved.resolvedMode}
-                  themeId={state.themeId}
-                  tintId={resolved.resolvedTint.tintId}
-                >
-                  <div className="landing-film-preview">
-                    <div className="landing-film-preview-hero">
-                      <PreviewMockPage backgroundOnly={state.backgroundOnly} />
-                    </div>
-                    <div className="landing-film-preview-canvas">
-                      <FilmGrid
-                        lifted={arrange.dragged}
-                        placed={placed}
-                        slots={arrange.slots}
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="landing-film-arrange-layer"
-                        data-film-arrange-layer="true"
-                        data-film-arrange-phase={arrange.phase}
-                      >
-                        {arrange.targetSlot === null ? null : (
-                          <div
-                            aria-hidden="true"
-                            className="landing-film-arrange-target"
-                            data-film-slot={arrange.targetSlot}
-                            data-film-target-slot={arrange.targetSlot}
-                          />
-                        )}
-                        <div
-                          aria-hidden="true"
-                          className="landing-film-cursor"
-                          data-film-cursor="true"
-                          data-film-cursor-state={arrange.cursor.state}
-                          data-film-cursor-visible={
-                            arrange.cursor.visible ? "true" : "false"
-                          }
-                        >
-                          <svg
-                            aria-hidden="true"
-                            className="landing-film-cursor-arrow"
-                            viewBox="0 0 16 16"
-                          >
-                            <path d="M1 1 1 12.6 4.2 9.7 6.7 15 8.7 14 6.3 8.8 10.9 8.6Z" />
-                          </svg>
-                          <svg
-                            aria-hidden="true"
-                            className="landing-film-cursor-hand"
-                            viewBox="0 0 16 16"
-                          >
-                            <path d="M5 8V4.6a.9.9 0 0 1 1.8 0V3.7a.9.9 0 0 1 1.8 0v.8a.9.9 0 0 1 1.8 0v.9a.9.9 0 0 1 1.8.1V9c0 2.5-1.5 4-3.9 4H8c-1.2 0-2.1-.5-2.8-1.5L3.4 9.2c-.4-.7.5-1.4 1.1-.9L5 8.9Z" />
-                          </svg>
-                          {arrange.cursor.labelWidget === null ? null : (
-                            <span className="landing-film-cursor-label">
-                              {t(
-                                ARRANGE_LABEL_KEYS[arrange.cursor.labelWidget],
-                              )}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </ThemePreview>
-              </div>
-            </div>
-
-            <div
-              className="landing-film-dock"
-              data-film-dock="true"
-              inert={!dockInteractive}
-            >
-              <ThemeDock
-                activeTintId={resolved.resolvedTint.tintId}
-                backgroundOnly={state.backgroundOnly}
-                fixedMode={resolved.fixedMode}
-                hue={resolved.resolvedTint.hue}
-                onSelectHue={selectHue}
-                onSelectMode={selectMode}
-                onSelectTheme={selectTheme}
-                onSelectTint={selectTint}
-                onToggleBackground={toggleBackground}
-                resolvedMode={resolved.resolvedMode}
-                themeId={state.themeId}
-                tintable={resolved.tintable}
-              />
-            </div>
-          </div>
-        </div>
-
-        <LandingFinalCta dashboardHref={dashboardHref} />
-      </main>
-
-      {compactCta ? (
-        <div className="landing-compact-cta" data-landing-compact-cta="true">
-          <LandingButton arrow compact href={cta.href}>
-            {t(cta.labelKey)}
-          </LandingButton>
-        </div>
-      ) : null}
-
-      <LandingFooter dashboardHref={dashboardHref} />
-    </div>
+          <LandingFinalCta dashboardHref={dashboardHref} />
+        </main>
+        <LandingFooter dashboardHref={dashboardHref} />
+        {motionActive ? (
+          <LandingTraveler
+            arrange={arrange}
+            backgroundOnly={state.backgroundOnly}
+            lifted={arrange.dragged}
+            look={travelerLook}
+            placed={travelerLook === "place" ? placed : PAGE_WIDGET_IDS}
+            ref={travelerRef}
+            resolved={resolved}
+            showSlots={travelerLook === "place"}
+            slots={travelerSlots}
+            themeId={state.themeId}
+          />
+        ) : null}
+      </div>
+    </LandingPreviewProvider>
   );
 }
