@@ -11,17 +11,17 @@ describe("getProfileInitials", () => {
   });
 
   it("returns up to two characters for a single word", () => {
-    expect(getProfileInitials("Léa")).toBe("LÉ");
+    expect(getProfileInitials("Élise")).toBe("ÉL");
     expect(getProfileInitials("A")).toBe("A");
   });
 
   it("returns the first and last initials for a multi-word name with extra spaces", () => {
-    expect(getProfileInitials("  Léa   Marie  Le Sommer ")).toBe("LS");
+    expect(getProfileInitials("  Élise   Marie  Dupont ")).toBe("ÉD");
   });
 
   it("does not split emoji surrogate pairs", () => {
     expect(getProfileInitials("😀😀😀")).toBe("😀😀");
-    expect(getProfileInitials("🦊 Léa")).toBe("🦊L");
+    expect(getProfileInitials("🦊 Élise")).toBe("🦊É");
   });
 });
 
@@ -30,10 +30,10 @@ describe("trimProfileText", () => {
     expect(
       trimProfileText({
         ...EMPTY_PROFILE,
-        name: "Léa ",
+        name: "Miku ",
         description: "Bonjour\n\n",
       }),
-    ).toEqual({ name: "Léa", description: "Bonjour" });
+    ).toEqual({ name: "Miku", description: "Bonjour" });
   });
 
   it("keeps the avatar untouched", () => {
@@ -43,16 +43,16 @@ describe("trimProfileText", () => {
       offsetX: 0,
       offsetY: 0,
     };
-    const profile = { ...EMPTY_PROFILE, name: "Léa ", avatar };
+    const profile = { ...EMPTY_PROFILE, name: "Miku ", avatar };
 
     expect(trimProfileText(profile)).toEqual({
       ...profile,
-      name: "Léa",
+      name: "Miku",
     });
   });
 
   it("returns the same object when nothing needs trimming", () => {
-    const profile = { ...EMPTY_PROFILE, name: "Léa", description: "Bonjour" };
+    const profile = { ...EMPTY_PROFILE, name: "Miku", description: "Bonjour" };
 
     expect(trimProfileText(profile)).toBe(profile);
   });

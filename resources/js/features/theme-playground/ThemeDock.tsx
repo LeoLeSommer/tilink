@@ -63,6 +63,7 @@ export default function ThemeDock({
         </p>
         <div className="landing-dock-head-right">
           <button
+            aria-label={t("themePlayground.showBackground")}
             aria-pressed={backgroundOnly}
             className="landing-bg-toggle"
             data-landing-bg-toggle="true"
@@ -82,7 +83,9 @@ export default function ThemeDock({
               <path d="M1.3 7S3.4 3.3 7 3.3 12.7 7 12.7 7 10.6 10.7 7 10.7 1.3 7 1.3 7Z" />
               <circle cx="7" cy="7" r="1.7" />
             </svg>
-            {t("themePlayground.showBackground")}
+            <span className="landing-bg-toggle-label">
+              {t("themePlayground.showBackground")}
+            </span>
           </button>
           <div
             aria-label={t("themePlayground.modeGroupLabel")}

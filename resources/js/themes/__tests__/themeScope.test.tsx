@@ -90,10 +90,10 @@ describe("page theme boundaries", () => {
   it("scopes the landing preview as the only page-theme wrapper during SSR", () => {
     const markup = renderToStaticMarkup(
       <Landing
+        baseUrl="https://tilink.test"
         dashboardHref={null}
         hasPage={false}
         locale="en"
-        showcase={[]}
       />,
     );
 

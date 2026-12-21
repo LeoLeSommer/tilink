@@ -102,6 +102,19 @@ Run these from the repository root:
   and check that the SSR HTML contains the page content.
 - When the E2E harness exists, run the affected flow before the full suite.
 
+## UI and visual changes
+
+- Any change that alters rendered UI is not done until the affected states have
+  been checked in a real browser at mobile 390×844 and desktop 1280×900; see
+  `docs/design-quality.md` for the visual contract, checklist, QA loop and
+  defect-vs-taste rules.
+- UI tickets carry a `Visual contract`; PRs carry a `Visual check` section with
+  the viewports, states, findings, fixes and links to the key captures.
+- The visual check is part of the Definition of Done for UI changes. Markup
+  tests (`renderToStaticMarkup`) are not visual verification.
+- Follow the always-on checklist and classify findings as blocker, major or
+  minor with a measurable consequence and a concrete fix.
+
 ## Workflow
 
 - The backlog lives in GitHub issues; one issue is one logical change, labelled
@@ -213,4 +226,5 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - Theme: `ThemeProvider` reads the document. Never write theme state to localStorage. The root view sets the first-paint `<html>` attributes.
 - i18n: create a per-render instance with `createI18n(locale)` from `@/i18n`; do not switch a global language in effects.
 - SSR is enabled for every page: do not read `window`, `document`, `localStorage`, or `navigator` during render; use effects or `useSyncExternalStore` with a server snapshot. Do not preload theme UI before hydration.
+- Landing: chrome uses the app tokens and lets the global `AppBackground` show through, matching auth screens; `font-script` is the handwritten accent. Scroll-pinned scenes are driven by per-scene `--p` from a single rAF controller. The single `LandingTraveler` preview is driven by `[data-landing-anchor="hero|place|compose|themes"]` boxes from that same rAF; static boards stay in the scenes as the SSR/reduced-motion rendering, hidden under `data-motion="ready"`. The preview stays in the themes field and never appears in the share scene; SSR markup shows the complete final state and the traveler mounts only after hydration when reduced motion is off. Keep the live `ThemePreview` in the themes look only.
 - Commands: `npm run test`, `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build:ssr`.

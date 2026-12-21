@@ -13,7 +13,9 @@ import {
 import { useThemeUi } from "@/themes/themeUi";
 
 import type { DemoThemeId } from "@/features/theme-playground";
-import PreviewMockPage from "./PreviewMockPage";
+import PageBoard from "./PageBoard";
+
+export type ThemePreviewLook = "theme" | "wire";
 
 export type ThemePreviewProps = {
   themeId: DemoThemeId;
@@ -23,6 +25,7 @@ export type ThemePreviewProps = {
   colors: ThemeColors;
   backgroundOnly: boolean;
   label: string;
+  look?: ThemePreviewLook;
   children?: ReactNode;
 };
 
@@ -75,47 +78,54 @@ export default function ThemePreview({
   colors,
   hue,
   label,
+  look = "theme",
   mode,
   themeId,
   tintId,
 }: ThemePreviewProps) {
-  const style = {
-    colorScheme: mode,
-    ...(hue === undefined
-      ? {}
-      : toCssVariables(resolveThemeColors(themeId, undefined, mode, hue))),
-  } as CSSProperties;
-  const content = children ?? (
-    <PreviewMockPage backgroundOnly={backgroundOnly} />
-  );
+  const themed = look === "theme";
+  const style = themed
+    ? ({
+        colorScheme: mode,
+        ...(hue === undefined
+          ? {}
+          : toCssVariables(resolveThemeColors(themeId, undefined, mode, hue))),
+      } as CSSProperties)
+    : {};
+  const content = children ?? <PageBoard />;
+  const slotClasses = [
+    "landing-preview-slot",
+    backgroundOnly ? "landing-preview-grid-hidden" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div
       aria-label={label}
       className="page-theme landing-preview"
       data-landing-preview="true"
-      data-mode={mode}
-      data-theme={themeId}
-      data-tint={tintId}
+      data-look={look}
+      data-mode={themed ? mode : undefined}
+      data-theme={themed ? themeId : undefined}
+      data-tint={themed ? tintId : undefined}
       role="img"
       style={style}
     >
-      <ThemePreviewBackdrop
-        colors={colors}
-        mode={mode}
-        themeId={themeId}
-        tintId={tintId}
-      />
-      {backgroundOnly ? (
-        <div
-          aria-hidden="true"
-          className="landing-film-slot landing-preview-grid-hidden"
-        >
-          {content}
-        </div>
-      ) : (
-        content
-      )}
+      {themed ? (
+        <ThemePreviewBackdrop
+          colors={colors}
+          mode={mode}
+          themeId={themeId}
+          tintId={tintId}
+        />
+      ) : null}
+      <div
+        aria-hidden={backgroundOnly ? true : undefined}
+        className={slotClasses}
+      >
+        {content}
+      </div>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import {
 
 export const DEMO_THEME_IDS = [
   "basic",
-  "stripes",
+  "pool",
   "aquarelle",
   "cloud",
   "hippie",

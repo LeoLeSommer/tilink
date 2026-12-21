@@ -21,16 +21,16 @@ describe("theme playground demo state", () => {
   });
 
   it("uses each theme's default tint until the visitor touches a tint", () => {
-    const stripes = resolveDemoState({
+    const aquarelle = resolveDemoState({
       ...INITIAL_DEMO_STATE,
-      themeId: "stripes",
+      themeId: "aquarelle",
     });
 
-    expect(stripes.resolvedTint).toEqual({ tintId: "plum" });
+    expect(aquarelle.resolvedTint).toEqual({ tintId: "plum" });
 
     const touched = resolveDemoState({
       ...INITIAL_DEMO_STATE,
-      themeId: "stripes",
+      themeId: "aquarelle",
       tintTouched: true,
       tintId: "ocean",
     });

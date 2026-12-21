@@ -311,116 +311,79 @@
   "landing": {
     "title": "Tilink",
     "tagline": "Your personal space, on one page.",
-    "description": "Gather your links, images and music on a personalized grid.",
     "cta": {
       "create": "Create my page",
       "mine": "My page",
       "signIn": "Sign in"
     },
+    "nav": {
+      "label": "Main navigation",
+      "skip": "Skip to content"
+    },
     "hero": {
-      "titleLine1": "Your corner",
-      "titleLine2": "of the internet,",
-      "titleScript": "made by hand",
-      "lede": "Links, photos, music, videos: put your widgets together like a collage, pick a theme that feels like you, and share one link.",
+      "line1": "Everything",
+      "line2": "in one link.",
+      "lede": "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
       "micro": "Free to start · nothing to install",
-      "stickerReal": "This is a real page · change the theme",
-      "stickerMoods": "themes for every mood",
+      "scroll": "Scroll to discover Tilink",
       "previewLabel": "Live preview of a Tilink page"
     },
-    "film": {
-      "grid": {
-        "title": "A widget grid for everything you make.",
-        "body": "Text, links, photos, music, videos: set down whatever you want, at your own pace. No template, no hidden menu — just building blocks that fit together."
-      },
-      "arrange": {
-        "title": "Reorder your grid however you like.",
-        "body": "Grab a widget, move it, drop it: the grid rearranges around it. Your page, your layout."
-      },
-      "themes": {
-        "title": "Themes to express your vibe.",
-        "body": "Light or dark, a pattern, a tint: change the mood in one click. Your page feels like you — without writing a line of CSS."
-      }
-    },
-    "widgets": {
-      "label": "Your widgets",
-      "title": "A widget for everything you love.",
-      "description": "Text, links, photos, videos, YouTube, Spotify, Bandcamp, Apple Music, Deezer, gallery: add what you want, put it where you want.",
-      "text": "Text",
-      "links": "Links",
-      "images": "Images",
-      "videos": "Videos",
-      "youtube": "YouTube",
-      "spotify": "Spotify",
-      "bandcamp": "Bandcamp",
-      "appleMusic": "Apple Music",
-      "deezer": "Deezer",
-      "demo": {
-        "videoTitle": "Summer vlog",
-        "videoLength": "0:42",
-        "audioLength": "3:12",
-        "bandcampTitle": "Demo tape",
-        "bandcampSub": "Bandcamp · 4 tracks"
-      }
-    },
-    "playground": {
-      "title": "Try it yourself.",
-      "description": "Add a widget, drag it around, resize it — that's exactly how it works.",
-      "add": "Add a widget",
-      "reset": "Reset",
-      "remove": "Remove",
-      "resize": "Resize",
-      "moveWidget": "Move {{name}}",
-      "removeWidget": "Remove {{name}}",
-      "resizeWidget": "Resize {{name}}",
-      "note": "Nothing is saved — it's just for trying.",
-      "gridLabel": "Widget demo grid",
-      "full": "The demo is full: 8 widgets is the limit. Remove one to add another."
-    },
-    "preview": {
-      "name": "Léa Le Sommer",
-      "description": "Pages that look like their owner.",
-      "handle": "tilink.app/lea",
-      "avatar": "L",
-      "kicker": "Welcome",
-      "title": "A corner of the web all mine.",
-      "body": "Design, code, smoked tea — and way too many themes.",
-      "linksLabel": "Links",
-      "linkPortfolio": "Portfolio",
-      "linkPortfolioSub": "lea.fr",
-      "linkGithub": "GitHub",
-      "linkGithubSub": "github/lea",
-      "linkLetter": "Letter",
-      "linkLetterSub": "lettre.lea.fr",
-      "musicSource": "Spotify",
-      "musicTitle": "Sunset",
-      "musicArtist": "Petit Biscuit",
-      "galleryLabel": "Gallery",
-      "galleryCaption": "Summer 2026"
-    },
-    "steps": {
-      "title": "Three steps, one page.",
-      "address": {
-        "title": "Pick your address",
-        "description": "Choose an address that feels like you: it is the link you will share."
+    "scenes": {
+      "place": {
+        "label": "Place",
+        "title": "Set your pieces.",
+        "body": "Profile, links, photos, music: every widget finds its spot on the grid."
       },
       "compose": {
-        "title": "Build your grid",
-        "description": "Text, links, images, video, music: add widgets and pick a theme."
+        "label": "Compose",
+        "title": "Move the lines.",
+        "body": "Grab, move, reorder. The grid follows your hand."
+      },
+      "themes": {
+        "label": "Dress",
+        "title": "Change the mood.",
+        "body": "Many themes available. The whole page changes skin.",
+        "hint": "Your turn: change the theme"
       },
       "share": {
-        "title": "Share it",
-        "description": "Send your link: visitors see your page on phone and desktop."
+        "label": "Publish",
+        "title": "One link. That's it.",
+        "body": "Your page is publicly accessible. Share it anywhere."
       }
     },
-    "showcase": {
-      "title": "Pages made with Tilink"
+    "final": {
+      "titleLine1": "Your corner of the internet",
+      "titleLine2": "is ready.",
+      "lede": "Free to start, nothing to install. You have your page in a few minutes.",
+      "premium": "Want to go further? Discover Tilink Premium"
     },
-    "premium": "Premium",
-    "premiumCallout": {
-      "title": "Want to go further?",
-      "description": "Premium themes, page stats and even more personalisation.",
-      "cta": "Discover Premium"
-    }
+    "preview": {
+      "name": "Miku",
+      "description": "Virtual singer and songwriter.",
+      "textWidget": "Express your vibe!",
+      "linksLabel": "My links",
+      "linkShows": "Shows",
+      "linkShowsSub": "tour 2026",
+      "linkChannel": "Channel",
+      "linkChannelSub": "miku.tv",
+      "linkShop": "Shop",
+      "linkShopSub": "shop.miku",
+      "eventLabel": "Event",
+      "eventDay": "12",
+      "eventMonth": "Jun",
+      "eventTitle": "Tokyo live",
+      "eventVenue": "Shibuya Hall · 8pm",
+      "eventCta": "Tickets",
+      "musicSource": "Spotify",
+      "musicTitle": "Neon Pulse",
+      "musicArtist": "Miku",
+      "galleryLabel": "Gallery",
+      "socialInstagram": "Instagram",
+      "socialTiktok": "TikTok",
+      "socialFacebook": "Facebook",
+      "socialLinkedin": "LinkedIn"
+    },
+    "premium": "Premium"
   },
   "themePlayground": {
     "themeGroupLabel": "Page theme",

@@ -38,7 +38,13 @@ pub async fn home(request: Request) -> laravel::Result<Response> {
 
     Ok(inertia::render(
         "Landing",
-        props! { locale, dashboardHref => dashboard_href, hasPage => has_page, showcase },
+        props! {
+            locale,
+            dashboardHref => dashboard_href,
+            hasPage => has_page,
+            showcase,
+            baseUrl => laravel::config().app.url.clone(),
+        },
     )
     .with_view_data("locale", locale)
     .into_response())
