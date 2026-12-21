@@ -220,9 +220,6 @@ export default function ThemeDock({
             type="range"
             value={hue ?? 0}
           />
-          <output className="landing-hue-out">
-            {hue === undefined ? "" : t("theme.tintHueValue", { value: hue })}
-          </output>
         </label>
         <span className="landing-tint-note">{tinNote}</span>
       </div>

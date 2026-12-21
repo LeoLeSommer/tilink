@@ -402,14 +402,6 @@
   pointer-events: none;
 }
 
-.landing-hue-out {
-  min-width: 34px;
-  color: var(--foreground);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-}
-
 .landing-tint-note {
   margin-left: auto;
   color: var(--muted-foreground);
@@ -513,10 +505,6 @@
 
   .landing-hue {
     width: 76px;
-  }
-
-  .landing-hue-out {
-    min-width: 22px;
   }
 
   .landing-tint-note {

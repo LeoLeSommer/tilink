@@ -345,9 +345,6 @@ export default function SettingsPanel({
                         type="range"
                         value={sliderHue}
                       />
-                      <span className="w-10 shrink-0 text-right text-xs font-medium tabular-nums text-muted-foreground">
-                        {t("theme.tintHueValue", { value: sliderHue })}
-                      </span>
                     </div>
                   </section>
                 ) : null}
