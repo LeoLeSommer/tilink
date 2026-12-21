@@ -50,9 +50,10 @@ db_port() { echo $((15400 + $1)); }
 s3_port() { echo $((19000 + $1)); }
 s3_console_port() { echo $((19100 + $1)); }
 preview_url() { echo "https://pr-$1.$BASE_DOMAIN"; }
+preview_media_url() { echo "https://s3-pr-$1.$BASE_DOMAIN/tilink-media"; }
 
 write_route() {
-  local pr="$1" port="$2" name="preview-pr-$1"
+  local pr="$1" port="$2" s3port="$3" name="preview-pr-$1" s3name="preview-pr-$1-s3"
   sudo -n tee "$TRAEFIK_DYNAMIC_DIR/$name.yml" >/dev/null <<EOF || die "cannot write $TRAEFIK_DYNAMIC_DIR/$name.yml (passwordless sudo required)"
 # Managed by scripts/preview.sh; removed by \`scripts/preview.sh down $pr\`.
 http:
@@ -64,11 +65,22 @@ http:
       service: $name
       tls:
         certresolver: letsencrypt
+    $s3name:
+      rule: "Host(\`s3-pr-$pr.$BASE_DOMAIN\`)"
+      entrypoints:
+        - websecure
+      service: $s3name
+      tls:
+        certresolver: letsencrypt
   services:
     $name:
       loadBalancer:
         servers:
           - url: "http://$HOST_GATEWAY_IP:$port"
+    $s3name:
+      loadBalancer:
+        servers:
+          - url: "http://$HOST_GATEWAY_IP:$s3port"
 EOF
 }
 
@@ -118,6 +130,7 @@ services:
     image: tilink-app:pr-$pr
     environment:
       APP_URL: $(preview_url "$pr")
+      AWS_URL: $(preview_media_url "$pr")
       TRUSTED_PROXIES: $(HOST_GATEWAY_IP)
 EOF
   (
@@ -134,7 +147,7 @@ EOF
     (cd "$wt" && docker compose -p "$(project_for "$pr")" -f compose.yaml -f .preview-compose.yml --profile full logs --tail=60 app) >&2 || true
     die "preview app for PR #$pr did not answer /up on port $ap"
   fi
-  write_route "$pr" "$ap"
+  write_route "$pr" "$ap" "$sp"
   echo "preview ready: $(preview_url "$pr")"
 }
 
