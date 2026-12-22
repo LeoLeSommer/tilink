@@ -112,6 +112,7 @@ export default function VideoWidget({ widget, editing }: VideoWidgetProps) {
           <video
             className="h-full w-full object-cover"
             controls={false}
+            crossOrigin="anonymous"
             loop={loop}
             onError={() => setErrorUrl(url)}
             onPause={() => setPlaying(false)}

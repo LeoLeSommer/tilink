@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import ImageCropDialog from "@/features/home/components/ImageCropDialog";
+import { MAX_ALT_LENGTH } from "@/features/home/helpers/altText";
 import {
   clamp,
   getCoverSize,
@@ -206,6 +207,7 @@ export default function ImageWidget({
         <input
           aria-label={t("home.widgets.image.altLabel")}
           className="absolute inset-x-2 bottom-2 z-20 h-8 rounded-lg border border-border bg-card/95 px-2 text-xs text-card-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          maxLength={MAX_ALT_LENGTH}
           onClick={(event) => event.stopPropagation()}
           onChange={(event) => onChange({ ...widget, alt: event.target.value })}
           onFocus={onFocus}

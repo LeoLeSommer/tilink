@@ -8,7 +8,10 @@ import { CLOUD_POSTER, CLOUD_VIDEO } from "./palette";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-export default function CloudScene({ compact }: ThemeSceneProps) {
+export default function CloudScene({
+  compact,
+  reducedMotion,
+}: ThemeSceneProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sources = compact ? CLOUD_VIDEO.low : CLOUD_VIDEO.high;
 
@@ -23,7 +26,8 @@ export default function CloudScene({ compact }: ThemeSceneProps) {
       typeof window.matchMedia === "function"
         ? window.matchMedia(REDUCED_MOTION_QUERY)
         : null;
-    let reduced = media ? media.matches : false;
+    const shouldReduce = () => reducedMotion || (media?.matches ?? false);
+    let reduced = shouldReduce();
 
     const sync = () => {
       if (reduced || document.hidden) {
@@ -48,7 +52,7 @@ export default function CloudScene({ compact }: ThemeSceneProps) {
     };
 
     const onMotionChange = () => {
-      reduced = media?.matches ?? false;
+      reduced = shouldReduce();
       sync();
     };
 
@@ -61,7 +65,7 @@ export default function CloudScene({ compact }: ThemeSceneProps) {
       media?.removeEventListener("change", onMotionChange);
       video.pause();
     };
-  }, [compact]);
+  }, [compact, reducedMotion]);
 
   return (
     <div

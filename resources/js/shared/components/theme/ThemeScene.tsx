@@ -2,6 +2,7 @@
 
 import ThemeWallpaper from "@/shared/components/theme/ThemeWallpaper";
 import useHydrated from "@/shared/hooks/useHydrated";
+import useReducedMotion from "@/shared/hooks/useReducedMotion";
 import useTheme from "@/shared/hooks/useTheme";
 import useViewportWidth from "@/shared/hooks/useViewportWidth";
 import { useThemeUi } from "@/themes/themeUi";
@@ -14,6 +15,7 @@ export default function ThemeScene({ contained = false }: ThemeSceneProps) {
   const hydrated = useHydrated();
   const width = useViewportWidth();
   const { colors, mode, themeId } = useTheme();
+  const reducedMotion = useReducedMotion();
   const ui = useThemeUi(themeId);
   const compact = contained || width < 640;
   const Scene = ui?.Scene;
@@ -35,6 +37,7 @@ export default function ThemeScene({ contained = false }: ThemeSceneProps) {
             compact={compact}
             contained={contained}
             mode={mode}
+            reducedMotion={reducedMotion}
             themeId={themeId}
           />
         </div>

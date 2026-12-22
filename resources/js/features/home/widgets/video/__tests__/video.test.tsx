@@ -57,6 +57,7 @@ describe("VideoWidget", () => {
     });
 
     expect(markup).toContain('loop=""');
+    expect(markup).toContain('crossorigin="anonymous"');
     expect(markup).not.toContain(" controls=");
     expect(markup).toContain("Show controls");
     expect(markup).not.toContain(">Play<");

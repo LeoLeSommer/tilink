@@ -69,6 +69,7 @@ services:
         aws --endpoint-url http://s3:9000 s3api head-bucket --bucket tilink-media 2>/dev/null ||
           aws --endpoint-url http://s3:9000 s3api create-bucket --bucket tilink-media
         aws --endpoint-url http://s3:9000 s3api put-bucket-policy --bucket tilink-media --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::tilink-media/*"}]}'
+        aws --endpoint-url http://s3:9000 s3api put-bucket-cors --bucket tilink-media --cors-configuration '{"CORSRules":[{"AllowedOrigins":["*"],"AllowedMethods":["GET","HEAD"],"AllowedHeaders":["Range"],"ExposeHeaders":["Content-Range","Accept-Ranges","Content-Length","Content-Type"]}]}'
     restart: "no"
 
   migrate:

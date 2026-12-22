@@ -212,7 +212,8 @@ export default function LandingContent({
       typeof window.matchMedia === "function"
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
-    const isReduced = () => motionQuery?.matches ?? reducedMotionRef.current;
+    const isReduced = () =>
+      reducedMotionRef.current || (motionQuery?.matches ?? false);
     let frame = 0;
 
     const update = () => {

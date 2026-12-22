@@ -44,12 +44,14 @@ export default function LandingNav({
           className="landing-nav-actions"
         >
           <button
-            className="landing-nav-link"
+            aria-haspopup="dialog"
+            aria-label={t("a11y.open")}
+            className="landing-nav-a11y"
             onClick={() => setAccessibilityOpen(true)}
             type="button"
           >
             <Accessibility aria-hidden="true" className="landing-nav-icon" />
-            {t("a11y.open")}
+            <span className="landing-nav-a11y-label">{t("a11y.open")}</span>
           </button>
           <Link className="landing-nav-link" href="/premium">
             <Sparkles aria-hidden="true" className="landing-nav-icon" />

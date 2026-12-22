@@ -127,12 +127,7 @@ export default function GridCard({
         editing && onActivate ? () => onActivate(card.id) : undefined
       }
       onKeyDown={(event) => {
-        if (
-          !canKeyboardActivate ||
-          (event.target !== event.currentTarget &&
-            event.target !==
-              event.currentTarget.querySelector("[data-grid-drag]"))
-        ) {
+        if (!canKeyboardActivate || event.target !== event.currentTarget) {
           return;
         }
 

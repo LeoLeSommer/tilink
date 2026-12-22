@@ -230,6 +230,44 @@ export function moveCards(
   return applyLayout(moved, columns, cardId);
 }
 
+export function sortCardsByReadingOrder(
+  cards: readonly GridCard[],
+): GridCard[] {
+  return [...cards].sort(
+    (first, second) =>
+      first.y - second.y ||
+      first.x - second.x ||
+      first.id.localeCompare(second.id),
+  );
+}
+
+export function reorderCards(
+  cards: readonly GridCard[],
+  cardId: string,
+  direction: -1 | 1,
+  columns: number,
+): GridCard[] | null {
+  const safeColumns = Math.max(1, columns);
+  const ordered = sortCardsByReadingOrder(cards);
+  const index = ordered.findIndex((card) => card.id === cardId);
+  const target = index + direction;
+
+  if (index < 0 || target < 0 || target >= ordered.length) {
+    return null;
+  }
+
+  const swapped = [...ordered];
+  const moved = swapped[index];
+
+  swapped[index] = swapped[target];
+  swapped[target] = moved;
+
+  const packed = packShelves(swapped, safeColumns);
+  const byId = new Map(packed.map((card) => [card.id, card]));
+
+  return cards.map((card) => byId.get(card.id) ?? card);
+}
+
 export function resizeCards(
   cards: readonly GridCard[],
   cardId: string,
@@ -480,4 +518,30 @@ function cellKey(x: number, y: number): string {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+function packShelves(
+  ordered: readonly GridCard[],
+  columns: number,
+): GridCard[] {
+  const placed: GridCard[] = [];
+  let shelfY = 0;
+  let shelfHeight = 0;
+  let cursorX = 0;
+
+  for (const card of ordered) {
+    const span = getSpan(card.size, columns);
+
+    if (cursorX > 0 && cursorX + span.width > columns) {
+      shelfY += shelfHeight;
+      shelfHeight = 0;
+      cursorX = 0;
+    }
+
+    placed.push({ ...card, x: cursorX, y: shelfY });
+    cursorX += span.width;
+    shelfHeight = Math.max(shelfHeight, span.height);
+  }
+
+  return placed;
 }

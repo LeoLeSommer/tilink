@@ -18,6 +18,13 @@ export function shouldAnimate(
   return !reducedMotion && !documentHidden;
 }
 
+export function shouldReduceMotion(
+  reducedMotion: boolean,
+  systemReduced: boolean,
+): boolean {
+  return reducedMotion || systemReduced;
+}
+
 function defaultMatches(query: string): boolean {
   if (
     typeof window === "undefined" ||

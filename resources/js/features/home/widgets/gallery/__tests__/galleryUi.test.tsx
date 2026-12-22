@@ -120,6 +120,13 @@ describe("GalleryOverlay", () => {
     expect(markup).not.toContain("lucide-lock");
     expect(buttonTag(markup, "Add images")).not.toContain('disabled=""');
   });
+
+  it("caps the per-image description inputs at the server alt limit", () => {
+    const markup = renderOverlay(2, false);
+    const inputs = markup.match(/<input[^>]*maxlength="300"[^>]*>/gi) ?? [];
+
+    expect(inputs).toHaveLength(2);
+  });
 });
 
 describe("GalleryToolbarActions", () => {

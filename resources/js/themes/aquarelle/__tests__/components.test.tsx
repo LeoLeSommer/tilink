@@ -76,6 +76,7 @@ describe("aquarelle components", () => {
         compact={false}
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="aquarelle"
       />,
     );

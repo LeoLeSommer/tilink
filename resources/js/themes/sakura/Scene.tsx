@@ -10,7 +10,10 @@ import { sakuraPetals } from "./petals";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-export default function SakuraScene({ compact }: ThemeSceneProps) {
+export default function SakuraScene({
+  compact,
+  reducedMotion,
+}: ThemeSceneProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sources = compact ? SAKURA_VIDEO.low : SAKURA_VIDEO.high;
   const petals = sakuraPetals(compact);
@@ -26,7 +29,8 @@ export default function SakuraScene({ compact }: ThemeSceneProps) {
       typeof window.matchMedia === "function"
         ? window.matchMedia(REDUCED_MOTION_QUERY)
         : null;
-    let reduced = media ? media.matches : false;
+    const shouldReduce = () => reducedMotion || (media?.matches ?? false);
+    let reduced = shouldReduce();
 
     const sync = () => {
       if (reduced || document.hidden) {
@@ -51,7 +55,7 @@ export default function SakuraScene({ compact }: ThemeSceneProps) {
     };
 
     const onMotionChange = () => {
-      reduced = media?.matches ?? false;
+      reduced = shouldReduce();
       sync();
     };
 
@@ -64,7 +68,7 @@ export default function SakuraScene({ compact }: ThemeSceneProps) {
       media?.removeEventListener("change", onMotionChange);
       video.pause();
     };
-  }, [compact]);
+  }, [compact, reducedMotion]);
 
   return (
     <div

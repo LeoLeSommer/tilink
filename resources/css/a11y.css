@@ -105,3 +105,9 @@ html[data-a11y-contrast="high"] :where(a:not([class*="bg-"])) {
   text-decoration-thickness: 2px !important;
   text-underline-offset: 3px !important;
 }
+
+/* A narrow viewport leaves the floating pill under the settings drawer: hide it
+   while the drawer covers its side of the screen instead of peeking beside it. */
+html[data-settings-panel-open="true"] .a11y-pill {
+  display: none;
+}

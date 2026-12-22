@@ -38,6 +38,7 @@ import {
 import { Link } from "@inertiajs/react";
 import { useTranslation } from "react-i18next";
 
+import { MAX_ALT_LENGTH } from "@/features/home/helpers/altText";
 import {
   appendGalleryImages,
   GALLERY_FREE_IMAGES,
@@ -550,6 +551,7 @@ export default function GalleryOverlay({
                     </span>
                     <input
                       className="h-8 rounded-lg border border-border bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      maxLength={MAX_ALT_LENGTH}
                       onChange={(event) =>
                         handleAltChange(item.uri, event.target.value)
                       }

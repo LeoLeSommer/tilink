@@ -3,6 +3,7 @@ import {
   PREFERS_REDUCED_MOTION_QUERY,
   prefersReducedMotion,
   shouldAnimate,
+  shouldReduceMotion,
   STATIC_DROPS,
   STATIC_SIMULATION_STEPS,
 } from "@/themes/aquarelle/motion";
@@ -14,6 +15,13 @@ describe("aquarelle motion", () => {
     expect(shouldAnimate(true, false)).toBe(false);
     expect(shouldAnimate(false, true)).toBe(false);
     expect(shouldAnimate(true, true)).toBe(false);
+  });
+
+  it("combines the in-app reduced motion preference with the system one", () => {
+    expect(shouldReduceMotion(false, false)).toBe(false);
+    expect(shouldReduceMotion(true, false)).toBe(true);
+    expect(shouldReduceMotion(false, true)).toBe(true);
+    expect(shouldReduceMotion(true, true)).toBe(true);
   });
 
   it("queries the reduced motion media feature", () => {

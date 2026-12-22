@@ -121,6 +121,7 @@
         "captionsRemove": "Remove subtitles",
         "captionsAttached": "Subtitles are attached to this video.",
         "captionsMissing": "No subtitles yet. Upload a WebVTT (.vtt) file.",
+        "captionsUploadError": "Could not upload the subtitles file.",
         "controls": "Video controls",
         "error": "This video cannot be played",
         "play": "Play",

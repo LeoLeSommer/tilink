@@ -25,6 +25,7 @@ export default function VideoToolbarActions({
   const { t } = useTranslation();
   const premium = usePremium();
   const [captionsOpen, setCaptionsOpen] = useState(false);
+  const [captionsError, setCaptionsError] = useState(false);
 
   const handlePick = async () => {
     if (!premium) {
@@ -43,6 +44,8 @@ export default function VideoToolbarActions({
   };
 
   const handlePickCaptions = async () => {
+    setCaptionsError(false);
+
     try {
       const file = await pickFile("text/vtt,.vtt");
 
@@ -55,10 +58,17 @@ export default function VideoToolbarActions({
       if (uri !== "") {
         onChange({ ...widget, captions: uri });
         setCaptionsOpen(false);
+      } else {
+        setCaptionsError(true);
       }
     } catch {
       // Keep the current subtitles when the picker cannot open.
     }
+  };
+
+  const handleCaptionsOpenChange = (open: boolean) => {
+    setCaptionsError(false);
+    setCaptionsOpen(open);
   };
 
   return (
@@ -79,7 +89,7 @@ export default function VideoToolbarActions({
         >
           <Repeat />
         </Button>
-        <Popover open={captionsOpen} onOpenChange={setCaptionsOpen}>
+        <Popover open={captionsOpen} onOpenChange={handleCaptionsOpenChange}>
           <PopoverTrigger
             render={
               <Button
@@ -112,11 +122,16 @@ export default function VideoToolbarActions({
             >
               {t("home.widgets.video.captionsChoose")}
             </Button>
+            {captionsError ? (
+              <p className="text-xs leading-4 text-destructive" role="alert">
+                {t("home.widgets.video.captionsUploadError")}
+              </p>
+            ) : null}
             {widget.captions ? (
               <Button
                 onClick={() => {
                   onChange({ ...widget, captions: undefined });
-                  setCaptionsOpen(false);
+                  handleCaptionsOpenChange(false);
                 }}
                 size="sm"
                 type="button"

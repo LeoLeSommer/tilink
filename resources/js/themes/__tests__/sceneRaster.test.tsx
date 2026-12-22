@@ -17,6 +17,7 @@ function renderScene(
       compact={compact}
       contained={false}
       mode={themeId === "hippie" ? "light" : "dark"}
+      reducedMotion={false}
       themeId={themeId}
     />,
   );

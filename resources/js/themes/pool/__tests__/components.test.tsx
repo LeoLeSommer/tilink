@@ -28,6 +28,7 @@ describe("pool components", () => {
         compact={false}
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="pool"
       />,
     );

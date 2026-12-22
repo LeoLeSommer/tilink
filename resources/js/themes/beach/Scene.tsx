@@ -11,19 +11,27 @@ import {
   PREFERS_REDUCED_MOTION_QUERY,
   prefersReducedMotion,
   shouldAnimate,
+  shouldReduceMotion,
 } from "./motion";
 
-export default function BeachScene({ compact, mode }: ThemeSceneProps) {
+export default function BeachScene({
+  compact,
+  mode,
+  reducedMotion,
+}: ThemeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<BeachRenderer | null>(null);
   const modeRef = useRef(mode);
   const compactRef = useRef(compact);
+  const reducedMotionRef = useRef(reducedMotion);
+  const syncReducedRef = useRef<() => void>(() => undefined);
   const reducedRef = useRef(false);
   const [fallback, setFallback] = useState(false);
 
   modeRef.current = mode;
   compactRef.current = compact;
+  reducedMotionRef.current = reducedMotion;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,8 +69,13 @@ export default function BeachScene({ compact, mode }: ThemeSceneProps) {
       typeof window.matchMedia === "function"
         ? window.matchMedia(PREFERS_REDUCED_MOTION_QUERY)
         : null;
+    const isReducedNow = () =>
+      shouldReduceMotion(
+        reducedMotionRef.current,
+        media ? media.matches : prefersReducedMotion(),
+      );
 
-    reducedRef.current = media ? media.matches : prefersReducedMotion();
+    reducedRef.current = isReducedNow();
 
     let raf = 0;
     let running = false;
@@ -121,15 +134,19 @@ export default function BeachScene({ compact, mode }: ThemeSceneProps) {
     };
 
     const onMotionChange = () => {
-      reducedRef.current = media?.matches ?? false;
+      const reduced = isReducedNow();
 
-      if (reducedRef.current) {
+      reducedRef.current = reduced;
+
+      if (reduced) {
         stop();
         renderer.drawStatic();
       } else {
         start();
       }
     };
+
+    syncReducedRef.current = onMotionChange;
 
     const onContextLost = (event: Event) => {
       event.preventDefault();
@@ -138,6 +155,7 @@ export default function BeachScene({ compact, mode }: ThemeSceneProps) {
 
     const teardown = () => {
       stop();
+      syncReducedRef.current = () => undefined;
       observer?.disconnect();
       observer = null;
       document.removeEventListener("visibilitychange", onVisibility);
@@ -209,6 +227,10 @@ export default function BeachScene({ compact, mode }: ThemeSceneProps) {
       teardown();
     };
   }, []);
+
+  useEffect(() => {
+    syncReducedRef.current();
+  }, [reducedMotion]);
 
   useEffect(() => {
     const renderer = rendererRef.current;

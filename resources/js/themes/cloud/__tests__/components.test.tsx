@@ -21,6 +21,7 @@ describe("cloud components", () => {
         compact={false}
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="cloud"
       />,
     );
@@ -53,6 +54,7 @@ describe("cloud components", () => {
         compact
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="cloud"
       />,
     );

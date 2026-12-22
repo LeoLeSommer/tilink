@@ -29,6 +29,7 @@ describe("sakura components", () => {
         compact={false}
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="sakura"
       />,
     );
@@ -61,6 +62,7 @@ describe("sakura components", () => {
         compact
         contained={false}
         mode="light"
+        reducedMotion={false}
         themeId="sakura"
       />,
     );

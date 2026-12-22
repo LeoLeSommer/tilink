@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { canEditPage } from "@/features/home/helpers/editAccess";
-import { GRID_BREAKPOINT, moveCards } from "@/features/home/helpers/gridLayout";
+import {
+  GRID_BREAKPOINT,
+  reorderCards,
+  sortCardsByReadingOrder,
+} from "@/features/home/helpers/gridLayout";
 import { getHomeLayout } from "@/features/home/helpers/homeLayout";
 import useCardGrid from "@/features/home/hooks/useCardGrid";
 import useFittedFontSizes from "@/features/home/hooks/useFittedFontSizes";
@@ -130,23 +134,26 @@ export default function HomeGrid({
   };
   const fitted = useFittedFontSizes();
   const handleMoveCard = useCallback(
-    (cardId: string, direction: -1 | 1) => {
-      const ordered = [...grid.cards].sort(
-        (first, second) =>
-          first.y - second.y ||
-          first.x - second.x ||
-          first.id.localeCompare(second.id),
+    (cardId: string, direction: -1 | 1): number | null => {
+      const nextCards = reorderCards(
+        grid.cards,
+        cardId,
+        direction,
+        grid.metrics.columns,
       );
-      const index = ordered.findIndex((card) => card.id === cardId);
-      const target = ordered[index + direction];
 
-      if (index < 0 || !target) {
-        return;
+      if (!nextCards) {
+        return null;
       }
 
-      grid.commitCards(
-        moveCards(grid.cards, cardId, target.x, target.y, grid.metrics.columns),
-      );
+      const position =
+        sortCardsByReadingOrder(nextCards).findIndex(
+          (card) => card.id === cardId,
+        ) + 1;
+
+      grid.commitCards(nextCards);
+
+      return position;
     },
     [grid],
   );

@@ -8,6 +8,7 @@ import {
   MIN_FRAME_INTERVAL_MS,
   PREFERS_REDUCED_MOTION_QUERY,
   prefersReducedMotion,
+  shouldReduceMotion,
 } from "./motion";
 import { washBackdrop } from "./palette";
 import {
@@ -22,17 +23,21 @@ export default function AquarelleScene({
   colors,
   compact,
   mode,
+  reducedMotion,
 }: ThemeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WatercolorRenderer | null>(null);
   const paletteRef = useRef({ colors, mode });
   const compactRef = useRef(compact);
+  const reducedMotionRef = useRef(reducedMotion);
+  const syncReducedRef = useRef<() => void>(() => undefined);
   const reducedRef = useRef(false);
   const [fallback, setFallback] = useState(false);
 
   paletteRef.current = { colors, mode };
   compactRef.current = compact;
+  reducedMotionRef.current = reducedMotion;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -69,8 +74,13 @@ export default function AquarelleScene({
       typeof window.matchMedia === "function"
         ? window.matchMedia(PREFERS_REDUCED_MOTION_QUERY)
         : null;
+    const isReducedNow = () =>
+      shouldReduceMotion(
+        reducedMotionRef.current,
+        media ? media.matches : prefersReducedMotion(),
+      );
 
-    reducedRef.current = media ? media.matches : prefersReducedMotion();
+    reducedRef.current = isReducedNow();
 
     let raf = 0;
     let running = false;
@@ -127,9 +137,11 @@ export default function AquarelleScene({
     };
 
     const onMotionChange = () => {
-      reducedRef.current = media?.matches ?? false;
+      const reduced = isReducedNow();
 
-      if (reducedRef.current) {
+      reducedRef.current = reduced;
+
+      if (reduced) {
         stop();
         renderer.drawStatic();
       } else {
@@ -137,8 +149,11 @@ export default function AquarelleScene({
       }
     };
 
+    syncReducedRef.current = onMotionChange;
+
     const teardown = () => {
       stop();
+      syncReducedRef.current = () => undefined;
       observer?.disconnect();
       observer = null;
       document.removeEventListener("visibilitychange", onVisibility);
@@ -215,6 +230,10 @@ export default function AquarelleScene({
       teardown();
     };
   }, []);
+
+  useEffect(() => {
+    syncReducedRef.current();
+  }, [reducedMotion]);
 
   useEffect(() => {
     const renderer = rendererRef.current;

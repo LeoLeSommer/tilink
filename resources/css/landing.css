@@ -131,7 +131,8 @@
   gap: 4px;
 }
 
-.landing-nav-link {
+.landing-nav-link,
+.landing-nav-a11y {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
@@ -151,7 +152,8 @@
     color 0.18s ease;
 }
 
-.landing-nav-link:hover {
+.landing-nav-link:hover,
+.landing-nav-a11y:hover {
   background: var(--muted);
   color: var(--foreground);
 }
@@ -2424,6 +2426,17 @@
     display: none;
   }
 
+  .landing-nav-a11y {
+    width: 40px;
+    min-width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .landing-nav-a11y-label {
+    display: none;
+  }
+
   .landing-scene-inner {
     align-content: center;
     align-items: center;
@@ -2873,6 +2886,7 @@
   .landing-btn-arrow,
   .landing-nav,
   .landing-nav-link,
+  .landing-nav-a11y,
   .landing-final-premium {
     transition: none;
   }

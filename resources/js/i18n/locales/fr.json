@@ -121,6 +121,7 @@
         "captionsRemove": "Retirer les sous-titres",
         "captionsAttached": "Des sous-titres sont associés à cette vidéo.",
         "captionsMissing": "Aucun sous-titre. Importez un fichier WebVTT (.vtt).",
+        "captionsUploadError": "Impossible d'importer le fichier de sous-titres.",
         "controls": "Contrôles vidéo",
         "error": "Cette vidéo ne peut pas être lue",
         "play": "Lire",

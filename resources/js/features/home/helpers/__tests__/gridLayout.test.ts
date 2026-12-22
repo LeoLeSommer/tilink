@@ -11,9 +11,11 @@ import {
   moveCards,
   normalizeCards,
   createLayoutFromWidgets,
+  reorderCards,
   resizeCards,
   resolveLayout,
   resolveTargetCell,
+  sortCardsByReadingOrder,
   type CardSize,
   type GridCard,
   type GridLayout,
@@ -300,6 +302,85 @@ describe("moveCards", () => {
     const placements = placementMap(resolveLayout(moved, 4));
 
     expect(placements.get("a")).toMatchObject({ x: 2, y: 0 });
+  });
+});
+
+describe("reorderCards", () => {
+  const mixedDesktop = [
+    card("card-1", "2x2", 0, 0),
+    card("card-2", "2x4", 2, 0),
+    card("card-3", "4x2", 4, 0),
+  ];
+
+  it("moves a mixed-size card around its neighbour and keeps the announced order", () => {
+    const next = reorderCards(mixedDesktop, "card-2", 1, 8);
+
+    expect(next).not.toBeNull();
+    expect(
+      sortCardsByReadingOrder(next as GridCard[]).map((item) => item.id),
+    ).toEqual(["card-1", "card-3", "card-2"]);
+    expectValidLayout(resolveLayout(next as GridCard[], 8), next as GridCard[]);
+    expect(next?.find((item) => item.id === "card-2")).toMatchObject({
+      x: 6,
+      y: 0,
+    });
+  });
+
+  it("packs the moved order on the mobile columns too", () => {
+    const next = reorderCards(mixedDesktop, "card-2", 1, 4);
+
+    expect(next).not.toBeNull();
+    expect(
+      sortCardsByReadingOrder(next as GridCard[]).map((item) => item.id),
+    ).toEqual(["card-1", "card-3", "card-2"]);
+    expectValidLayout(resolveLayout(next as GridCard[], 4), next as GridCard[]);
+    expect(next?.find((item) => item.id === "card-3")).toMatchObject({
+      x: 0,
+      y: 2,
+    });
+    expect(next?.find((item) => item.id === "card-2")).toMatchObject({
+      x: 0,
+      y: 4,
+    });
+  });
+
+  it("swaps same-size neighbours in both directions", () => {
+    const cards = [
+      card("card-1", "2x2", 0, 0),
+      card("card-2", "2x2", 2, 0),
+      card("card-3", "2x2", 4, 0),
+    ];
+    const later = reorderCards(cards, "card-2", 1, 8) as GridCard[];
+    const earlier = reorderCards(cards, "card-3", -1, 8) as GridCard[];
+
+    expect(sortCardsByReadingOrder(later).map((item) => item.id)).toEqual([
+      "card-1",
+      "card-3",
+      "card-2",
+    ]);
+    expect(sortCardsByReadingOrder(earlier).map((item) => item.id)).toEqual([
+      "card-1",
+      "card-3",
+      "card-2",
+    ]);
+    expectValidLayout(resolveLayout(later, 8), later);
+    expectValidLayout(resolveLayout(earlier, 8), earlier);
+  });
+
+  it("refuses to move the first card earlier or the last card later", () => {
+    expect(reorderCards(mixedDesktop, "card-1", -1, 8)).toBeNull();
+    expect(reorderCards(mixedDesktop, "card-3", 1, 8)).toBeNull();
+    expect(reorderCards(mixedDesktop, "card-9", 1, 8)).toBeNull();
+  });
+
+  it("is deterministic and preserves the input card array order", () => {
+    const first = reorderCards(mixedDesktop, "card-2", 1, 8) as GridCard[];
+    const second = reorderCards(mixedDesktop, "card-2", 1, 8) as GridCard[];
+
+    expect(first).toEqual(second);
+    expect(first.map((item) => item.id)).toEqual(
+      mixedDesktop.map((item) => item.id),
+    );
   });
 });
 

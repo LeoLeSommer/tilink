@@ -37,6 +37,8 @@ fn mp4_bytes() -> Vec<u8> {
     bytes
 }
 
+const WEBVTT_BODY: &[u8] = b"WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n";
+
 async fn seed_page(slug: &str, owner_id: Option<i64>) -> laravel::Result<Page> {
     create!(Page {
         slug,
@@ -197,6 +199,107 @@ async fn videos_require_a_premium_owner(app: Application) -> laravel::Result<()>
     let body = response.json();
     let key = body["key"].as_str().expect("the response includes a key").to_owned();
     disk.assert_exists(&key).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn webvtt_captions_are_stored_with_a_vtt_extension(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    let response = app
+        .post("/hello/media")
+        .acting_as(&owner)
+        .attach("file", Attachment::from_data(WEBVTT_BODY.to_vec(), "subtitles.vtt"))
+        .await;
+    response
+        .assert_ok()
+        .assert_json_path_where::<String>("key", |key| key.ends_with(".vtt"));
+
+    let body = response.json();
+    let key = body["key"].as_str().expect("the response includes a key").to_owned();
+    disk.assert_exists(&key).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn captions_are_detected_from_the_vtt_mime_type_and_a_byte_order_mark(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    let mut body = vec![0xEF, 0xBB, 0xBF];
+    body.extend_from_slice(b"  \nWEBVTT\n\n00:00.000 --> 00:01.000\nBonjour\n");
+
+    let response = app
+        .post("/hello/media")
+        .acting_as(&owner)
+        .attach(
+            "file",
+            Attachment::from_data(body, "subtitles").mime("text/vtt; charset=utf-8"),
+        )
+        .await;
+    response
+        .assert_ok()
+        .assert_json_path_where::<String>("key", |key| key.ends_with(".vtt"));
+
+    let key = response.json()["key"]
+        .as_str()
+        .expect("the response includes a key")
+        .to_owned();
+    disk.assert_exists(&key).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn captions_over_one_megabyte_are_rejected(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    let mut bytes = WEBVTT_BODY.to_vec();
+    bytes.resize(1024 * 1024 + 1, b' ');
+
+    app.post("/hello/media")
+        .acting_as(&owner)
+        .attach("file", Attachment::from_data(bytes, "subtitles.vtt"))
+        .await
+        .assert_status(422)
+        .assert_json(json!({ "error": "file_too_large" }));
+
+    disk.assert_missing("pages/").await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn files_named_vtt_without_a_webvtt_body_are_rejected(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    app.post("/hello/media")
+        .acting_as(&owner)
+        .attach("file", Attachment::from_data(b"plain text".to_vec(), "subtitles.vtt"))
+        .await
+        .assert_status(422)
+        .assert_json(json!({ "error": "unsupported_type" }));
+
+    app.post("/hello/media")
+        .acting_as(&owner)
+        .attach(
+            "file",
+            Attachment::from_data(b"plain text".to_vec(), "notes.txt").mime("text/vtt"),
+        )
+        .await
+        .assert_status(422)
+        .assert_json(json!({ "error": "unsupported_type" }));
+
+    disk.assert_missing("pages/").await;
 
     Ok(())
 }

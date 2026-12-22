@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import useHydrated from "@/shared/hooks/useHydrated";
+import useReducedMotion from "@/shared/hooks/useReducedMotion";
 import {
   resolveThemeColors,
   toCssVariables,
@@ -42,6 +43,7 @@ function ThemePreviewBackdrop({
 }) {
   const ui = useThemeUi(themeId);
   const hydrated = useHydrated();
+  const reducedMotion = useReducedMotion();
   const Preview = ui?.Preview;
   const Scene = ui?.Scene;
 
@@ -64,6 +66,7 @@ function ThemePreviewBackdrop({
             compact
             contained
             mode={mode}
+            reducedMotion={reducedMotion}
             themeId={themeId}
           />
         </div>

@@ -15,7 +15,7 @@ export default function AccessibilityMenu() {
     <>
       <Button
         aria-haspopup="dialog"
-        className="chrome-neutral fixed bottom-4 left-4 z-40 h-11 gap-2 rounded-full px-4 shadow-lg"
+        className="a11y-pill chrome-neutral fixed bottom-4 left-4 z-40 h-11 gap-2 rounded-full px-4 shadow-lg"
         onClick={() => setOpen(true)}
         type="button"
         variant="outline"

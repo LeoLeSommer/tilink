@@ -27,6 +27,7 @@ import WallpaperPicker from "@/features/home/components/WallpaperPicker";
 import {
   GRID_BREAKPOINT,
   type GridCard,
+  sortCardsByReadingOrder,
 } from "@/features/home/helpers/gridLayout";
 import { getWidgetDefinition } from "@/features/home/widgets/definitions";
 import { getWidget } from "@/features/home/widgets/homeWidget";
@@ -58,7 +59,7 @@ export type SettingsPanelProps = {
   toggleDisabled: boolean;
   cards?: GridCard[];
   widgets?: WidgetMap;
-  onMoveCard?: (cardId: string, direction: -1 | 1) => void;
+  onMoveCard?: (cardId: string, direction: -1 | 1) => number | null;
 };
 
 export default function SettingsPanel({
@@ -104,12 +105,7 @@ export default function SettingsPanel({
   const [linkCopied, setLinkCopied] = useState(false);
   const [moveAnnouncement, setMoveAnnouncement] = useState("");
   const copyTimer = useRef<number | null>(null);
-  const orderedCards = [...cards].sort(
-    (first, second) =>
-      first.y - second.y ||
-      first.x - second.x ||
-      first.id.localeCompare(second.id),
-  );
+  const orderedCards = sortCardsByReadingOrder(cards);
 
   useEffect(
     () => () => {
@@ -130,6 +126,20 @@ export default function SettingsPanel({
   }, [clearPreview, open]);
 
   useEffect(() => () => clearPreview(), [clearPreview]);
+
+  useEffect(() => {
+    if (open && viewportWidth < SETTINGS_PANEL_WIDTH + FAB_PANEL_CLEARANCE) {
+      const root = document.documentElement;
+
+      root.setAttribute("data-settings-panel-open", "true");
+
+      return () => {
+        root.removeAttribute("data-settings-panel-open");
+      };
+    }
+
+    return undefined;
+  }, [open, viewportWidth]);
 
   useEffect(() => {
     if (galleryOpen) {
@@ -192,7 +202,7 @@ export default function SettingsPanel({
       {open ? (
         <aside
           aria-labelledby="settings-panel-title"
-          className="settings-panel-aside fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l border-border bg-card text-card-foreground shadow-xl"
+          className="settings-panel-aside fixed inset-y-0 right-0 z-50 flex max-w-full flex-col border-l border-border bg-card text-card-foreground shadow-xl"
           id="settings-panel"
           onKeyDown={(event) => {
             if (event.key !== "Escape") {
@@ -319,11 +329,16 @@ export default function SettingsPanel({
                                   aria-label={`${t("home.widgets.common.moveEarlier")}: ${name}`}
                                   disabled={index === 0}
                                   onClick={() => {
-                                    onMoveCard(card.id, -1);
+                                    const position = onMoveCard(card.id, -1);
+
+                                    if (position === null) {
+                                      return;
+                                    }
+
                                     setMoveAnnouncement(
                                       t("home.widgets.common.movedTo", {
                                         name,
-                                        position: index,
+                                        position,
                                       }),
                                     );
                                   }}
@@ -337,11 +352,16 @@ export default function SettingsPanel({
                                   aria-label={`${t("home.widgets.common.moveLater")}: ${name}`}
                                   disabled={index === orderedCards.length - 1}
                                   onClick={() => {
-                                    onMoveCard(card.id, 1);
+                                    const position = onMoveCard(card.id, 1);
+
+                                    if (position === null) {
+                                      return;
+                                    }
+
                                     setMoveAnnouncement(
                                       t("home.widgets.common.movedTo", {
                                         name,
-                                        position: index + 2,
+                                        position,
                                       }),
                                     );
                                   }}

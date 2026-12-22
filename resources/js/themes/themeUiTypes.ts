@@ -11,6 +11,7 @@ export type ThemeSlotContext = {
 export type ThemeSceneProps = ThemeSlotContext & {
   contained: boolean;
   compact: boolean;
+  reducedMotion: boolean;
 };
 
 export type ThemePreviewProps = ThemeSlotContext & {
