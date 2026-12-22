@@ -438,7 +438,7 @@
     "saved": "Enregistré",
     "error": "Échec de l'enregistrement",
     "conflict": "Modifiée dans un autre onglet",
-    "invalid": "Premium requis pour enregistrer",
+    "invalid": "Enregistrement refusé : contenu invalide",
     "retry": "Réessayer",
     "reload": "Recharger"
   },

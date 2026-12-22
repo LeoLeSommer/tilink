@@ -11,7 +11,13 @@ import {
 } from "react";
 
 import { patchPage } from "./pageApi";
-import { saveAttemptPolicy, type SaveState } from "./savePolicy";
+import {
+  planAfterAttempt,
+  planFlush,
+  saveAttemptPolicy,
+  shouldWarnBeforeUnload,
+  type SaveState,
+} from "./savePolicy";
 import type { PageDocument } from "./types";
 
 export type { SaveState } from "./savePolicy";
@@ -21,6 +27,7 @@ export type PageDocumentContextValue = {
   document: PageDocument;
   revision: number;
   saveState: SaveState;
+  saveError: string | null;
   update: (updater: (document: PageDocument) => PageDocument) => void;
   completeOnboarding: (name: string) => Promise<boolean>;
   retry: () => void;
@@ -48,24 +55,47 @@ export default function PageDocumentProvider({
   const [pageDocument, setPageDocument] = useState(initialContent);
   const [revision, setRevision] = useState(initialRevision);
   const [saveState, setSaveState] = useState<SaveState>("saved");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const documentRef = useRef(initialContent);
   const revisionRef = useRef(initialRevision);
   const dirtyRef = useRef(false);
   const sendingRef = useRef(false);
+  const pendingRef = useRef(false);
+  const versionRef = useRef(0);
   const onboardingPendingRef = useRef(false);
   const timerRef = useRef<number | null>(null);
 
   const flush = useCallback(
     async (keepalive = false, onboardingComplete = false): Promise<boolean> => {
-      if (sendingRef.current || !dirtyRef.current) {
+      const plan = planFlush({
+        dirty: dirtyRef.current,
+        inFlight: sendingRef.current,
+      });
+
+      if (plan === "queue") {
+        pendingRef.current = true;
         return false;
+      }
+
+      if (plan === "idle") {
+        return false;
+      }
+
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
 
       sendingRef.current = true;
       dirtyRef.current = false;
+      const startingVersion = versionRef.current;
       setSaveState("saving");
+      setSaveError(null);
       const complete = onboardingComplete || onboardingPendingRef.current;
-      let autoRetry = true;
+      let policy = saveAttemptPolicy({ status: "error" });
+      let saved = false;
+      let redirectTo: string | null = null;
+      let errors: string[] = [];
 
       try {
         const result = await patchPage(
@@ -77,41 +107,44 @@ export default function PageDocumentProvider({
           },
           keepalive,
         );
-        const policy = saveAttemptPolicy(result);
-
-        autoRetry = policy.autoRetry;
-        dirtyRef.current = policy.dirty;
+        policy = saveAttemptPolicy(result);
+        redirectTo = policy.redirectTo;
 
         if (result.status === "saved") {
+          saved = true;
           onboardingPendingRef.current = false;
           revisionRef.current = result.revision;
           setRevision(result.revision);
-        }
-
-        if (policy.saveState !== null) {
-          setSaveState(policy.saveState);
-        }
-
-        if (policy.redirectTo !== null) {
-          window.location.assign(policy.redirectTo);
-        }
-
-        if (result.status === "saved") {
-          return true;
+        } else if (result.status === "invalid") {
+          errors = result.errors;
         }
       } catch {
-        const policy = saveAttemptPolicy({ status: "error" });
-
-        autoRetry = policy.autoRetry;
-        dirtyRef.current = policy.dirty;
-
-        if (policy.saveState !== null) {
-          setSaveState(policy.saveState);
-        }
+        policy = saveAttemptPolicy({ status: "error" });
       } finally {
-        sendingRef.current = false;
+        const settle = planAfterAttempt(policy, {
+          changedDuringFlight: versionRef.current !== startingVersion,
+          pending: pendingRef.current,
+        });
 
-        if (autoRetry && dirtyRef.current && timerRef.current === null) {
+        pendingRef.current = false;
+        dirtyRef.current = settle.dirty;
+        sendingRef.current = false;
+        setSaveError(errors[0] ?? null);
+
+        if (settle.saveState !== null) {
+          setSaveState(settle.saveState);
+        }
+
+        if (redirectTo !== null) {
+          window.location.assign(redirectTo);
+        }
+
+        if (settle.followUp === "immediate") {
+          void flush();
+        } else if (
+          settle.followUp === "debounced" &&
+          timerRef.current === null
+        ) {
           timerRef.current = window.setTimeout(() => {
             timerRef.current = null;
             void flush();
@@ -119,7 +152,7 @@ export default function PageDocumentProvider({
         }
       }
 
-      return false;
+      return saved;
     },
     [slug],
   );
@@ -133,9 +166,11 @@ export default function PageDocumentProvider({
       }
 
       documentRef.current = next;
+      versionRef.current += 1;
       dirtyRef.current = true;
       setPageDocument(next);
       setSaveState("saving");
+      setSaveError(null);
 
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
@@ -162,10 +197,12 @@ export default function PageDocumentProvider({
       };
 
       documentRef.current = next;
+      versionRef.current += 1;
       dirtyRef.current = true;
       onboardingPendingRef.current = true;
       setPageDocument(next);
       setSaveState("saving");
+      setSaveError(null);
 
       return flush(false, true);
     },
@@ -173,9 +210,27 @@ export default function PageDocumentProvider({
   );
 
   const retry = useCallback(() => {
+    versionRef.current += 1;
     dirtyRef.current = true;
     void flush();
   }, [flush]);
+
+  useEffect(() => {
+    if (!shouldWarnBeforeUnload(dirtyRef.current, saveState)) {
+      return;
+    }
+
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", warnBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", warnBeforeUnload);
+    };
+  }, [saveState]);
 
   useEffect(() => {
     const flushBeforeLeaving = () => {
@@ -209,6 +264,7 @@ export default function PageDocumentProvider({
       document: pageDocument,
       revision,
       saveState,
+      saveError,
       update,
       completeOnboarding,
       retry,
@@ -218,6 +274,7 @@ export default function PageDocumentProvider({
       pageDocument,
       revision,
       saveState,
+      saveError,
       update,
       completeOnboarding,
       retry,
