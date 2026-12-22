@@ -6,7 +6,7 @@ import { usePageDocument } from "@/shared/page/PageDocumentProvider";
 import { canRetryExplicitly } from "@/shared/page/savePolicy";
 
 export default function SaveIndicator() {
-  const { saveState, retry } = usePageDocument();
+  const { saveState, saveError, retry } = usePageDocument();
   const { t } = useTranslation();
 
   if (saveState === "saved") {
@@ -18,13 +18,20 @@ export default function SaveIndicator() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-lg"
+      className="fixed bottom-4 left-4 z-50 flex max-w-[min(28rem,calc(100vw-2rem))] items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-lg"
     >
-      <span>{t(`page.${saveState}`)}</span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span>{t(`page.${saveState}`)}</span>
+        {saveError ? (
+          <span className="truncate" title={saveError}>
+            {saveError}
+          </span>
+        ) : null}
+      </span>
 
       {retryable || saveState === "conflict" ? (
         <button
-          className="font-medium text-foreground underline underline-offset-4"
+          className="shrink-0 font-medium text-foreground underline underline-offset-4"
           onClick={
             retryable
               ? retry

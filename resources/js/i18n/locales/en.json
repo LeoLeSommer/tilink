@@ -438,7 +438,7 @@
     "saved": "Saved",
     "error": "Could not save",
     "conflict": "Changed in another tab",
-    "invalid": "Premium required to save",
+    "invalid": "Save refused: invalid content",
     "retry": "Retry",
     "reload": "Reload"
   },
