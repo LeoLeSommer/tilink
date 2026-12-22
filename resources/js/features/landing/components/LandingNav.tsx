@@ -1,8 +1,11 @@
 "use client";
 
 import { Link } from "@inertiajs/react";
-import { Sparkles } from "lucide-react";
+import { Accessibility, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import AccessibilityDialog from "@/shared/a11y/AccessibilityDialog";
 
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import { LandingButton } from "./chrome";
@@ -16,6 +19,7 @@ export default function LandingNav({
 }) {
   const { t } = useTranslation();
   const cta = resolveLandingCta(dashboardHref);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
 
   return (
     <>
@@ -39,6 +43,14 @@ export default function LandingNav({
           aria-label={t("landing.nav.label")}
           className="landing-nav-actions"
         >
+          <button
+            className="landing-nav-link"
+            onClick={() => setAccessibilityOpen(true)}
+            type="button"
+          >
+            <Accessibility aria-hidden="true" className="landing-nav-icon" />
+            {t("a11y.open")}
+          </button>
           <Link className="landing-nav-link" href="/premium">
             <Sparkles aria-hidden="true" className="landing-nav-icon" />
             {t("landing.premium")}
@@ -61,6 +73,10 @@ export default function LandingNav({
           </LandingButton>
         </nav>
       </header>
+      <AccessibilityDialog
+        open={accessibilityOpen}
+        onOpenChange={setAccessibilityOpen}
+      />
     </>
   );
 }

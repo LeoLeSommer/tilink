@@ -2,6 +2,7 @@
 
 import { useForm } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { slugErrorKey, slugPreviewUrl } from "@/features/auth/helpers/slug";
@@ -18,6 +19,14 @@ export type SlugFormProps = {
 export default function SlugForm({ baseUrl }: SlugFormProps) {
   const { t } = useTranslation();
   const { data, setData, post, processing, errors } = useForm({ slug: "" });
+  const slugInputRef = useRef<HTMLInputElement>(null);
+  const slugError = errors.slug;
+
+  useEffect(() => {
+    if (slugError) {
+      slugInputRef.current?.focus();
+    }
+  }, [slugError]);
 
   return (
     <AuthShell description={t("slug.description")} title={t("slug.title")}>
@@ -37,7 +46,9 @@ export default function SlugForm({ baseUrl }: SlugFormProps) {
           </Label>
           <div className="relative">
             <Input
-              aria-invalid={errors.slug ? true : undefined}
+              aria-describedby={slugError ? "slug-error" : undefined}
+              aria-errormessage={slugError ? "slug-error" : undefined}
+              aria-invalid={slugError ? true : undefined}
               autoCapitalize="none"
               autoComplete="off"
               className="h-12 rounded-2xl bg-transparent pr-14 pl-4 text-base md:text-base"
@@ -45,6 +56,7 @@ export default function SlugForm({ baseUrl }: SlugFormProps) {
               name="slug"
               onChange={(event) => setData("slug", event.target.value)}
               placeholder={t("slug.placeholder")}
+              ref={slugInputRef}
               spellCheck={false}
               type="text"
               value={data.slug}
@@ -59,9 +71,13 @@ export default function SlugForm({ baseUrl }: SlugFormProps) {
               <ArrowRight aria-hidden="true" />
             </Button>
           </div>
-          {errors.slug ? (
-            <p className="text-sm text-destructive">
-              {t(slugErrorKey(errors.slug) ?? errors.slug)}
+          {slugError ? (
+            <p
+              className="text-sm text-destructive"
+              id="slug-error"
+              role="alert"
+            >
+              {t(slugErrorKey(slugError) ?? slugError)}
             </p>
           ) : null}
           <p className="text-xs leading-relaxed break-all text-muted-foreground">

@@ -19,6 +19,20 @@
                     root.classList.toggle("light", mode !== "dark");
                     root.style.colorScheme = mode;
                 } catch (error) {}
+                try {
+                    var raw = localStorage.getItem("tilink:a11y");
+                    var prefs = raw ? JSON.parse(raw) : null;
+                    var textScale =
+                        prefs && (prefs.textScale === "large" || prefs.textScale === "xlarge")
+                            ? prefs.textScale
+                            : "normal";
+                    var contrast = prefs && prefs.highContrast === true ? "high" : "normal";
+                    var motion = prefs && prefs.motion === "reduce" ? "reduce" : "system";
+                    var a11yRoot = document.documentElement;
+                    a11yRoot.setAttribute("data-a11y-text", textScale);
+                    a11yRoot.setAttribute("data-a11y-contrast", contrast);
+                    a11yRoot.setAttribute("data-a11y-motion", motion);
+                } catch (error) {}
             })();
         </script>
 

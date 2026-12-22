@@ -20,7 +20,7 @@ export type WidgetCatalogListProps = {
 };
 
 const ITEM_CLASSNAME =
-  "flex w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-accent active:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:bg-transparent";
+  "flex w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-accent active:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:bg-transparent";
 
 const LOCKED_SELECTED_CLASSNAME =
   "relative z-10 bg-accent ring-1 ring-primary/40";
@@ -28,8 +28,9 @@ const LOCKED_SELECTED_CLASSNAME =
 type CatalogDefinition = (typeof WIDGET_CATALOG)[number];
 
 const ENTER_ANIMATION = {
-  back: "animate-in fade-in slide-in-from-left duration-200 ease-out",
-  forward: "animate-in fade-in slide-in-from-right duration-200 ease-out",
+  back: "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left motion-safe:duration-200 motion-safe:ease-out",
+  forward:
+    "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right motion-safe:duration-200 motion-safe:ease-out",
 } as const;
 
 export function WidgetCatalogButton({
@@ -65,7 +66,7 @@ export function WidgetCatalogButton({
       </span>
 
       {locked ? (
-        <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+        <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
           <Lock aria-hidden className="size-3" />
           {t("home.widgets.common.premiumLabel")}
         </span>
@@ -169,7 +170,7 @@ export default function WidgetCatalogList({
           >
             <ChevronLeft aria-hidden size={18} />
           </button>
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t(activeGroup.labelKey)}
           </h3>
         </div>

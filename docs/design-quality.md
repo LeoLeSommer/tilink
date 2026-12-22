@@ -93,6 +93,40 @@ against all of them.
   runs in Node with no jsdom or Testing Library. Reason: markup snapshots catch
   regressions cheaply — but they are not a substitute for the visual QA loop.
 
+## Accessibility contract
+
+Target: WCAG 2.2 AA. Every UI change is also checked against these rules.
+
+- **Keyboard**: every action is reachable and operable with a keyboard alone.
+  Drag-and-drop has a keyboard alternative (the page-order controls in the
+  settings panel). No pointer-only gesture. Focus order follows the visual
+  order.
+- **Focus**: every interactive control shows a visible `focus-visible` ring.
+  Dialogs and overlays trap focus, close on Escape and restore focus to their
+  trigger. Never leave `outline-none` without a replacement ring.
+- **Semantics**: one `h1` per page, logical heading levels, `<main id="main-content">`
+  with a skip link, labelled landmarks, labelled icon buttons, `aria-current` /
+  `aria-pressed` for state, `aria-live` for async feedback (saves, moves,
+  errors).
+- **Forms**: errors are tied to their field with `aria-describedby` and
+  `role="alert"`, and focus moves to the first invalid field.
+- **Contrast and type**: text pairs meet 4.5:1 (`themeTokens.test.ts` covers
+  every theme, mode and tint). Text is at least 12px (0.75rem), sizes use rem
+  so the in-app text-size preference scales them, and layouts survive 200% zoom
+  and 320px reflow.
+- **Targets**: hit areas are at least 24×24 CSS px; primary mobile controls are
+  44px.
+- **Motion**: honour `prefers-reduced-motion` and the in-app motion preference.
+  Animations are `motion-safe:` gated, smooth scrolling is disabled, and
+  auto-dismissing notices pause on hover/focus and last at least 5 seconds.
+- **Media**: images accept an author-provided alt text (fallback to a generic
+  label for galleries), uploaded videos can carry WebVTT subtitles, and moving
+  media has a visible pause control. Decorative canvases/videos stay `aria-hidden`.
+- **Preferences**: the Accessibility dialog (text size, high contrast, reduced
+  motion) is available on app pages and from the landing navigation; settings
+  persist per device in `localStorage["tilink:a11y"]` and apply before first
+  paint.
+
 ## Visual QA loop
 
 Run after the PR preview is up, before marking the PR ready for review.
@@ -110,8 +144,12 @@ Run after the PR preview is up, before marking the PR ready for review.
 6. Attach the key captures to the PR (and kanban card or issue when relevant)
    and report: viewports, states covered, fixes made, and anything reviewed only
    by reading code.
-7. Never claim visual verification from SSR markup tests: `renderToStaticMarkup`
-   assertions cover markup, not rendered pixels.
+7. Run the accessibility pass: complete the edited flow with the keyboard only,
+   check focus visibility, test VoiceOver, 200% zoom, the Accessibility dialog
+   (large text, high contrast, reduced motion) and `prefers-reduced-motion`.
+8. Never claim visual verification from SSR markup tests: `renderToStaticMarkup`
+   assertions cover markup, not rendered pixels. Axe scans (`axe-core` in
+   jsdom) catch markup/ARIA regressions but not layout contrast.
 
 ## Defect vs taste
 

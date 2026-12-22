@@ -36,7 +36,7 @@ export default function UrlEditorField({
         autoCapitalize="off"
         autoCorrect="off"
         autoFocus
-        className={`h-8 flex-1 border-0 bg-transparent px-0 text-xs shadow-none focus-visible:ring-0 ${
+        className={`h-8 flex-1 border-0 bg-transparent px-0 text-xs shadow-none focus-visible:ring-2 focus-visible:ring-ring ${
           invalid ? "text-destructive" : ""
         }`}
         disabled={busy}
@@ -60,7 +60,7 @@ export default function UrlEditorField({
         size="icon-sm"
         type="button"
       >
-        {busy ? <Loader2 className="animate-spin" /> : <Check />}
+        {busy ? <Loader2 className="motion-safe:animate-spin" /> : <Check />}
       </Button>
     </div>
   );

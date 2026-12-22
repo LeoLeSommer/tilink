@@ -54,7 +54,7 @@
   background: color-mix(in oklab, var(--background) 70%, transparent);
   color: var(--muted-foreground);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -91,7 +91,7 @@
 .landing-dock-caption strong {
   color: var(--foreground);
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: 0.90625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -99,7 +99,7 @@
 
 .landing-dock-caption span {
   color: var(--muted-foreground);
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   font-weight: 500;
   line-height: 1.3;
 }
@@ -150,7 +150,7 @@
   background: transparent;
   color: var(--muted-foreground);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -205,7 +205,7 @@
   background: color-mix(in oklab, var(--background) 70%, transparent);
   color: var(--foreground);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -268,7 +268,7 @@
   align-items: center;
   padding: 0 8px;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -284,7 +284,7 @@
 
 .landing-tint-label {
   color: var(--muted-foreground);
-  font-size: 10.5px;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -405,7 +405,7 @@
 .landing-hue-out {
   min-width: 34px;
   color: var(--foreground);
-  font-size: 11.5px;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
@@ -413,7 +413,7 @@
 .landing-tint-note {
   margin-left: auto;
   color: var(--muted-foreground);
-  font-size: 11.5px;
+  font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -448,12 +448,12 @@
 
   .landing-bg-toggle {
     padding: 0 9px;
-    font-size: 11.5px;
+    font-size: 0.75rem;
   }
 
   .landing-seg button {
     padding: 0 8px;
-    font-size: 11.5px;
+    font-size: 0.75rem;
   }
 
   .landing-chips {

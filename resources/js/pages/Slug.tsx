@@ -10,7 +10,7 @@ export default function Slug({ locale, baseUrl }: Props) {
   const supportedLocale = locale === "fr" ? "fr" : "en";
 
   return (
-    <I18nProvider locale={supportedLocale}>
+    <I18nProvider locale={supportedLocale} showAccessibilityMenu>
       <SlugForm baseUrl={baseUrl} />
     </I18nProvider>
   );

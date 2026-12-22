@@ -25,7 +25,7 @@ export default function GalleryToolbarActions({
       <div className="flex flex-1 items-center justify-end gap-1">
         {locked ? (
           <Link
-            className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+            className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
             href="/premium"
           >
             <Lock aria-hidden className="size-3" />

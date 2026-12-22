@@ -83,6 +83,7 @@ export default function AddWidgetSlot({
             render={
               <button
                 ref={triggerRef}
+                aria-controls={open ? "add-widget-popover" : undefined}
                 aria-expanded={open}
                 aria-label={t("home.widgets.common.addWidget")}
                 className={SLOT_CLASSNAME}
@@ -95,6 +96,7 @@ export default function AddWidgetSlot({
           <PopoverContent
             align="start"
             className="w-80 overflow-x-hidden overflow-y-auto overscroll-contain p-2"
+            id="add-widget-popover"
             side={placement.side}
             style={{
               maxHeight: placement.maxHeight ?? "min(70dvh, 34rem)",

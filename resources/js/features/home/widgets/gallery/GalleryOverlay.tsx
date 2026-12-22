@@ -187,7 +187,7 @@ function SortableGalleryItem({
           {...attributes}
           {...listeners}
           aria-label={t("home.widgets.gallery.dragImage")}
-          className="flex size-8 cursor-grab touch-none items-center justify-center rounded-lg bg-black/40 text-white transition hover:bg-black/60 active:cursor-grabbing active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+          className="flex size-8 cursor-grab touch-none items-center justify-center rounded-lg bg-black/40 text-white transition hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none active:cursor-grabbing active:scale-95 disabled:pointer-events-none disabled:opacity-40"
           disabled={locked}
           ref={setActivatorNodeRef}
           type="button"
@@ -251,6 +251,7 @@ export default function GalleryOverlay({
   const [fadeLeft, setFadeLeft] = useState(false);
   const [fadeRight, setFadeRight] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
   const previousCountRef = useRef(images.length);
 
   const items = galleryItems(images);
@@ -279,14 +280,14 @@ export default function GalleryOverlay({
       );
 
       target?.scrollIntoView?.({
-        behavior: "smooth",
+        behavior: reducedMotion ? "auto" : "smooth",
         block: "nearest",
         inline: "end",
       });
     }
 
     previousCountRef.current = images.length;
-  }, [images.length]);
+  }, [images.length, reducedMotion]);
 
   useLayoutEffect(() => {
     if (!scroller) {
@@ -324,6 +325,7 @@ export default function GalleryOverlay({
 
       if (next !== widget.images) {
         onChange({ ...widget, images: next });
+        setAnnouncement(t("home.widgets.gallery.added"));
       }
     } catch {
       // Keep the current images when the picker cannot open.
@@ -335,11 +337,21 @@ export default function GalleryOverlay({
       return;
     }
 
+    const removedUri = widget.images[index];
     const commit = () => {
+      const nextAlts = widget.alts ? { ...widget.alts } : undefined;
+
+      if (nextAlts && removedUri !== undefined) {
+        delete nextAlts[removedUri];
+      }
+
       onChange({
         ...widget,
+        alts:
+          nextAlts && Object.keys(nextAlts).length > 0 ? nextAlts : undefined,
         images: widget.images.filter((_, imageIndex) => imageIndex !== index),
       });
+      setAnnouncement(t("home.widgets.gallery.removed"));
     };
 
     if (reducedMotion) {
@@ -380,7 +392,23 @@ export default function GalleryOverlay({
 
     if (next !== widget.images) {
       onChange({ ...widget, images: next });
+      setAnnouncement(t("home.widgets.gallery.reordered"));
     }
+  };
+
+  const handleAltChange = (uri: string, value: string) => {
+    const nextAlts = { ...widget.alts };
+
+    if (value.trim() === "") {
+      delete nextAlts[uri];
+    } else {
+      nextAlts[uri] = value;
+    }
+
+    onChange({
+      ...widget,
+      alts: Object.keys(nextAlts).length > 0 ? nextAlts : undefined,
+    });
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -440,8 +468,11 @@ export default function GalleryOverlay({
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative min-w-0 flex-1">
               <div
-                className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                aria-label={t("home.widgets.gallery.editorTitle")}
+                className="overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 ref={setScroller}
+                role="group"
+                tabIndex={0}
               >
                 {images.length === 0 ? (
                   <p className="flex min-h-44 items-center justify-center px-3 text-center text-xs text-muted-foreground">
@@ -500,6 +531,41 @@ export default function GalleryOverlay({
               </span>
             </button>
           </div>
+
+          {items.length > 0 ? (
+            <details className="rounded-xl border border-border p-3">
+              <summary className="cursor-pointer rounded-sm text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                {t("home.widgets.gallery.descriptionsTitle")}
+              </summary>
+              <div className="mt-3 flex flex-col gap-2">
+                {items.map((item, index) => (
+                  <label
+                    className="flex flex-col gap-1 text-xs text-muted-foreground"
+                    key={item.key}
+                  >
+                    <span>
+                      {t("home.widgets.gallery.altLabel", {
+                        index: index + 1,
+                      })}
+                    </span>
+                    <input
+                      className="h-8 rounded-lg border border-border bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      onChange={(event) =>
+                        handleAltChange(item.uri, event.target.value)
+                      }
+                      placeholder={t("home.widgets.gallery.altPlaceholder")}
+                      type="text"
+                      value={widget.alts?.[item.uri] ?? ""}
+                    />
+                  </label>
+                ))}
+              </div>
+            </details>
+          ) : null}
+
+          <span aria-live="polite" className="sr-only" role="status">
+            {announcement}
+          </span>
 
           {!premium && images.length >= GALLERY_FREE_IMAGES ? (
             <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

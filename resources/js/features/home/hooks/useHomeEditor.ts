@@ -31,6 +31,7 @@ import type {
   WidgetMap,
   WidgetType,
 } from "@/features/home/widgets/types";
+import useReducedMotion from "@/shared/hooks/useReducedMotion";
 
 export type FocusUrlRequest = {
   cardId: string;
@@ -106,6 +107,7 @@ export default function useHomeEditor({
   gridOffsetY,
   setMobilePreview,
 }: HomeEditorArgs): HomeEditor {
+  const reducedMotion = useReducedMotion();
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [deleteCardId, setDeleteCardId] = useState<string | null>(null);
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
@@ -262,11 +264,14 @@ export default function useHomeEditor({
     }
 
     const frame = requestAnimationFrame(() => {
-      element.scrollTo({ top: targetOffset, behavior: "smooth" });
+      element.scrollTo({
+        top: targetOffset,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [gridOffsetY, layout, metrics]);
+  }, [gridOffsetY, layout, metrics, reducedMotion]);
 
   const handleConfirmDelete = useCallback(() => {
     if (!deleteCardId) {

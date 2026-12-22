@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@inertiajs/react";
-import { CircleAlert, Lock, Video } from "lucide-react";
+import { CircleAlert, Lock, Pause, Play, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,17 +10,21 @@ import type { VideoWidgetData } from "@/features/home/widgets/video/types";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import useMediaUrl from "@/shared/hooks/useMediaUrl";
 import usePremium from "@/shared/hooks/usePremium";
+import useReducedMotion from "@/shared/hooks/useReducedMotion";
 
 import VideoControls from "./VideoControls";
 
 export type VideoWidgetProps = WidgetBodyProps<VideoWidgetData>;
 
 export default function VideoWidget({ widget, editing }: VideoWidgetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const premium = usePremium();
+  const reducedMotion = useReducedMotion();
   const { url, loading } = useMediaUrl(widget.uri);
+  const { url: captionsUrl } = useMediaUrl(widget.captions);
   const [errorUrl, setErrorUrl] = useState<string | null>(null);
   const [controlsVisible, setControlsVisible] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const loop = widget.loop ?? false;
@@ -40,11 +44,16 @@ export default function VideoWidget({ widget, editing }: VideoWidgetProps) {
       return;
     }
 
+    if (reducedMotion) {
+      video.pause();
+      return;
+    }
+
     if (loop) {
       video.muted = true;
       void video.play().catch(() => {});
     }
-  }, [editing, hasError, loop, url]);
+  }, [editing, hasError, loop, reducedMotion, url]);
 
   useEffect(() => {
     if (editing) {
@@ -105,11 +114,23 @@ export default function VideoWidget({ widget, editing }: VideoWidgetProps) {
             controls={false}
             loop={loop}
             onError={() => setErrorUrl(url)}
+            onPause={() => setPlaying(false)}
+            onPlay={() => setPlaying(true)}
             playsInline
             preload="metadata"
             ref={videoRef}
             src={url}
-          />
+          >
+            {captionsUrl !== "" ? (
+              <track
+                default
+                kind="captions"
+                label={t("home.widgets.video.captions")}
+                src={captionsUrl}
+                srcLang={i18n.language?.slice(0, 2) ?? "en"}
+              />
+            ) : null}
+          </video>
         </div>
       )}
 
@@ -131,7 +152,38 @@ export default function VideoWidget({ widget, editing }: VideoWidgetProps) {
               onHide={() => setControlsVisible(false)}
               videoRef={videoRef}
             />
-          ) : null}
+          ) : (
+            <button
+              aria-label={t(
+                playing
+                  ? "home.widgets.video.pause"
+                  : "home.widgets.video.play",
+              )}
+              className="absolute right-2 bottom-2 z-20 flex size-9 items-center justify-center rounded-full bg-black/75 text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              onClick={(event) => {
+                event.stopPropagation();
+
+                const video = videoRef.current;
+
+                if (!video) {
+                  return;
+                }
+
+                if (video.paused || video.ended) {
+                  void video.play().catch(() => {});
+                } else {
+                  video.pause();
+                }
+              }}
+              type="button"
+            >
+              {playing ? (
+                <Pause aria-hidden className="size-4" />
+              ) : (
+                <Play aria-hidden className="size-4" />
+              )}
+            </button>
+          )}
         </>
       ) : null}
 

@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
@@ -137,6 +138,14 @@ export default function GalleryWidget({
   const count = widget.images.length;
   const safeIndex = normalizeGalleryIndex(index, count);
   const currentUri = widget.images[safeIndex] ?? "";
+  const altFor = (uri: string, imageIndex: number) =>
+    widget.alts?.[uri]?.trim() ||
+    t("home.widgets.gallery.imageAlt", { index: imageIndex + 1 });
+  const currentAlt = altFor(currentUri, safeIndex);
+  const openLabel =
+    currentAlt === ""
+      ? t("home.widgets.gallery.open")
+      : `${t("home.widgets.gallery.open")}: ${currentAlt}`;
 
   useEffect(() => {
     if (index !== safeIndex) {
@@ -216,7 +225,7 @@ export default function GalleryWidget({
     content = editing ? (
       <button
         aria-label={t("home.widgets.gallery.addImages")}
-        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 select-none focus-visible:outline-none [-webkit-touch-callout:none]"
+        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 select-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [-webkit-touch-callout:none]"
         data-grid-drag=""
         onClick={() => onOpenOverlay?.()}
         onFocus={onFocus}
@@ -233,7 +242,7 @@ export default function GalleryWidget({
     content = (
       <button
         aria-label={t("home.widgets.gallery.editImages")}
-        className="group/gallery absolute inset-0 cursor-pointer select-none focus-visible:outline-none [-webkit-touch-callout:none]"
+        className="group/gallery absolute inset-0 cursor-pointer select-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [-webkit-touch-callout:none]"
         data-grid-drag=""
         onClick={() => onOpenOverlay?.()}
         onFocus={onFocus}
@@ -246,7 +255,7 @@ export default function GalleryWidget({
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover/gallery:bg-black/35"
+          className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover/gallery:bg-black/35 group-focus-visible/gallery:bg-black/35"
         />
         <span
           aria-hidden
@@ -265,13 +274,13 @@ export default function GalleryWidget({
         {...swipeHandlers}
       >
         <button
-          aria-label={t("home.widgets.gallery.open")}
-          className="absolute inset-0 cursor-zoom-in focus-visible:outline-none"
+          aria-label={openLabel}
+          className="absolute inset-0 cursor-zoom-in focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
           onClick={handleOpenViewer}
           type="button"
         >
           <GallerySlides
-            alt=""
+            alt={currentAlt}
             className="h-full w-full"
             imageClassName="h-full w-full object-cover"
             images={widget.images}
@@ -309,7 +318,12 @@ export default function GalleryWidget({
         ) : null}
 
         {count > 1 && showThumbnails ? (
-          <div className="absolute inset-x-0 bottom-0 z-10 flex gap-1.5 overflow-x-auto bg-gradient-to-t from-black/70 to-transparent p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div
+            aria-label={t("home.widgets.gallery.viewerLabel")}
+            className="absolute inset-x-0 bottom-0 z-10 flex gap-1.5 overflow-x-auto bg-gradient-to-t from-black/80 to-transparent p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="group"
+            tabIndex={0}
+          >
             {widget.images.map((uri, imageIndex) => (
               <button
                 aria-current={imageIndex === safeIndex ? "true" : undefined}
@@ -333,6 +347,14 @@ export default function GalleryWidget({
                   skeletonClassName="h-full w-full"
                   uri={uri}
                 />
+                {imageIndex === safeIndex ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 flex items-center justify-center bg-black/45 text-white"
+                  >
+                    <Check className="size-4" />
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -340,17 +362,22 @@ export default function GalleryWidget({
 
         {count > 1 && !showThumbnails ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center px-2 pb-1">
-            <div className="pointer-events-auto flex max-w-full gap-1.5 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              aria-label={t("home.widgets.gallery.viewerLabel")}
+              className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="group"
+              tabIndex={0}
+            >
               {widget.images.map((uri, imageIndex) => (
                 <button
                   aria-current={imageIndex === safeIndex ? "true" : undefined}
                   aria-label={t("home.widgets.gallery.goToImage", {
                     index: imageIndex + 1,
                   })}
-                  className={`size-2.5 shrink-0 rounded-full transition ${
+                  className={`shrink-0 rounded-full border-2 border-black/50 transition ${
                     imageIndex === safeIndex
-                      ? "bg-white"
-                      : "bg-white/50 hover:bg-white/75"
+                      ? "size-4 bg-white"
+                      : "size-2.5 bg-white/60 hover:bg-white/90"
                   }`}
                   key={`${uri}-${imageIndex}`}
                   onClick={() =>
@@ -383,7 +410,7 @@ export default function GalleryWidget({
           </DialogDescription>
           <div className="relative flex h-[min(85dvh,700px)] w-[min(92vw,1040px)] items-center justify-center overflow-hidden rounded-2xl bg-black">
             <GallerySlides
-              alt={t("home.widgets.gallery.viewerLabel")}
+              alt={currentAlt}
               className="absolute inset-0"
               imageClassName="max-h-full max-w-full object-contain"
               images={widget.images}

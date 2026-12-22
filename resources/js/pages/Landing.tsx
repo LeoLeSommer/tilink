@@ -17,7 +17,7 @@ export default function Landing({
   const supportedLocale = locale === "fr" ? "fr" : "en";
 
   return (
-    <I18nProvider locale={supportedLocale}>
+    <I18nProvider locale={supportedLocale} showAccessibilityMenu={false}>
       <LandingContent
         baseUrl={baseUrl}
         dashboardHref={dashboardHref}

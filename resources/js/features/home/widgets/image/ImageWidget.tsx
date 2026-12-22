@@ -48,6 +48,11 @@ export default function ImageWidget({
   const offsetX = clamp(widget.offsetX * frameWidth, -limitX, limitX);
   const offsetY = clamp(widget.offsetY * frameHeight, -limitY, limitY);
   const hasImage = url !== "" && errorUrl !== url;
+  const altText = widget.alt?.trim() ?? "";
+  const openLabel =
+    altText === ""
+      ? t("home.widgets.image.open")
+      : `${t("home.widgets.image.open")}: ${altText}`;
 
   const handlePick = async () => {
     try {
@@ -82,14 +87,14 @@ export default function ImageWidget({
     <>
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover/image:bg-black/35"
+        className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover/image:bg-black/35 group-focus-visible/image:bg-black/35"
       />
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
         <Upload
-          className="size-7 text-white opacity-0 transition-opacity duration-200 group-hover/image:opacity-100"
+          className="size-7 text-white opacity-0 transition-opacity duration-200 group-hover/image:opacity-100 group-focus-visible/image:opacity-100"
           strokeWidth={1.8}
         />
       </span>
@@ -136,7 +141,7 @@ export default function ImageWidget({
     content = editing ? (
       <button
         aria-label={t("home.widgets.image.pick")}
-        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 select-none focus-visible:outline-none [-webkit-touch-callout:none]"
+        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 select-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [-webkit-touch-callout:none]"
         data-grid-drag=""
         onClick={() => void handlePick()}
         onFocus={onFocus}
@@ -153,7 +158,7 @@ export default function ImageWidget({
     content = editing ? (
       <button
         aria-label={t("home.widgets.image.replace")}
-        className="group/image absolute inset-0 cursor-pointer select-none focus-visible:outline-none [-webkit-touch-callout:none]"
+        className="group/image absolute inset-0 cursor-pointer select-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [-webkit-touch-callout:none]"
         data-grid-drag=""
         onClick={() => void handlePick()}
         onFocus={onFocus}
@@ -164,8 +169,8 @@ export default function ImageWidget({
       </button>
     ) : (
       <button
-        aria-label={t("home.widgets.image.open")}
-        className="absolute inset-0 cursor-zoom-in focus-visible:outline-none"
+        aria-label={openLabel}
+        className="absolute inset-0 cursor-zoom-in focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
         onClick={() => setViewerOpen(true)}
         type="button"
       >
@@ -178,7 +183,7 @@ export default function ImageWidget({
     content = editing ? (
       <button
         aria-label={t("home.widgets.image.replace")}
-        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 text-muted-foreground select-none focus-visible:outline-none [-webkit-touch-callout:none]"
+        className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 px-3 text-muted-foreground select-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none [-webkit-touch-callout:none]"
         data-grid-drag=""
         onClick={() => void handlePick()}
         onFocus={onFocus}
@@ -196,6 +201,19 @@ export default function ImageWidget({
   return (
     <div className="relative flex flex-1 overflow-hidden bg-muted">
       {content}
+
+      {editing && widget.uri !== "" ? (
+        <input
+          aria-label={t("home.widgets.image.altLabel")}
+          className="absolute inset-x-2 bottom-2 z-20 h-8 rounded-lg border border-border bg-card/95 px-2 text-xs text-card-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          onClick={(event) => event.stopPropagation()}
+          onChange={(event) => onChange({ ...widget, alt: event.target.value })}
+          onFocus={onFocus}
+          placeholder={t("home.widgets.image.altPlaceholder")}
+          type="text"
+          value={widget.alt ?? ""}
+        />
+      ) : null}
 
       {editing && pendingUri ? (
         <ImageCropDialog
@@ -222,7 +240,7 @@ export default function ImageWidget({
             {t("home.widgets.image.viewerLabel")}
           </DialogDescription>
           <img
-            alt={t("home.widgets.image.viewerLabel")}
+            alt={altText || t("home.widgets.image.viewerLabel")}
             className="max-h-[85dvh] max-w-[92vw] rounded-xl object-contain"
             src={url}
           />

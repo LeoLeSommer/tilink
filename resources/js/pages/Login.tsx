@@ -10,7 +10,7 @@ export default function Login({ locale, googleEnabled = false }: Props) {
   const supportedLocale = locale === "fr" ? "fr" : "en";
 
   return (
-    <I18nProvider locale={supportedLocale}>
+    <I18nProvider locale={supportedLocale} showAccessibilityMenu>
       <LoginForm googleEnabled={googleEnabled} />
     </I18nProvider>
   );

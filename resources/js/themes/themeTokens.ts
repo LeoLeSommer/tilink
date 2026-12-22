@@ -75,7 +75,7 @@ const LIGHT_NEUTRALS = {
   foreground: "#242A2E",
   card: "#FFFFFF",
   muted: "#EFEFEA",
-  mutedForeground: "#6B716D",
+  mutedForeground: "#5F6561",
   border: "#E1E2DC",
   destructive: "#A9564E",
   shadow: "#242A2E",

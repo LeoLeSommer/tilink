@@ -1,0 +1,107 @@
+/* Accessibility foundations and in-app preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-a11y-motion="reduce"] *,
+html[data-a11y-motion="reduce"] *::before,
+html[data-a11y-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+@layer base {
+  :where(
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    summary,
+    [tabindex]
+  ):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Text size preference: root rem scale. */
+html[data-a11y-text="large"] {
+  font-size: 112.5%;
+}
+
+html[data-a11y-text="xlarge"] {
+  font-size: 130%;
+}
+
+/* High contrast preference: predictable monochrome palette with yellow accent. */
+html[data-a11y-contrast="high"],
+html[data-a11y-contrast="high"] .dark,
+html[data-a11y-contrast="high"] .light,
+html[data-a11y-contrast="high"] .chrome-neutral,
+html[data-a11y-contrast="high"] .page-theme,
+html[data-a11y-contrast="high"] [data-theme],
+html[data-a11y-contrast="high"] [data-tint] {
+  --background: #000000 !important;
+  --foreground: #ffffff !important;
+  --card: #000000 !important;
+  --card-foreground: #ffffff !important;
+  --popover: #000000 !important;
+  --popover-foreground: #ffffff !important;
+  --primary: #ffff00 !important;
+  --primary-foreground: #000000 !important;
+  --secondary: #1a1a1a !important;
+  --secondary-foreground: #ffffff !important;
+  --muted: #1a1a1a !important;
+  --muted-foreground: #f2f2f2 !important;
+  --accent: #1a1a1a !important;
+  --accent-foreground: #ffff00 !important;
+  --destructive: #ff6b6b !important;
+  --border: #ffffff !important;
+  --input: #ffffff !important;
+  --ring: #ffff00 !important;
+  --surface: #000000 !important;
+  --surface-foreground: #ffffff !important;
+  --theme-backdrop: none !important;
+  --card-accent: #ffff00 !important;
+  color-scheme: dark !important;
+}
+
+html[data-a11y-contrast="high"] body {
+  background-image: none !important;
+}
+
+html[data-a11y-contrast="high"] .app-backdrop {
+  background-image: none !important;
+}
+
+html[data-a11y-contrast="high"] .theme-wallpaper {
+  display: none !important;
+}
+
+html[data-a11y-contrast="high"] * {
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-a11y-contrast="high"]
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+
+html[data-a11y-contrast="high"] :where(a:not([class*="bg-"])) {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px !important;
+}

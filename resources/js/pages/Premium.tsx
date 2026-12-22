@@ -15,7 +15,7 @@ export default function Premium({ locale, premiumAccount = null }: Props) {
   const premium = usePremium();
 
   return (
-    <I18nProvider locale={supportedLocale}>
+    <I18nProvider locale={supportedLocale} showAccessibilityMenu>
       <PremiumContent
         account={premium ? premiumAccount : null}
         locale={supportedLocale}

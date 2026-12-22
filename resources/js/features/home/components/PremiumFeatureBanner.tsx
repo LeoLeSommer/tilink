@@ -50,7 +50,7 @@ export default function PremiumFeatureBanner({
               <p className="text-[12.5px] leading-tight font-semibold text-foreground">
                 {t("home.widgets.common.premiumBannerTitle")}
               </p>
-              <p className="text-[10.5px] leading-snug text-muted-foreground">
+              <p className="text-xs leading-snug text-muted-foreground">
                 {t("home.widgets.common.premiumBannerHint")}
               </p>
             </div>

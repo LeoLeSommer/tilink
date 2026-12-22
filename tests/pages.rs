@@ -777,6 +777,7 @@ async fn free_owners_cannot_save_new_videos_but_keep_stored_ones(app: Applicatio
         Widget::Video {
             uri: "media:clip.mp4".to_owned(),
             loop_video: false,
+            captions: None,
         },
     );
     app.patch("/hello")
@@ -804,6 +805,7 @@ async fn free_owners_cannot_save_new_videos_but_keep_stored_ones(app: Applicatio
         Widget::Video {
             uri: "media:other.mp4".to_owned(),
             loop_video: true,
+            captions: None,
         },
     );
     app.patch("/hello")
@@ -832,9 +834,13 @@ async fn free_galleries_are_capped_at_eight_images_and_preserved_ones_are_accept
     let page = seed_page("hello", Some(owner.id as i64)).await?;
 
     let mut content = page.content.clone();
-    content
-        .widgets
-        .insert("card-1".to_owned(), Widget::Gallery { images: images(8) });
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images: images(8),
+            alts: Default::default(),
+        },
+    );
     app.patch("/hello")
         .acting_as(&owner)
         .json(json!({ "revision": page.revision, "content": content }))
@@ -843,9 +849,13 @@ async fn free_galleries_are_capped_at_eight_images_and_preserved_ones_are_accept
 
     let updated = Page::find_or_fail(page.id).await?;
     let mut content = updated.content.clone();
-    content
-        .widgets
-        .insert("card-1".to_owned(), Widget::Gallery { images: images(9) });
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images: images(9),
+            alts: Default::default(),
+        },
+    );
     app.patch("/hello")
         .acting_as(&owner)
         .json(json!({ "revision": updated.revision, "content": content }))
@@ -857,9 +867,13 @@ async fn free_galleries_are_capped_at_eight_images_and_preserved_ones_are_accept
         }));
 
     let mut stored = PageDocument::default();
-    stored
-        .widgets
-        .insert("card-1".to_owned(), Widget::Gallery { images: images(12) });
+    stored.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images: images(12),
+            alts: Default::default(),
+        },
+    );
     let other = User::factory().create().await?;
     let page = create!(Page {
         slug: "gallery",
@@ -879,9 +893,13 @@ async fn free_galleries_are_capped_at_eight_images_and_preserved_ones_are_accept
     let mut content = updated.content.clone();
     let mut modified = images(12);
     modified[0] = "media:photos/new.jpg".to_owned();
-    content
-        .widgets
-        .insert("card-1".to_owned(), Widget::Gallery { images: modified });
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images: modified,
+            alts: Default::default(),
+        },
+    );
     app.patch("/gallery")
         .acting_as(&other)
         .json(json!({ "revision": updated.revision, "content": content }))
@@ -900,7 +918,13 @@ async fn premium_owners_can_save_twenty_four_image_galleries(app: Application) -
     let images = (0..24)
         .map(|index| format!("media:photos/{index}.jpg"))
         .collect::<Vec<_>>();
-    content.widgets.insert("card-1".to_owned(), Widget::Gallery { images });
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images,
+            alts: Default::default(),
+        },
+    );
     app.patch("/hello")
         .acting_as(&owner)
         .json(json!({ "revision": page.revision, "content": content }))
@@ -917,9 +941,13 @@ async fn media_falls_back_for_free_owners_and_renders_as_stored_for_premium(app:
         .collect::<Vec<_>>();
     let owner = User::factory().create().await?;
     let mut stored = PageDocument::default();
-    stored
-        .widgets
-        .insert("card-1".to_owned(), Widget::Gallery { images: images.clone() });
+    stored.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Gallery {
+            images: images.clone(),
+            alts: Default::default(),
+        },
+    );
     let page = create!(Page {
         slug: "hello",
         content: stored.clone(),

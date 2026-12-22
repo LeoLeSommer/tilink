@@ -97,7 +97,7 @@ type DraggableGridCardProps = GridCardProps & {
 };
 
 function DraggableGridCard({ dragDisabled, ...props }: DraggableGridCardProps) {
-  const { attributes, listeners, setNodeRef } = useDraggable({
+  const { listeners, setNodeRef } = useDraggable({
     id: props.card.id,
     disabled: dragDisabled,
   });
@@ -106,7 +106,6 @@ function DraggableGridCard({ dragDisabled, ...props }: DraggableGridCardProps) {
     <GridCard
       {...props}
       cardRef={setNodeRef}
-      dragAttributes={props.editing ? attributes : undefined}
       dragListeners={props.editing ? guardDragListeners(listeners) : undefined}
     />
   );

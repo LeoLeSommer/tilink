@@ -129,16 +129,19 @@ export default function VideoControls({
 
   return (
     <div
-      className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 bg-gradient-to-t from-black/80 to-transparent px-2 pb-2 pt-6 text-white"
+      aria-label={t("home.widgets.video.controls")}
+      className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-1 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-6 text-white"
       onClick={(event) => event.stopPropagation()}
+      role="group"
     >
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-medium tabular-nums">
+        <span className="rounded bg-black/60 px-1 text-xs font-medium tabular-nums">
           {formatTime(currentTime)}
         </span>
         <input
           aria-label={t("home.widgets.video.seek")}
-          className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
+          aria-valuetext={formatTime(currentTime)}
+          className="h-1 min-w-0 flex-1 cursor-pointer accent-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
           max={duration > 0 ? duration : 0}
           min={0}
           onChange={(event) => {
@@ -152,7 +155,7 @@ export default function VideoControls({
           type="range"
           value={Math.min(currentTime, duration)}
         />
-        <span className="text-[10px] font-medium tabular-nums">
+        <span className="rounded bg-black/60 px-1 text-xs font-medium tabular-nums">
           {formatTime(duration)}
         </span>
       </div>
@@ -162,6 +165,7 @@ export default function VideoControls({
           aria-label={t(
             isPlaying ? "home.widgets.video.pause" : "home.widgets.video.play",
           )}
+          autoFocus
           className="flex size-8 items-center justify-center rounded-full transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           onClick={togglePlay}
           type="button"

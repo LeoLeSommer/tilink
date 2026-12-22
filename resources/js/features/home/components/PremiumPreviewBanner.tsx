@@ -50,7 +50,7 @@ export default function PremiumPreviewBanner({
               <p className="text-[12.5px] leading-tight font-semibold text-foreground">
                 {t("theme.previewBanner")}
               </p>
-              <p className="text-[10.5px] leading-snug text-muted-foreground">
+              <p className="text-xs leading-snug text-muted-foreground">
                 {t("theme.previewBannerHint")}
               </p>
             </div>

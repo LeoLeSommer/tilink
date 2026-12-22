@@ -2,7 +2,9 @@
 
 import { Link, router } from "@inertiajs/react";
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Check,
   ChevronRight,
   Copy,
@@ -22,7 +24,13 @@ import { useTranslation } from "react-i18next";
 import PremiumPreviewBanner from "@/features/home/components/PremiumPreviewBanner";
 import StatsPanel from "@/features/home/components/StatsPanel";
 import WallpaperPicker from "@/features/home/components/WallpaperPicker";
-import { GRID_BREAKPOINT } from "@/features/home/helpers/gridLayout";
+import {
+  GRID_BREAKPOINT,
+  type GridCard,
+} from "@/features/home/helpers/gridLayout";
+import { getWidgetDefinition } from "@/features/home/widgets/definitions";
+import { getWidget } from "@/features/home/widgets/homeWidget";
+import type { WidgetMap } from "@/features/home/widgets/types";
 import ButtonGroup from "@/shared/components/ButtonGroup";
 import ThemePickerCard from "@/shared/components/theme/ThemePickerCard";
 import TintSwatch from "@/shared/components/theme/TintSwatch";
@@ -48,12 +56,18 @@ export type SettingsPanelProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   toggleDisabled: boolean;
+  cards?: GridCard[];
+  widgets?: WidgetMap;
+  onMoveCard?: (cardId: string, direction: -1 | 1) => void;
 };
 
 export default function SettingsPanel({
   open,
   onOpenChange,
   toggleDisabled,
+  cards = [],
+  widgets = {},
+  onMoveCard,
 }: SettingsPanelProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -88,7 +102,14 @@ export default function SettingsPanel({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryMounted, setGalleryMounted] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [moveAnnouncement, setMoveAnnouncement] = useState("");
   const copyTimer = useRef<number | null>(null);
+  const orderedCards = [...cards].sort(
+    (first, second) =>
+      first.y - second.y ||
+      first.x - second.x ||
+      first.id.localeCompare(second.id),
+  );
 
   useEffect(
     () => () => {
@@ -149,7 +170,8 @@ export default function SettingsPanel({
           style={{ right: open ? SETTINGS_PANEL_WIDTH + FAB_GAP : FAB_GAP }}
         >
           <Button
-            aria-pressed={open}
+            aria-controls="settings-panel"
+            aria-expanded={open}
             className="h-12 gap-2 rounded-full px-5 shadow-lg"
             disabled={toggleDisabled}
             onClick={() => onOpenChange(!open)}
@@ -169,9 +191,23 @@ export default function SettingsPanel({
 
       {open ? (
         <aside
-          aria-label={t("settings.title")}
+          aria-labelledby="settings-panel-title"
           className="settings-panel-aside fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l border-border bg-card text-card-foreground shadow-xl"
           id="settings-panel"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") {
+              return;
+            }
+
+            event.stopPropagation();
+
+            if (galleryOpen) {
+              setGalleryOpen(false);
+              return;
+            }
+
+            onOpenChange(false);
+          }}
           style={{ width: SETTINGS_PANEL_WIDTH }}
         >
           <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
@@ -188,11 +224,14 @@ export default function SettingsPanel({
                 </Button>
               ) : null}
 
-              <p className="truncate text-base font-medium text-foreground">
+              <h2
+                className="truncate text-base font-medium text-foreground"
+                id="settings-panel-title"
+              >
                 {t(
                   galleryOpen ? "settings.themeGalleryTitle" : "settings.title",
                 )}
-              </p>
+              </h2>
             </div>
 
             <Button
@@ -245,6 +284,81 @@ export default function SettingsPanel({
                       <p className="text-xs leading-4 text-muted-foreground">
                         {t("settings.deviceHint")}
                       </p>
+                    </section>
+
+                    <Separator />
+                  </>
+                ) : null}
+
+                {onMoveCard && orderedCards.length > 0 ? (
+                  <>
+                    <section className="flex flex-col gap-3">
+                      <h2 className="text-sm font-semibold text-foreground">
+                        {t("home.widgets.common.orderTitle")}
+                      </h2>
+                      <ol className="flex flex-col gap-2">
+                        {orderedCards.map((card, index) => {
+                          const widget = getWidget(widgets, card.id);
+                          const definition = getWidgetDefinition(widget);
+                          const name = t(definition.add.labelKey);
+                          const number = card.id.replace("card-", "");
+
+                          return (
+                            <li
+                              className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-foreground"
+                              key={card.id}
+                            >
+                              <span className="min-w-0 truncate">
+                                {t("home.widgets.common.widgetOrderItem", {
+                                  name,
+                                  number,
+                                })}
+                              </span>
+                              <span className="flex shrink-0 items-center gap-1">
+                                <Button
+                                  aria-label={`${t("home.widgets.common.moveEarlier")}: ${name}`}
+                                  disabled={index === 0}
+                                  onClick={() => {
+                                    onMoveCard(card.id, -1);
+                                    setMoveAnnouncement(
+                                      t("home.widgets.common.movedTo", {
+                                        name,
+                                        position: index,
+                                      }),
+                                    );
+                                  }}
+                                  size="icon-sm"
+                                  type="button"
+                                  variant="ghost"
+                                >
+                                  <ArrowUp />
+                                </Button>
+                                <Button
+                                  aria-label={`${t("home.widgets.common.moveLater")}: ${name}`}
+                                  disabled={index === orderedCards.length - 1}
+                                  onClick={() => {
+                                    onMoveCard(card.id, 1);
+                                    setMoveAnnouncement(
+                                      t("home.widgets.common.movedTo", {
+                                        name,
+                                        position: index + 2,
+                                      }),
+                                    );
+                                  }}
+                                  size="icon-sm"
+                                  type="button"
+                                  variant="ghost"
+                                >
+                                  <ArrowDown />
+                                </Button>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      <span aria-live="polite" className="sr-only">
+                        {moveAnnouncement}
+                      </span>
                     </section>
 
                     <Separator />

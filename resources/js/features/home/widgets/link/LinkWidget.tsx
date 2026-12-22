@@ -132,7 +132,7 @@ export default function LinkWidget({
         <textarea
           ref={labelRef}
           aria-label={t("home.widgets.link.titleLabel")}
-          className="w-full resize-none overflow-y-auto bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none overflow-y-auto rounded-sm bg-transparent p-0 text-base font-semibold text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
           onChange={(event) =>
             onChange({ ...widget, label: event.target.value })
           }
@@ -144,7 +144,7 @@ export default function LinkWidget({
       ) : (
         <input
           aria-label={t("home.widgets.link.titleLabel")}
-          className="w-full bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full rounded-sm bg-transparent p-0 text-base font-semibold text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
           onChange={(event) =>
             onChange({ ...widget, label: event.target.value })
           }
@@ -166,7 +166,7 @@ export default function LinkWidget({
         aria-label={t("home.widgets.link.urlLabel")}
         autoCapitalize="off"
         autoCorrect="off"
-        className="w-full bg-transparent p-0 text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground"
+        className="w-full rounded-sm bg-transparent p-0 text-xs font-medium text-muted-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
         onChange={(event) => onChange({ ...widget, url: event.target.value })}
         onFocus={onFocus}
         placeholder={t("home.widgets.link.urlPlaceholder")}

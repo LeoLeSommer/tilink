@@ -31,6 +31,7 @@
 @import "./premium.css";
 @import "./app-background.css";
 @import "./landing.css";
+@import "./a11y.css";
 
 @custom-variant dark (&:is(.dark *));
 

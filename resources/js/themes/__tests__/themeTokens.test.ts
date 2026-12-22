@@ -435,6 +435,71 @@ describe("theme tokens", () => {
     );
   });
 
+  it("keeps text, muted and surface pairs readable across every theme", () => {
+    const palettes: Array<{
+      name: string;
+      colors: ReturnType<typeof resolveThemeColors>;
+    }> = [];
+
+    for (const theme of THEMES) {
+      if (theme.tint !== null) {
+        for (const mode of MODES) {
+          for (const tint of TINTS) {
+            palettes.push({
+              name: `${theme.id}/${tint.id}/${mode}`,
+              colors: resolveThemeColors(theme.id, tint.id, mode),
+            });
+          }
+        }
+      } else if (theme.mode === null) {
+        for (const mode of MODES) {
+          palettes.push({
+            name: `${theme.id}/${mode}`,
+            colors: resolveThemeColors(theme.id, undefined, mode),
+          });
+        }
+      } else {
+        palettes.push({
+          name: `${theme.id}/${theme.mode}`,
+          colors: resolveThemeColors(theme.id),
+        });
+      }
+    }
+
+    type ColorKey = keyof ReturnType<typeof resolveThemeColors>;
+    const textPairs: Array<[ColorKey, ColorKey]> = [
+      ["background", "foreground"],
+      ["card", "foreground"],
+      ["card", "mutedForeground"],
+      ["popover", "popoverForeground"],
+      ["muted", "mutedForeground"],
+      ["secondary", "secondaryForeground"],
+      ["surface", "surfaceForeground"],
+    ];
+
+    const failures: string[] = [];
+
+    for (const { name, colors } of palettes) {
+      for (const [background, foreground] of textPairs) {
+        const ratio = contrastRatio(colors[background], colors[foreground]);
+
+        if (ratio < 4.5) {
+          failures.push(
+            `${name}: ${background}/${foreground} = ${ratio.toFixed(2)}`,
+          );
+        }
+      }
+
+      if (contrastRatio(colors.primary, colors.primaryForeground) < 3) {
+        failures.push(
+          `${name}: primary/primaryForeground = ${contrastRatio(colors.primary, colors.primaryForeground).toFixed(2)}`,
+        );
+      }
+    }
+
+    expect(failures).toEqual([]);
+  });
+
   it("validates tint hues as integers between 0 and 359", () => {
     expect(isTintHue(0)).toBe(true);
     expect(isTintHue(359)).toBe(true);

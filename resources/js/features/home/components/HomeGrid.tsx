@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { canEditPage } from "@/features/home/helpers/editAccess";
-import { GRID_BREAKPOINT } from "@/features/home/helpers/gridLayout";
+import { GRID_BREAKPOINT, moveCards } from "@/features/home/helpers/gridLayout";
 import { getHomeLayout } from "@/features/home/helpers/homeLayout";
 import useCardGrid from "@/features/home/hooks/useCardGrid";
 import useFittedFontSizes from "@/features/home/hooks/useFittedFontSizes";
@@ -14,6 +15,7 @@ import useGridView from "@/features/home/hooks/useGridView";
 import useHomeEditor from "@/features/home/hooks/useHomeEditor";
 import useHomeWidgets from "@/features/home/hooks/useHomeWidgets";
 import useProfile from "@/features/home/hooks/useProfile";
+import SkipLink from "@/shared/components/SkipLink";
 import useAuth from "@/shared/hooks/useAuth";
 import useDevicePreview from "@/shared/hooks/useDevicePreview";
 import usePresence from "@/shared/hooks/usePresence";
@@ -44,6 +46,7 @@ export default function HomeGrid({
   ownerId,
   onboarding = false,
 }: HomeGridProps) {
+  const { t } = useTranslation();
   const viewportWidth = useViewportWidth();
   const { theme } = useTheme();
   const { user } = useAuth();
@@ -126,6 +129,27 @@ export default function HomeGrid({
     setLeavingProfile(true);
   };
   const fitted = useFittedFontSizes();
+  const handleMoveCard = useCallback(
+    (cardId: string, direction: -1 | 1) => {
+      const ordered = [...grid.cards].sort(
+        (first, second) =>
+          first.y - second.y ||
+          first.x - second.x ||
+          first.id.localeCompare(second.id),
+      );
+      const index = ordered.findIndex((card) => card.id === cardId);
+      const target = ordered[index + direction];
+
+      if (index < 0 || !target) {
+        return;
+      }
+
+      grid.commitCards(
+        moveCards(grid.cards, cardId, target.x, target.y, grid.metrics.columns),
+      );
+    },
+    [grid],
+  );
   const profileCard = (
     <div className="relative w-full">
       {showOnboarding ? (
@@ -181,7 +205,9 @@ export default function HomeGrid({
       ? "h-full"
       : "app-backdrop h-dvh pt-[env(safe-area-inset-top)]");
   const appShell = (
-    <main className={shellClassName}>
+    <main className={shellClassName} id="main-content">
+      <SkipLink />
+      <h1 className="sr-only">{t("home.pageTitle")}</h1>
       {showOnboarding ? (
         <div
           aria-hidden
@@ -263,9 +289,12 @@ export default function HomeGrid({
       )}
       {canEdit && !showOnboarding ? (
         <HomeSettingsPanel
+          cards={grid.cards}
+          onMoveCard={handleMoveCard}
           onOpenChange={editor.handlePanelOpenChange}
           open={isPanelOpen}
           toggleDisabled={drag.isDragging || drag.isSettling}
+          widgets={widgets.widgets}
         />
       ) : null}
     </>

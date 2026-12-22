@@ -9,6 +9,7 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
@@ -50,6 +51,9 @@ export default function AddWidgetMenu({
           <SheetTitle className="text-lg font-semibold">
             {t("home.widgets.common.addWidget")}
           </SheetTitle>
+          <SheetDescription className="sr-only">
+            {t("home.widgets.common.addWidgetDescription")}
+          </SheetDescription>
 
           <SheetClose
             aria-label={t("home.widgets.common.addWidgetClose")}

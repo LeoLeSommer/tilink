@@ -62,8 +62,12 @@ export default function WidgetToolbar({
 
   return (
     <div
-      className="chrome-neutral absolute z-50 flex h-12 items-center gap-1 rounded-2xl border border-border bg-card px-2 shadow-lg"
+      aria-label={t("home.widgets.common.widgetActions")}
+      className="chrome-neutral absolute z-50 flex h-12 items-center gap-1 rounded-2xl border border-border bg-card px-2 shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+      data-widget-toolbar=""
+      role="toolbar"
       style={{ left: x, top: y, width }}
+      tabIndex={-1}
     >
       {UrlEditor && isUrlEditorOpen ? (
         <UrlEditor

@@ -10,6 +10,7 @@ const MAX_DOCUMENT_BYTES: usize = 256 * 1024;
 const MAX_CARDS: usize = 64;
 const MAX_TEXT: usize = 2_000;
 const MAX_NAME: usize = 200;
+const MAX_ALT: usize = 300;
 const MAX_URL: usize = 2_048;
 const MAX_GALLERY_IMAGES: usize = 24;
 const FREE_GALLERY_IMAGES: usize = 8;
@@ -127,11 +128,15 @@ pub enum Widget {
         offset_x: f64,
         offset_y: f64,
         aspect_ratio: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        alt: Option<String>,
     },
     Video {
         uri: String,
         #[serde(default, rename = "loop")]
         loop_video: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        captions: Option<String>,
     },
     Youtube {
         url: String,
@@ -152,6 +157,8 @@ pub enum Widget {
     },
     Gallery {
         images: Vec<String>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        alts: BTreeMap<String, String>,
     },
 }
 
@@ -249,6 +256,7 @@ impl Default for PageDocument {
                 offset_x: 0.0,
                 offset_y: 0.0,
                 aspect_ratio: 0.5,
+                alt: None,
             },
         );
         widgets.insert(
@@ -256,6 +264,7 @@ impl Default for PageDocument {
             Widget::Video {
                 uri: "/examples/video.mp4".to_owned(),
                 loop_video: true,
+                captions: None,
             },
         );
         widgets.insert(
@@ -407,10 +416,11 @@ impl PageDocument {
         document.widgets.retain(|card_id, _| !hidden.contains(card_id));
 
         for widget in document.widgets.values_mut() {
-            if let Widget::Gallery { images } = widget
+            if let Widget::Gallery { images, alts } = widget
                 && images.len() > FREE_GALLERY_IMAGES
             {
                 images.truncate(FREE_GALLERY_IMAGES);
+                alts.retain(|uri, _| images.iter().any(|image| image == uri));
             }
         }
 
@@ -576,6 +586,7 @@ impl Widget {
                 offset_x,
                 offset_y,
                 aspect_ratio,
+                alt,
             } => {
                 validate_uri(uri, true, &path("uri"), errors);
 
@@ -586,13 +597,25 @@ impl Widget {
                 {
                     errors.push(format!("{}: out of range", path("transform")));
                 }
+
+                if alt.as_deref().is_some_and(|value| value.chars().count() > MAX_ALT) {
+                    errors.push(format!("{}: too long", path("alt")));
+                }
             }
-            Self::Video { uri, loop_video: _ } => {
+            Self::Video {
+                uri,
+                loop_video: _,
+                captions,
+            } => {
                 if !premium && !preserved {
                     errors.push(format!("widgets.{card_id}: premium required"));
                 }
 
                 validate_uri(uri, true, &path("uri"), errors);
+
+                if let Some(captions) = captions {
+                    validate_uri(captions, false, &path("captions"), errors);
+                }
             }
             Self::Youtube { url } | Self::Spotify { url } | Self::Deezer { url } | Self::AppleMusic { url } => {
                 validate_http_url(url, &path("url"), errors);
@@ -608,7 +631,7 @@ impl Widget {
                     errors.push(format!("{}: invalid item id", path("itemId")));
                 }
             }
-            Self::Gallery { images } => {
+            Self::Gallery { images, alts } => {
                 if images.is_empty() {
                     errors.push(format!("{}: required", path("images")));
                 }
@@ -624,6 +647,16 @@ impl Widget {
 
                 for (index, uri) in images.iter().enumerate() {
                     validate_uri(uri, false, &path(&format!("images.{index}")), errors);
+                }
+
+                for (uri, alt) in alts {
+                    if !images.iter().any(|image| image == uri) {
+                        errors.push(format!("{}: unknown image", path("alts")));
+                    }
+
+                    if alt.chars().count() > MAX_ALT {
+                        errors.push(format!("{}: too long", path("alts")));
+                    }
                 }
             }
         }
@@ -778,12 +811,14 @@ mod tests {
             Widget::Video {
                 uri: "media:clip.mp4".to_owned(),
                 loop_video: false,
+                captions: None,
             }
         );
 
         let looping = Widget::Video {
             uri: "media:clip.mp4".to_owned(),
             loop_video: true,
+            captions: None,
         };
         let json = serde_json::to_string(&looping).expect("the widget serializes");
         assert!(json.contains("\"loop\":true"));
@@ -799,6 +834,7 @@ mod tests {
                 "media:photos/one.jpg".to_owned(),
                 "https://example.com/two.png".to_owned(),
             ],
+            alts: BTreeMap::new(),
         };
         document.widgets.insert("card-1".to_owned(), widget.clone());
 
@@ -813,9 +849,13 @@ mod tests {
     #[test]
     fn gallery_widgets_reject_an_empty_image_list() {
         let mut document = PageDocument::default();
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: Vec::new() });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: Vec::new(),
+                alts: BTreeMap::new(),
+            },
+        );
 
         assert!(document.validate(true, None).is_err());
     }
@@ -826,8 +866,62 @@ mod tests {
         let images = (0..=MAX_GALLERY_IMAGES)
             .map(|index| format!("media:photos/{index}.jpg"))
             .collect();
-        document.widgets.insert("card-1".to_owned(), Widget::Gallery { images });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images,
+                alts: BTreeMap::new(),
+            },
+        );
 
+        assert!(document.validate(true, None).is_err());
+    }
+
+    #[test]
+    fn accessible_metadata_round_trips_and_validates() {
+        let mut document = PageDocument::default();
+        let video = Widget::Video {
+            uri: "media:clip.mp4".to_owned(),
+            loop_video: false,
+            captions: Some("media:captions.vtt".to_owned()),
+        };
+        let json = serde_json::to_string(&video).expect("the video serializes");
+        assert!(json.contains("\"captions\":\"media:captions.vtt\""));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the video deserializes");
+        assert_eq!(round_trip, video);
+
+        document.widgets.insert("card-1".to_owned(), video);
+        assert!(document.validate(true, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Video {
+                uri: "media:clip.mp4".to_owned(),
+                loop_video: false,
+                captions: Some("javascript:alert(1)".to_owned()),
+            },
+        );
+        assert!(document.validate(true, None).is_err());
+
+        let gallery = Widget::Gallery {
+            images: vec!["media:photos/one.jpg".to_owned()],
+            alts: BTreeMap::from([("media:photos/one.jpg".to_owned(), "A cat on a sofa".to_owned())]),
+        };
+        let json = serde_json::to_string(&gallery).expect("the gallery serializes");
+        assert!(json.contains("\"alts\":{\"media:photos/one.jpg\":\"A cat on a sofa\"}"));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the gallery deserializes");
+        assert_eq!(round_trip, gallery);
+
+        document.widgets.insert("card-1".to_owned(), gallery);
+        assert!(document.validate(true, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: vec!["media:photos/one.jpg".to_owned()],
+                alts: BTreeMap::from([("media:photos/missing.jpg".to_owned(), "Stale description".to_owned())]),
+            },
+        );
         assert!(document.validate(true, None).is_err());
     }
 
@@ -881,6 +975,7 @@ mod tests {
                 "card-1".to_owned(),
                 Widget::Gallery {
                     images: vec![uri.to_owned()],
+                    alts: BTreeMap::new(),
                 },
             );
 
@@ -1221,6 +1316,7 @@ mod tests {
         let video = Widget::Video {
             uri: "media:clip.mp4".to_owned(),
             loop_video: true,
+            captions: None,
         };
         document.widgets.insert("card-1".to_owned(), video.clone());
 
@@ -1236,6 +1332,7 @@ mod tests {
             Widget::Video {
                 uri: "media:other.mp4".to_owned(),
                 loop_video: true,
+                captions: None,
             },
         );
         let errors = document
@@ -1253,14 +1350,22 @@ mod tests {
         };
 
         let mut document = free_document();
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: images(8) });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: images(8),
+                alts: BTreeMap::new(),
+            },
+        );
         assert!(document.validate(false, None).is_ok());
 
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: images(9) });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: images(9),
+                alts: BTreeMap::new(),
+            },
+        );
         let errors = document
             .validate(false, None)
             .expect_err("free galleries allow 8 images");
@@ -1270,22 +1375,34 @@ mod tests {
                 .any(|error| error == "widgets.card-1.images: free plan allows up to 8 images")
         );
 
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: images(24) });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: images(24),
+                alts: BTreeMap::new(),
+            },
+        );
         assert!(document.validate(true, None).is_ok());
 
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: images(12) });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: images(12),
+                alts: BTreeMap::new(),
+            },
+        );
         let previous = document.clone();
         assert!(document.validate(false, Some(&previous)).is_ok());
 
         let mut modified = images(12);
         modified[0] = "media:photos/new.jpg".to_owned();
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: modified });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: modified,
+                alts: BTreeMap::new(),
+            },
+        );
         let errors = document
             .validate(false, Some(&previous))
             .expect_err("a modified oversized free gallery must be rejected");
@@ -1302,9 +1419,13 @@ mod tests {
         let images = (0..12)
             .map(|index| format!("media:photos/{index}.jpg"))
             .collect::<Vec<_>>();
-        document
-            .widgets
-            .insert("card-1".to_owned(), Widget::Gallery { images: images.clone() });
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Gallery {
+                images: images.clone(),
+                alts: BTreeMap::new(),
+            },
+        );
 
         let rendered = document.for_plan(false);
         assert!(!rendered.widgets.contains_key("card-11"));
@@ -1318,11 +1439,18 @@ mod tests {
             rendered.widgets.get("card-1"),
             Some(&Widget::Gallery {
                 images: images[..8].to_vec(),
+                alts: BTreeMap::new(),
             })
         );
 
         assert!(document.widgets.contains_key("card-11"));
-        assert_eq!(document.widgets.get("card-1"), Some(&Widget::Gallery { images }));
+        assert_eq!(
+            document.widgets.get("card-1"),
+            Some(&Widget::Gallery {
+                images,
+                alts: BTreeMap::new(),
+            })
+        );
         assert_eq!(document.for_plan(true), document);
     }
 }

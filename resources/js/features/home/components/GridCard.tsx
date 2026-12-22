@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  DraggableAttributes,
-  DraggableSyntheticListeners,
-} from "@dnd-kit/core";
+import type { DraggableSyntheticListeners } from "@dnd-kit/core";
 import { useTranslation } from "react-i18next";
 
 import type { GridCard as GridCardModel } from "@/features/home/helpers/gridLayout";
@@ -25,7 +22,6 @@ export type GridCardProps = {
   width: number;
   height: number;
   cardRef?: (node: HTMLDivElement | null) => void;
-  dragAttributes?: DraggableAttributes;
   dragListeners?: DraggableSyntheticListeners;
   onChangeWidget?: (widget: HomeWidget) => void;
   onWidgetFitted?: (fontSize: number) => void;
@@ -51,7 +47,6 @@ export default function GridCard({
   width,
   height,
   cardRef,
-  dragAttributes,
   dragListeners,
   onChangeWidget,
   onWidgetFitted,
@@ -107,10 +102,16 @@ export default function GridCard({
     </div>
   );
 
+  const canKeyboardActivate = editing && !overlay && !disabled && onActivate;
+
   return (
     <div
-      {...dragAttributes}
       {...dragListeners}
+      aria-label={
+        canKeyboardActivate
+          ? t("home.widgets.common.widgetCard", { number: cardNumber })
+          : undefined
+      }
       className={`theme-card absolute left-0 top-0 rounded-3xl bg-card ${
         overlay ? "pointer-events-none z-50 shadow-2xl" : "shadow-sm"
       } ${disabled ? "pointer-events-none" : ""}`}
@@ -125,7 +126,29 @@ export default function GridCard({
       onFocusCapture={
         editing && onActivate ? () => onActivate(card.id) : undefined
       }
+      onKeyDown={(event) => {
+        if (
+          !canKeyboardActivate ||
+          (event.target !== event.currentTarget &&
+            event.target !==
+              event.currentTarget.querySelector("[data-grid-drag]"))
+        ) {
+          return;
+        }
+
+        if (event.key !== "Enter" && event.key !== " ") {
+          return;
+        }
+
+        event.preventDefault();
+        onActivate?.(card.id);
+        requestAnimationFrame(() => {
+          document.querySelector<HTMLElement>("[data-widget-toolbar]")?.focus();
+        });
+      }}
       ref={cardRef}
+      role={canKeyboardActivate ? "group" : undefined}
+      tabIndex={canKeyboardActivate ? 0 : undefined}
       style={
         overlay
           ? {

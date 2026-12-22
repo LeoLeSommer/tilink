@@ -1,4 +1,4 @@
-export const PREVIEW_TOAST_MS = 4000;
+export const PREVIEW_TOAST_MS = 5000;
 
 export function previewToastKey(
   themeId: string | null,

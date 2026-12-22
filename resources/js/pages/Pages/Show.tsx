@@ -37,7 +37,7 @@ export default function Show({
       key={slug}
       slug={slug}
     >
-      <Providers locale={supportedLocale}>
+      <Providers locale={supportedLocale} showAccessibilityMenu>
         <ThemeProvider>
           <HomeGrid onboarding={onboarding} ownerId={ownerId} />
           <ThemeScene />

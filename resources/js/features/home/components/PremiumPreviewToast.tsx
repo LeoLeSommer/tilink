@@ -25,6 +25,7 @@ export default function PremiumPreviewToast({
   const { previewThemeId, previewWallpaper, clearPreview } = useTheme();
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
   const [entered, setEntered] = useState(false);
+  const [paused, setPaused] = useState(false);
   const timerRef = useRef<PreviewToastTimer | null>(null);
   const key = previewToastKey(previewThemeId, previewWallpaper);
   const active = isPreviewToastVisible(key, dismissedKey);
@@ -43,7 +44,6 @@ export default function PremiumPreviewToast({
       setDismissedKey(expiredKey);
     });
     timerRef.current = timer;
-    timer.arm(key);
 
     return () => {
       timer.cancel();
@@ -53,6 +53,19 @@ export default function PremiumPreviewToast({
       }
     };
   }, [key]);
+
+  useEffect(() => {
+    if (key === null) {
+      return;
+    }
+
+    if (paused) {
+      timerRef.current?.cancel();
+      return;
+    }
+
+    timerRef.current?.arm(key);
+  }, [key, paused]);
 
   useEffect(() => {
     if (!active) {
@@ -82,15 +95,20 @@ export default function PremiumPreviewToast({
       <div
         className="premium-preview-toast chrome-neutral pointer-events-auto absolute left-1/2 flex max-w-[calc(100%-20px)] items-center gap-2 rounded-full"
         data-state={active && entered ? "in" : "out"}
+        onBlur={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        role="status"
       >
         <Sparkles aria-hidden className="size-3 shrink-0" />
 
-        <span className="truncate text-[11.5px] font-medium">
+        <span className="truncate text-xs font-medium">
           {t("theme.previewBanner")}
         </span>
 
         <Link
-          className="premium-preview-toast-cta flex h-7 shrink-0 items-center rounded-full px-3 text-[11px] font-semibold"
+          className="premium-preview-toast-cta flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-semibold"
           href="/premium"
         >
           {t("theme.previewUnlock", { price: t("premium.price.monthly") })}

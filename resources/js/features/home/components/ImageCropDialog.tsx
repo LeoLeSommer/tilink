@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import { Loader2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -196,6 +196,55 @@ export default function ImageCropDialog({
     dragRef.current = null;
   };
 
+  const panBy = (deltaX: number, deltaY: number) => {
+    const limitX = getPanLimit(cover.width, frame.width, scale);
+    const limitY = getPanLimit(cover.height, frame.height, scale);
+
+    setOffset((current) => ({
+      x: clamp(current.x + deltaX, -limitX, limitX),
+      y: clamp(current.y + deltaY, -limitY, limitY),
+    }));
+  };
+
+  const resetCrop = () => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  };
+
+  const handleCropKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 32 : 12;
+
+    switch (event.key) {
+      case "ArrowLeft":
+        panBy(-step, 0);
+        break;
+      case "ArrowRight":
+        panBy(step, 0);
+        break;
+      case "ArrowUp":
+        panBy(0, -step);
+        break;
+      case "ArrowDown":
+        panBy(0, step);
+        break;
+      case "+":
+      case "=":
+        changeZoom(ZOOM_STEP);
+        break;
+      case "-":
+        changeZoom(-ZOOM_STEP);
+        break;
+      case "Home":
+      case "0":
+        resetCrop();
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+  };
+
   const handleApply = () => {
     if (imageError || !url || !imageSize) {
       return;
@@ -233,19 +282,27 @@ export default function ImageCropDialog({
 
         <div className="flex flex-col items-center gap-3 py-2">
           <div
-            className={`relative touch-none select-none overflow-hidden bg-muted ${
+            aria-label={t("home.imageCropControls")}
+            className={`relative touch-none select-none overflow-hidden bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none ${
               isCircle ? "rounded-full" : "rounded-3xl"
             }`}
+            onKeyDown={handleCropKeyDown}
             onPointerCancel={handlePointerUp}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onWheel={(event) => changeZoom(event.deltaY > 0 ? -0.2 : 0.2)}
+            role="application"
             style={{ width: frame.width, height: frame.height }}
+            tabIndex={0}
           >
             {loading || url === "" ? (
-              <div className="flex h-full w-full items-center justify-center">
-                <Loader2 className="size-6 animate-spin text-muted-foreground" />
+              <div
+                aria-label={t("home.imageLoading")}
+                className="flex h-full w-full items-center justify-center"
+                role="status"
+              >
+                <Loader2 className="size-6 text-muted-foreground motion-safe:animate-spin" />
               </div>
             ) : (
               <img
@@ -273,11 +330,18 @@ export default function ImageCropDialog({
             />
 
             {imageError ? (
-              <span className="absolute inset-0 flex items-center justify-center bg-muted px-6 text-center text-xs text-muted-foreground">
+              <span
+                className="absolute inset-0 flex items-center justify-center bg-muted px-6 text-center text-xs text-muted-foreground"
+                role="alert"
+              >
                 {t("home.imageLoadError")}
               </span>
             ) : null}
           </div>
+
+          <span aria-live="polite" className="sr-only" role="status">
+            {t("home.imageCropStatus", { zoom: Math.round(scale * 100) })}
+          </span>
 
           <div className="flex items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Button
@@ -297,6 +361,15 @@ export default function ImageCropDialog({
               variant="ghost"
             >
               <ZoomIn />
+            </Button>
+            <Button
+              aria-label={t("home.imageReset")}
+              onClick={resetCrop}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <RotateCcw />
             </Button>
           </div>
         </div>

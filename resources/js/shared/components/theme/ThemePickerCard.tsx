@@ -34,7 +34,7 @@ export default function ThemePickerCard({
   const colors = resolveThemeColors(theme.id, tintId, mode, hue);
   const ui = useThemeUi(theme.id);
   const Preview = ui?.Preview;
-  const className = `theme-option flex w-full flex-col gap-2 rounded-2xl border p-2 text-left transition active:scale-[0.98] ${
+  const className = `theme-option flex w-full flex-col gap-2 rounded-2xl border p-2 text-left transition active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none ${
     selected
       ? "border-ring bg-surface"
       : "border-border bg-background hover:bg-muted"
@@ -44,6 +44,7 @@ export default function ThemePickerCard({
     <button
       aria-label={t(theme.labelKey)}
       aria-pressed={selected}
+      aria-describedby={locked ? `theme-premium-${theme.id}` : undefined}
       className={className}
       onClick={onPress}
       type="button"
@@ -59,7 +60,7 @@ export default function ThemePickerCard({
         ) : (
           <span
             aria-hidden
-            className="my-auto h-16 w-full animate-pulse rounded-xl"
+            className="my-auto h-16 w-full rounded-xl motion-safe:animate-pulse"
             style={{ backgroundColor: colors.card }}
           />
         )}
@@ -74,7 +75,7 @@ export default function ThemePickerCard({
           >
             {t(theme.labelKey)}
           </span>
-          <span className="truncate text-[11px] text-muted-foreground">
+          <span className="truncate text-xs text-muted-foreground">
             {t(theme.taglineKey)}
           </span>
         </span>
@@ -87,7 +88,10 @@ export default function ThemePickerCard({
           ) : null}
 
           {locked ? (
-            <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <span
+              className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+              id={`theme-premium-${theme.id}`}
+            >
               <Lock aria-hidden className="size-3" />
               {t("theme.premiumBadge")}
             </span>

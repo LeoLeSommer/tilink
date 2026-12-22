@@ -21,6 +21,7 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
@@ -195,6 +196,9 @@ function OnboardingAddSlot({
             >
               <SheetHeader>
                 <SheetTitle>{t("home.widgets.common.addWidget")}</SheetTitle>
+                <SheetDescription className="sr-only">
+                  {t("home.widgets.common.addWidgetDescription")}
+                </SheetDescription>
               </SheetHeader>
               {entries}
             </SheetContent>
@@ -205,6 +209,7 @@ function OnboardingAddSlot({
           <PopoverTrigger
             render={
               <button
+                aria-controls={open ? "onboarding-widget-popover" : undefined}
                 aria-describedby={
                   tooltip ? "onboarding-widget-tooltip" : undefined
                 }
@@ -218,7 +223,11 @@ function OnboardingAddSlot({
             }
           />
           {tooltip}
-          <PopoverContent align="start" className="w-80 p-2">
+          <PopoverContent
+            align="start"
+            className="w-80 p-2"
+            id="onboarding-widget-popover"
+          >
             {entries}
           </PopoverContent>
         </Popover>
@@ -312,7 +321,7 @@ export function OnboardingProfileCard({
                 aria-describedby={describedBy || undefined}
                 aria-invalid={error !== null}
                 aria-label={t("home.onboarding.nameLabel")}
-                className="w-full bg-transparent p-0 text-center text-xl font-bold text-foreground outline-none placeholder:text-muted-foreground"
+                className="w-full rounded-sm bg-transparent p-0 text-center text-xl font-bold text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
                 id="onboarding-name"
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={t("home.onboarding.namePlaceholder")}

@@ -26,7 +26,7 @@ export default function TintSwatch({
     <button
       aria-label={t(tint.labelKey)}
       aria-pressed={selected}
-      className="flex h-11 w-11 items-center justify-center rounded-full transition active:scale-90"
+      className="flex h-11 w-11 items-center justify-center rounded-full transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-90"
       onClick={onPress}
       type="button"
     >

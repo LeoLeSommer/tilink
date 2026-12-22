@@ -24,8 +24,25 @@ export const imageModel: WidgetModel<ImageWidgetData> = {
     first.scale === second.scale &&
     first.offsetX === second.offsetX &&
     first.offsetY === second.offsetY &&
-    first.aspectRatio === second.aspectRatio,
-  normalize: (widget) => widget,
+    first.aspectRatio === second.aspectRatio &&
+    (first.alt ?? "") === (second.alt ?? ""),
+  normalize: (widget) => {
+    const alt = widget.alt?.trim();
+
+    if ((alt ?? "") === (widget.alt ?? "")) {
+      return widget;
+    }
+
+    if (!alt) {
+      const next = { ...widget };
+
+      delete next.alt;
+
+      return next;
+    }
+
+    return { ...widget, alt };
+  },
   validate: (value): value is ImageWidgetData =>
     value.type === "image" &&
     typeof value.uri === "string" &&
@@ -37,6 +54,7 @@ export const imageModel: WidgetModel<ImageWidgetData> = {
     Number.isFinite(value.offsetY) &&
     typeof value.aspectRatio === "number" &&
     Number.isFinite(value.aspectRatio) &&
-    value.aspectRatio > 0,
+    value.aspectRatio > 0 &&
+    (value.alt === undefined || typeof value.alt === "string"),
   isFullBleed: () => true,
 };

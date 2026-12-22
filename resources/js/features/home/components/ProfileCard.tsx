@@ -115,10 +115,10 @@ export default function ProfileCard({
                   {avatarVisual}
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover/avatar:bg-black/35"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-200 group-hover/avatar:bg-black/35 group-focus-visible/avatar:bg-black/35"
                   >
                     <Upload
-                      className="size-7 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100"
+                      className="size-7 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100 group-focus-visible/avatar:opacity-100"
                       strokeWidth={1.8}
                     />
                   </span>
@@ -144,7 +144,7 @@ export default function ProfileCard({
               {editing ? (
                 <input
                   aria-label={t("home.profileNameLabel")}
-                  className="w-full bg-transparent p-0 text-center text-xl font-bold text-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full rounded-sm bg-transparent p-0 text-center text-xl font-bold text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
                   onChange={(event) =>
                     onChange({ ...profile, name: event.target.value })
                   }
@@ -170,7 +170,7 @@ export default function ProfileCard({
                 <textarea
                   ref={descriptionRef}
                   aria-label={t("home.profileDescriptionLabel")}
-                  className="w-full resize-none overflow-y-auto bg-transparent p-0 text-center text-sm leading-5 text-muted-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full resize-none overflow-y-auto rounded-sm bg-transparent p-0 text-center text-sm leading-5 text-muted-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
                   onChange={(event) =>
                     onChange({
                       ...profile,

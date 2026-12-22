@@ -63,7 +63,7 @@ export default function WallpaperPicker() {
         </h2>
 
         {premium ? null : (
-          <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             <Lock aria-hidden className="size-3" />
             {t("theme.premiumBadge")}
           </span>

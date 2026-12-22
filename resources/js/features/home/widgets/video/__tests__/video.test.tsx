@@ -25,7 +25,7 @@ import VideoWidget from "@/features/home/widgets/video/VideoWidget";
 import Providers from "@/shared/components/Providers";
 
 function render(
-  widget: { type: "video"; uri: string; loop?: boolean },
+  widget: { type: "video"; uri: string; loop?: boolean; captions?: string },
   editing = false,
   premium = false,
 ): string {
@@ -61,6 +61,19 @@ describe("VideoWidget", () => {
     expect(markup).toContain("Show controls");
     expect(markup).not.toContain(">Play<");
     expect(markup).not.toContain(">Pause<");
+  });
+
+  it("attaches a captions track when subtitles are provided", () => {
+    const markup = render({
+      type: "video",
+      uri: "media:clip.mp4",
+      loop: true,
+      captions: "media:captions.vtt",
+    });
+
+    expect(markup).toContain('kind="captions"');
+    expect(markup).toContain('src="https://media.example/captions.vtt"');
+    expect(markup).toContain('label="Subtitles"');
   });
 
   it("renders a locked Premium overlay for free owners editing a video", () => {

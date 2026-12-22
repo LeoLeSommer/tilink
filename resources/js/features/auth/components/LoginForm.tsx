@@ -4,7 +4,7 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { Link, router, useForm, usePage } from "@inertiajs/react";
 import { cn } from "cn";
 import { ArrowRight, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -46,6 +46,8 @@ export default function LoginForm({
   const [leaving, setLeaving] = useState(false);
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const emailError = errors.email;
 
   useEffect(() => {
     if (!sent) {
@@ -88,6 +90,18 @@ export default function LoginForm({
   const code = codeForm.data.code;
   const codeError = error ?? codeForm.errors.code ?? null;
   const visibleCodeError = code === "" ? codeError : null;
+
+  useEffect(() => {
+    if (emailError) {
+      emailInputRef.current?.focus();
+    }
+  }, [emailError]);
+
+  useEffect(() => {
+    if (visibleCodeError) {
+      document.getElementById("sign-in-code-1")?.focus();
+    }
+  }, [visibleCodeError]);
 
   const resend = () => {
     if (!email || resending) {
@@ -146,7 +160,7 @@ export default function LoginForm({
           }}
         >
           {visibleCodeError ? (
-            <Alert variant="destructive">
+            <Alert id="code-error" variant="destructive">
               <AlertDescription>{visibleCodeError}</AlertDescription>
             </Alert>
           ) : null}
@@ -170,6 +184,7 @@ export default function LoginForm({
             >
               {CODE_SLOTS.map((index) => (
                 <OTPField.Input
+                  aria-describedby={visibleCodeError ? "code-error" : undefined}
                   aria-invalid={visibleCodeError ? true : undefined}
                   className="size-11 rounded-xl border border-input bg-transparent text-center text-lg font-medium text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:size-12"
                   key={index}
@@ -195,6 +210,9 @@ export default function LoginForm({
                 ? t("login.resent")
                 : t("login.resend")}
           </Button>
+          <span aria-live="polite" className="sr-only">
+            {resending ? t("login.resending") : resent ? t("login.resent") : ""}
+          </span>
         </form>
       </AuthShell>
     );
@@ -229,13 +247,16 @@ export default function LoginForm({
             </Label>
             <div className="relative">
               <Input
-                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={emailError ? "email-error" : undefined}
+                aria-errormessage={emailError ? "email-error" : undefined}
+                aria-invalid={emailError ? true : undefined}
                 autoComplete="email"
                 className="h-12 rounded-2xl bg-transparent pr-14 pl-4 text-base md:text-base"
                 id="email"
                 name="email"
                 onChange={(event) => setData("email", event.target.value)}
                 placeholder={t("login.emailPlaceholder")}
+                ref={emailInputRef}
                 type="email"
                 value={data.email}
               />
@@ -249,8 +270,14 @@ export default function LoginForm({
                 <ArrowRight aria-hidden="true" />
               </Button>
             </div>
-            {errors.email ? (
-              <p className="text-sm text-destructive">{errors.email}</p>
+            {emailError ? (
+              <p
+                className="text-sm text-destructive"
+                id="email-error"
+                role="alert"
+              >
+                {emailError}
+              </p>
             ) : null}
           </div>
         </form>

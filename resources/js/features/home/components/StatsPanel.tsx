@@ -205,7 +205,7 @@ export default function StatsPanel() {
             <BarChart3 aria-hidden="true" />
             {t("stats.title")}
           </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             <Lock aria-hidden className="size-3" />
             {t("stats.premiumBadge")}
           </span>
@@ -228,6 +228,7 @@ export default function StatsPanel() {
   return (
     <section className="flex flex-col gap-3">
       <button
+        aria-controls={open ? "stats-panel" : undefined}
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
         onClick={() => setOpen((current) => !current)}
@@ -246,7 +247,7 @@ export default function StatsPanel() {
       </button>
 
       {open ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4" id="stats-panel">
           <ButtonGroup
             ariaLabel={t("stats.rangeLabel")}
             onChange={selectRange}
