@@ -566,7 +566,11 @@ export default function LandingContent({
         ref={rootRef}
       >
         <LandingNav dashboardHref={dashboardHref} scrolled={navScrolled} />
-        <main className="landing-main" id="landing-main">
+        <main
+          className="landing-main outline-none"
+          id="landing-main"
+          tabIndex={-1}
+        >
           <LandingHero dashboardHref={dashboardHref} scrolled={navScrolled} />
           <div
             className="landing-film"

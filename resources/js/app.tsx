@@ -5,6 +5,7 @@ import "../css/app.css";
 import { createInertiaApp, router } from "@inertiajs/react";
 
 import AppBackground from "@/shared/components/AppBackground";
+import NavigationFocus from "@/shared/components/NavigationFocus";
 
 void createInertiaApp({
   serverHead: true,
@@ -14,6 +15,7 @@ void createInertiaApp({
   withApp: (app) => (
     <>
       <AppBackground />
+      <NavigationFocus />
       {app}
     </>
   ),

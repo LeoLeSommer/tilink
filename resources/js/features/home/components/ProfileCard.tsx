@@ -144,7 +144,7 @@ export default function ProfileCard({
               {editing ? (
                 <input
                   aria-label={t("home.profileNameLabel")}
-                  className="w-full bg-transparent p-0 text-center text-xl font-bold text-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full rounded-md bg-transparent p-0 text-center text-xl font-bold text-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   onChange={(event) =>
                     onChange({ ...profile, name: event.target.value })
                   }
@@ -170,7 +170,7 @@ export default function ProfileCard({
                 <textarea
                   ref={descriptionRef}
                   aria-label={t("home.profileDescriptionLabel")}
-                  className="w-full resize-none overflow-y-auto bg-transparent p-0 text-center text-sm leading-5 text-muted-foreground outline-none placeholder:text-muted-foreground"
+                  className="w-full resize-none overflow-y-auto rounded-md bg-transparent p-0 text-center text-sm leading-5 text-muted-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   onChange={(event) =>
                     onChange({
                       ...profile,

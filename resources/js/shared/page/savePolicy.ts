@@ -52,7 +52,7 @@ export function saveAttemptPolicy(attempt: SaveAttempt): SaveAttemptPolicy {
 }
 
 export function canRetryExplicitly(saveState: SaveState): boolean {
-  return saveState === "error" || saveState === "invalid";
+  return saveState === "error";
 }
 
 export type FlushPlan = "idle" | "queue" | "send";

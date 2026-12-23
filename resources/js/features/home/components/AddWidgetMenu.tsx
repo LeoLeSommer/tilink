@@ -26,6 +26,15 @@ export default function AddWidgetMenu({
   onSelect,
 }: AddWidgetMenuProps) {
   const { t } = useTranslation();
+  const restoreTriggerFocus = () => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>("[data-add-widget-trigger]")?.focus();
+    });
+  };
 
   return (
     <Sheet
@@ -33,6 +42,7 @@ export default function AddWidgetMenu({
       onOpenChange={(open) => {
         if (!open) {
           onClose();
+          restoreTriggerFocus();
         }
       }}
     >

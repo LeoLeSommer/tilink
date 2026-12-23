@@ -52,7 +52,9 @@ export default function SpotifyWidget({
 
   return (
     <div
+      aria-hidden={editing ? true : undefined}
       className={`flex-1 overflow-hidden ${editing ? "pointer-events-none" : ""}`}
+      inert={editing ? true : undefined}
     >
       <SpotifyEmbed
         height={contentHeight}

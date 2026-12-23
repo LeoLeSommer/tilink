@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   flash: {} as Record<string, unknown>,
+  errors: {} as Record<string, string>,
 }));
 
 vi.mock("@inertiajs/react", () => ({
@@ -21,7 +22,7 @@ vi.mock("@inertiajs/react", () => ({
     transform: vi.fn(),
     post: vi.fn(),
     processing: false,
-    errors: {},
+    errors: state.errors,
   }),
 }));
 
@@ -59,6 +60,7 @@ describe("LoginForm Google button", () => {
 describe("LoginForm code entry step", () => {
   it("shows six code boxes after the email was sent", () => {
     state.flash = { sent: true, email: "you@example.com" };
+    state.errors = {};
 
     const markup = render();
 
@@ -71,12 +73,32 @@ describe("LoginForm code entry step", () => {
     expect(markup).not.toContain('role="alert"');
   });
 
+  it("labels each code slot distinctly", () => {
+    state.flash = { sent: true, email: "you@example.com" };
+    state.errors = {};
+
+    const markup = render("en");
+
+    expect(
+      markup.match(/aria-labelledby="sign-in-code-slot-\d"/g),
+    ).toHaveLength(6);
+    expect(markup).toContain('id="sign-in-code-slot-1"');
+    expect(markup).toContain(">Digit 1 of 6<");
+    expect(markup).toContain(">Digit 6 of 6<");
+    expect(markup).toContain('aria-label="Sign-in code"');
+
+    const french = render("fr");
+    expect(french).toContain(">Chiffre 1 sur 6<");
+    expect(french).toContain(">Chiffre 6 sur 6<");
+  });
+
   it("shows the code error on the same step", () => {
     state.flash = {
       sent: true,
       email: "you@example.com",
       error: "This sign-in code is invalid or has expired.",
     };
+    state.errors = {};
 
     const markup = render();
 
@@ -88,11 +110,29 @@ describe("LoginForm code entry step", () => {
 
   it("renders the French copy", () => {
     state.flash = { sent: true, email: "vous@exemple.com" };
+    state.errors = {};
 
     const markup = render("fr");
 
     expect(markup).toContain("Saisissez votre code de connexion");
     expect(markup).toContain("Code de connexion");
     expect(markup).toContain("Renvoyer le code et le lien");
+  });
+});
+
+describe("LoginForm email error wiring", () => {
+  it("ties the email error to its field with an id and aria-describedby", () => {
+    state.flash = {};
+    state.errors = { email: "The email field is required." };
+
+    const markup = render();
+
+    expect(markup).toContain('id="email-error"');
+    expect(markup).toContain("The email field is required.");
+    expect(markup).toMatch(
+      /<input[^>]*id="email"[^>]*aria-describedby="email-error"[^>]*aria-invalid="true"/,
+    );
+
+    state.errors = {};
   });
 });

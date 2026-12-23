@@ -38,11 +38,13 @@ const PROFILE_CARD_FADE_MS = 300;
 export type HomeGridProps = {
   ownerId: number | null;
   onboarding?: boolean;
+  onChromeInertChange?: (inert: boolean) => void;
 };
 
 export default function HomeGrid({
   ownerId,
   onboarding = false,
+  onChromeInertChange,
 }: HomeGridProps) {
   const viewportWidth = useViewportWidth();
   const { theme } = useTheme();
@@ -176,12 +178,21 @@ export default function HomeGrid({
     />
   );
   const shellClassName =
-    "relative flex w-full flex-col overflow-hidden " +
+    "relative flex w-full flex-col overflow-hidden outline-none " +
     (framePresent
       ? "h-full"
       : "app-backdrop h-dvh pt-[env(safe-area-inset-top)]");
+  const canvasInert = isCompact && isPanelOpen && canEdit && !showOnboarding;
+  useEffect(() => {
+    onChromeInertChange?.(canvasInert || showOnboarding);
+  }, [canvasInert, onChromeInertChange, showOnboarding]);
   const appShell = (
-    <main className={shellClassName}>
+    <main
+      aria-hidden={canvasInert ? true : undefined}
+      className={shellClassName}
+      inert={canvasInert ? true : undefined}
+      tabIndex={-1}
+    >
       {showOnboarding ? (
         <div
           aria-hidden
