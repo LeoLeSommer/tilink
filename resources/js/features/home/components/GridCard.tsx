@@ -169,7 +169,9 @@ export default function GridCard({
                 ? "none"
                 : "transform 200ms ease-out, width 200ms ease-out, height 200ms ease-out",
               touchAction: editing ? "none" : "auto",
-              visibility: ghost ? "hidden" : "visible",
+              // Stay focusable while hidden: visibility:hidden blurs the card and
+              // breaks dnd-kit's keyboard focus restore after a drop.
+              opacity: ghost ? 0 : 1,
             }
       }
     >
