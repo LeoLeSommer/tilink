@@ -1130,26 +1130,18 @@
 }
 
 .landing-final-premium {
-  display: inline-flex;
   min-height: 44px;
-  align-items: center;
-  gap: 7px;
   margin-top: 18px;
-  color: var(--muted-foreground);
-  font-size: 12.5px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.18s ease;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .landing-premium-icon {
   width: 14px;
   height: 14px;
   flex: none;
-}
-
-.landing-final-premium:hover {
-  color: var(--foreground);
 }
 
 .landing-footer {
@@ -1193,6 +1185,28 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.landing-footer-premium {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 62%, transparent);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.landing-footer-premium:hover {
+  background: var(--muted);
 }
 
 /* ---------------- Page board and mock widgets ---------------- */
@@ -2418,6 +2432,10 @@
 
 @media (max-width: 900px) {
   .landing-nav-link {
+    min-height: 44px;
+  }
+
+  .landing-nav-signin {
     display: none;
   }
 
@@ -2870,7 +2888,8 @@
   .landing-btn-arrow,
   .landing-nav,
   .landing-nav-link,
-  .landing-final-premium {
+  .landing-final-premium,
+  .landing-footer-premium {
     transition: none;
   }
 }
