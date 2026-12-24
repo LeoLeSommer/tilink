@@ -3,6 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 const pageState = vi.hoisted(() => ({ premium: false }));
+const viewportState = vi.hoisted(() => ({ width: 1024 }));
+
+vi.mock("@/shared/hooks/useViewportWidth", () => ({
+  default: () => viewportState.width,
+}));
 
 vi.mock("@inertiajs/react", () => ({
   Link: ({
@@ -43,8 +48,11 @@ function render(
   locale: "en" | "fr" = "en",
   theme: PageDocument["theme"] = pageDocument.theme,
   premium = false,
+  options: { width?: number; open?: boolean; editing?: boolean } = {},
 ): string {
+  const { width = 1024, open = true, editing = true } = options;
   pageState.premium = premium;
+  viewportState.width = width;
   return renderToStaticMarkup(
     <PageDocumentProvider
       initialContent={{ ...pageDocument, theme }}
@@ -53,7 +61,14 @@ function render(
     >
       <Providers locale={locale}>
         <ThemeProvider>
-          <SettingsPanel onOpenChange={vi.fn()} open toggleDisabled={false} />
+          <SettingsPanel
+            editing={editing}
+            onClosePanel={vi.fn()}
+            onOpenSettings={vi.fn()}
+            onToggleEdit={vi.fn()}
+            open={open}
+            toggleDisabled={false}
+          />
         </ThemeProvider>
       </Providers>
     </PageDocumentProvider>,
@@ -271,5 +286,68 @@ describe("SettingsPanel", () => {
     expect(scroll).toContain("lucide-lock");
 
     expect(render("fr")).toContain("Statistiques");
+  });
+});
+
+describe("SettingsPanel compact editor controls", () => {
+  const compactClosed = { width: 390, open: false };
+
+  it("shows only the enter-edit FAB in compact view mode", () => {
+    const markup = render("en", pageDocument.theme, false, {
+      ...compactClosed,
+      editing: false,
+    });
+
+    expect(markup).toContain(">Edit<");
+    expect(markup).not.toContain(">Done<");
+    expect(markup).not.toContain(">Settings<");
+    expect(markup).not.toContain('id="settings-panel"');
+    expect(markup).not.toContain("settings-panel-aside");
+  });
+
+  it("stacks the Settings and Done FABs while editing on compact in both locales", () => {
+    const english = render("en", pageDocument.theme, false, {
+      ...compactClosed,
+      editing: true,
+    });
+    expect(english).toContain(">Settings<");
+    expect(english).toContain(">Done<");
+    expect(english).not.toContain('id="settings-panel"');
+
+    const french = render("fr", pageDocument.theme, false, {
+      ...compactClosed,
+      editing: true,
+    });
+    expect(french).toContain(">Réglages<");
+    expect(french).toContain(">Terminé<");
+  });
+
+  it("opens the settings panel full screen on compact and hides the FABs", () => {
+    const markup = render("en", pageDocument.theme, false, {
+      width: 390,
+      open: true,
+      editing: true,
+    });
+
+    expect(markup).toContain('id="settings-panel"');
+    expect(markup).toContain('style="width:100%"');
+    expect(markup).toContain("max-w-full");
+    expect(markup).toContain("left-0");
+    expect(markup).toContain('aria-label="Hide settings"');
+    expect(markup).not.toContain("rounded-full px-5 shadow-lg");
+    expect(markup).not.toContain(">Done<");
+  });
+
+  it("keeps the desktop panel width and toggle unchanged", () => {
+    const markup = render("en", pageDocument.theme, false, {
+      width: 1280,
+      open: true,
+      editing: true,
+    });
+
+    expect(markup).toContain('style="width:360px"');
+    expect(markup).not.toContain('style="width:100%"');
+    expect(markup).toContain('aria-pressed="true"');
+    expect(markup).toContain(">Done<");
   });
 });

@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const pageState: {
   user: { id: number; email: string; name: string } | null;
 } = { user: null };
+const viewportState = vi.hoisted(() => ({ width: 1024 }));
+
+vi.mock("@/shared/hooks/useViewportWidth", () => ({
+  default: () => viewportState.width,
+}));
 
 vi.mock("@inertiajs/react", () => ({
   Link: ({
@@ -122,5 +127,40 @@ describe("HomeGrid onboarding", () => {
     expect(markup).not.toContain('data-onboarding="add-widget"');
     expect(markup).toContain("Taylor");
     expect(markup).toContain(">Done<");
+  });
+});
+
+describe("HomeGrid compact editor mode", () => {
+  beforeEach(() => {
+    pageState.user = owner;
+    viewportState.width = 390;
+  });
+
+  afterEach(() => {
+    viewportState.width = 1024;
+  });
+
+  it("starts the compact owner in view mode with the settings panel closed", () => {
+    const markup = renderPage(owner.id);
+
+    expect(markup).toContain("Taylor");
+    expect(markup).toContain(">Edit<");
+    expect(markup).not.toContain(">Done<");
+    expect(markup).not.toContain('id="settings-panel"');
+    expect(markup).not.toContain("settings-panel-aside");
+    expect(markup).not.toContain(">Settings<");
+  });
+
+  it("keeps compact onboarding and visitors free of edit affordances", () => {
+    const onboardingMarkup = renderPage(owner.id, true);
+    expect(onboardingMarkup).toContain('data-onboarding="add-widget"');
+    expect(onboardingMarkup).not.toContain(">Edit<");
+    expect(onboardingMarkup).not.toContain('id="settings-panel"');
+
+    pageState.user = visitor;
+    const visitorMarkup = renderPage(owner.id);
+    expect(visitorMarkup).toContain("Taylor");
+    expect(visitorMarkup).not.toContain(">Edit<");
+    expect(visitorMarkup).not.toContain('id="settings-panel"');
   });
 });

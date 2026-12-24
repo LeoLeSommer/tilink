@@ -17,6 +17,13 @@ import {
   type GridLayout,
   type GridMetrics,
 } from "@/features/home/helpers/gridLayout";
+import {
+  closeSettingsPanel,
+  enterEditMode,
+  exitEditMode,
+  openSettingsPanel,
+  type EditorModeState,
+} from "@/features/home/helpers/editorMode";
 import type {
   ProfileAvatar,
   ProfileData,
@@ -60,8 +67,10 @@ export type HomeEditorProfile = {
 };
 
 export type HomeEditorArgs = {
+  isEditing: boolean;
   isPanelOpen: boolean;
-  setIsPanelOpen: (open: boolean) => void;
+  compact: boolean;
+  setMode: (mode: EditorModeState) => void;
   grid: HomeEditorGrid;
   widgets: HomeEditorWidgets;
   profile: HomeEditorProfile;
@@ -90,15 +99,19 @@ export type HomeEditor = {
   handlePickAvatar: () => Promise<void>;
   handleApplyAvatar: (avatar: ProfileAvatar) => void;
   handleCancelAvatar: () => void;
-  handlePanelOpenChange: (open: boolean) => void;
+  handleToggleEdit: () => void;
+  handleOpenSettings: () => void;
+  handleClosePanel: () => void;
   handleSelectWidget: (type: WidgetType) => void;
   handleConfirmDelete: () => void;
   handleCancelDelete: () => void;
 };
 
 export default function useHomeEditor({
+  isEditing,
   isPanelOpen,
-  setIsPanelOpen,
+  compact,
+  setMode,
   grid,
   widgets: widgetStore,
   profile: profileStore,
@@ -185,25 +198,45 @@ export default function useHomeEditor({
     setAvatarEditor(null);
   }, []);
 
-  const handlePanelOpenChange = useCallback(
-    (open: boolean) => {
-      if (open) {
-        setIsPanelOpen(true);
-        setActiveCardId(cards[0]?.id ?? null);
-        return;
-      }
+  const resetEditingSession = useCallback(() => {
+    normalizeWidgets();
+    trimTextEnds();
+    setMobilePreview(false);
+    setActiveCardId(null);
+    setFocusUrlRequest(null);
+    setOverlayCardId(null);
+    setAvatarEditor(null);
+  }, [normalizeWidgets, setMobilePreview, trimTextEnds]);
 
-      normalizeWidgets();
-      trimTextEnds();
-      setMobilePreview(false);
-      setIsPanelOpen(false);
-      setActiveCardId(null);
-      setFocusUrlRequest(null);
-      setOverlayCardId(null);
-      setAvatarEditor(null);
-    },
-    [cards, normalizeWidgets, setIsPanelOpen, setMobilePreview, trimTextEnds],
-  );
+  const handleExitEdit = useCallback(() => {
+    resetEditingSession();
+    setMode(exitEditMode());
+  }, [resetEditingSession, setMode]);
+
+  const handleToggleEdit = useCallback(() => {
+    const active = compact ? isEditing : isPanelOpen;
+
+    if (active) {
+      handleExitEdit();
+      return;
+    }
+
+    setMode(enterEditMode(compact));
+    setActiveCardId(compact ? null : (cards[0]?.id ?? null));
+  }, [cards, compact, handleExitEdit, isEditing, isPanelOpen, setMode]);
+
+  const handleOpenSettings = useCallback(() => {
+    setMode(openSettingsPanel({ isEditing, isPanelOpen }));
+  }, [isEditing, isPanelOpen, setMode]);
+
+  const handleClosePanel = useCallback(() => {
+    if (!compact) {
+      handleExitEdit();
+      return;
+    }
+
+    setMode(closeSettingsPanel({ isEditing, isPanelOpen }, compact));
+  }, [compact, handleExitEdit, isEditing, isPanelOpen, setMode]);
 
   const handleSelectWidget = useCallback(
     (type: WidgetType) => {
@@ -222,10 +255,10 @@ export default function useHomeEditor({
       }
 
       setIsAddMenuOpen(false);
-      setIsPanelOpen(true);
+      setMode(enterEditMode(compact));
       setActiveCardId(cardId);
     },
-    [addCard, setCardSize, setIsPanelOpen, updateWidget],
+    [addCard, compact, setCardSize, setMode, updateWidget],
   );
 
   useEffect(() => {
@@ -313,7 +346,9 @@ export default function useHomeEditor({
     handlePickAvatar,
     handleApplyAvatar,
     handleCancelAvatar,
-    handlePanelOpenChange,
+    handleToggleEdit,
+    handleOpenSettings,
+    handleClosePanel,
     handleSelectWidget,
     handleConfirmDelete,
     handleCancelDelete,

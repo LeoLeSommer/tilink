@@ -2,6 +2,7 @@
   "home": {
     "enterEditMode": "Edit",
     "exitEditMode": "Done",
+    "settings": "Settings",
     "widgets": {
       "common": {
         "addWidget": "Add a widget",

@@ -42,17 +42,22 @@ import { preloadThemeUis } from "@/themes/themeUi";
 export const SETTINGS_PANEL_WIDTH = 360;
 
 const FAB_GAP = 24;
-const FAB_PANEL_CLEARANCE = 200;
 
 export type SettingsPanelProps = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  editing: boolean;
+  onToggleEdit: () => void;
+  onOpenSettings: () => void;
+  onClosePanel: () => void;
   toggleDisabled: boolean;
 };
 
 export default function SettingsPanel({
   open,
-  onOpenChange,
+  editing,
+  onToggleEdit,
+  onOpenSettings,
+  onClosePanel,
   toggleDisabled,
 }: SettingsPanelProps) {
   const { t } = useTranslation();
@@ -82,13 +87,16 @@ export default function SettingsPanel({
     hue ?? (activeTintId ? hexToHue(getTint(activeTintId).light) : 0);
   const viewportWidth = useViewportWidth();
   const { mobilePreview, setMobilePreview } = useDevicePreview();
-  const showDeviceControl = viewportWidth >= GRID_BREAKPOINT;
-  const showToggle =
-    !open || viewportWidth >= SETTINGS_PANEL_WIDTH + FAB_PANEL_CLEARANCE;
+  const isCompact = viewportWidth < GRID_BREAKPOINT;
+  const showDeviceControl = !isCompact;
+  const showToggle = !open || !isCompact;
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryMounted, setGalleryMounted] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(open);
 
   useEffect(
     () => () => {
@@ -115,6 +123,40 @@ export default function SettingsPanel({
       setGalleryMounted(true);
     }
   }, [galleryOpen]);
+
+  useEffect(() => {
+    if (!isCompact) {
+      wasOpenRef.current = open;
+      return;
+    }
+
+    if (open && !wasOpenRef.current) {
+      closeButtonRef.current?.focus();
+    } else if (!open && wasOpenRef.current && editing) {
+      settingsButtonRef.current?.focus();
+    }
+
+    wasOpenRef.current = open;
+  }, [editing, isCompact, open]);
+
+  useEffect(() => {
+    if (!open || !isCompact) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      event.stopPropagation();
+      onClosePanel();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isCompact, onClosePanel, open]);
 
   const copyPageLink = () => {
     if (copyTimer.current !== null) {
@@ -145,34 +187,89 @@ export default function SettingsPanel({
     <div className="settings-panel chrome-neutral">
       {showToggle ? (
         <div
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-50"
-          style={{ right: open ? SETTINGS_PANEL_WIDTH + FAB_GAP : FAB_GAP }}
+          className={
+            "fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-50" +
+            (isCompact ? " right-6 flex flex-col items-end gap-2" : "")
+          }
+          style={
+            isCompact
+              ? undefined
+              : { right: open ? SETTINGS_PANEL_WIDTH + FAB_GAP : FAB_GAP }
+          }
         >
-          <Button
-            aria-pressed={open}
-            className="h-12 gap-2 rounded-full px-5 shadow-lg"
-            disabled={toggleDisabled}
-            onClick={() => onOpenChange(!open)}
-            type="button"
-          >
-            {open ? (
-              <Check className="size-4" />
+          {isCompact ? (
+            editing ? (
+              <>
+                <Button
+                  className="h-12 gap-2 rounded-full px-5 shadow-lg"
+                  disabled={toggleDisabled}
+                  onClick={onOpenSettings}
+                  ref={settingsButtonRef}
+                  type="button"
+                  variant="secondary"
+                >
+                  <Palette className="size-4" />
+                  <span className="text-sm font-semibold">
+                    {t("home.settings")}
+                  </span>
+                </Button>
+                <Button
+                  className="h-12 gap-2 rounded-full px-5 shadow-lg"
+                  disabled={toggleDisabled}
+                  onClick={onToggleEdit}
+                  type="button"
+                >
+                  <Check className="size-4" />
+                  <span className="text-sm font-semibold">
+                    {t("home.exitEditMode")}
+                  </span>
+                </Button>
+              </>
             ) : (
-              <Pencil className="size-4" />
-            )}
-            <span className="text-sm font-semibold">
-              {t(open ? "home.exitEditMode" : "home.enterEditMode")}
-            </span>
-          </Button>
+              <Button
+                className="h-12 gap-2 rounded-full px-5 shadow-lg"
+                disabled={toggleDisabled}
+                onClick={onToggleEdit}
+                type="button"
+              >
+                <Pencil className="size-4" />
+                <span className="text-sm font-semibold">
+                  {t("home.enterEditMode")}
+                </span>
+              </Button>
+            )
+          ) : (
+            <Button
+              aria-pressed={open}
+              className="h-12 gap-2 rounded-full px-5 shadow-lg"
+              disabled={toggleDisabled}
+              onClick={onToggleEdit}
+              type="button"
+            >
+              {open ? (
+                <Check className="size-4" />
+              ) : (
+                <Pencil className="size-4" />
+              )}
+              <span className="text-sm font-semibold">
+                {t(open ? "home.exitEditMode" : "home.enterEditMode")}
+              </span>
+            </Button>
+          )}
         </div>
       ) : null}
 
       {open ? (
         <aside
           aria-label={t("settings.title")}
-          className="settings-panel-aside fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l border-border bg-card text-card-foreground shadow-xl"
+          className={
+            "settings-panel-aside fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-border bg-card text-card-foreground shadow-xl" +
+            (isCompact
+              ? " left-0 w-full border-l-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+              : " border-l")
+          }
           id="settings-panel"
-          style={{ width: SETTINGS_PANEL_WIDTH }}
+          style={{ width: isCompact ? "100%" : SETTINGS_PANEL_WIDTH }}
         >
           <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
             <div className="flex min-w-0 items-center gap-2">
@@ -197,7 +294,8 @@ export default function SettingsPanel({
 
             <Button
               aria-label={t("settings.close")}
-              onClick={() => onOpenChange(false)}
+              onClick={onClosePanel}
+              ref={closeButtonRef}
               size="icon-sm"
               type="button"
               variant="ghost"
