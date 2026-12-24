@@ -53,6 +53,10 @@ function disabledButtons(markup: string): string[] {
   );
 }
 
+function backLink(markup: string): string {
+  return decoded(markup.match(/<a [^>]*aria-label="[^"]*"[^>]*>/)?.[0] ?? "");
+}
+
 describe("PremiumContent", () => {
   it("shows both offers, the trial and founder notes and disabled buttons to guests", () => {
     const markup = renderPremium();
@@ -177,5 +181,55 @@ describe("PremiumContent", () => {
     expect(text).toContain("Premium actif");
     expect(text).toContain("Gérer mon abonnement");
     expect(text).not.toContain("Essayer 14 jours");
+  });
+
+  it("links guests back to the home page in both locales", () => {
+    const french = renderPremium();
+    const fr = backLink(french);
+
+    expect(fr).toContain('href="/"');
+    expect(fr).toContain('aria-label="Retour à l\'accueil"');
+    expect(fr).toContain("size-11");
+    expect(fr).toContain("rounded-full");
+    expect(decoded(french)).toContain(
+      '<span class="sr-only">Retour à l\'accueil</span>',
+    );
+    expect(french).toContain("lucide-arrow-left");
+
+    const english = renderPremium({}, "en");
+    expect(backLink(english)).toContain('href="/"');
+    expect(decoded(backLink(english))).toContain('aria-label="Back to home"');
+  });
+
+  it("links signed-in owners back to their page in both locales", () => {
+    const french = renderPremium({ signedIn: true, dashboardHref: "/lea" });
+    expect(decoded(backLink(french))).toContain('href="/lea"');
+    expect(decoded(backLink(french))).toContain(
+      'aria-label="Retour à ma page"',
+    );
+    expect(decoded(french)).toContain(
+      '<span class="sr-only">Retour à ma page</span>',
+    );
+
+    const english = renderPremium(
+      { signedIn: true, dashboardHref: "/lea" },
+      "en",
+    );
+    expect(decoded(backLink(english))).toContain('href="/lea"');
+    expect(decoded(backLink(english))).toContain(
+      'aria-label="Back to my page"',
+    );
+  });
+
+  it("links signed-in owners without a page to onboarding", () => {
+    const markup = renderPremium({
+      signedIn: true,
+      dashboardHref: "/onboarding/slug",
+    });
+
+    expect(decoded(backLink(markup))).toContain('href="/onboarding/slug"');
+    expect(decoded(backLink(markup))).toContain(
+      'aria-label="Retour à ma page"',
+    );
   });
 });

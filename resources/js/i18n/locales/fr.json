@@ -415,6 +415,8 @@
     "founderNote": "50 artistes fondateurs : 3 €/mois à vie — saisissez le code FONDATEUR au paiement.",
     "loginPrompt": "Connecte-toi pour continuer",
     "loginLink": "Se connecter",
+    "backHome": "Retour à l'accueil",
+    "backToPage": "Retour à ma page",
     "unavailable": "Paiement indisponible pour le moment. Réessaie plus tard.",
     "benefits": {
       "title": "Ce que tu débloques",
