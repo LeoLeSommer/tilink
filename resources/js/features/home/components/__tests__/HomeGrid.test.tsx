@@ -149,6 +149,10 @@ describe("HomeGrid compact editor mode", () => {
     expect(markup).not.toContain('id="settings-panel"');
     expect(markup).not.toContain("settings-panel-aside");
     expect(markup).not.toContain(">Settings<");
+    expect(markup).toContain("pb-[calc(env(safe-area-inset-bottom)+8.5rem)]");
+    expect(markup).not.toContain(
+      "pb-[calc(env(safe-area-inset-bottom)+7.5rem)]",
+    );
   });
 
   it("keeps compact onboarding and visitors free of edit affordances", () => {

@@ -338,6 +338,27 @@ describe("SettingsPanel compact editor controls", () => {
     expect(markup).not.toContain(">Done<");
   });
 
+  it("lifts compact FABs clear of the Made with Tilink badge", () => {
+    const viewMarkup = render("en", pageDocument.theme, false, {
+      ...compactClosed,
+      editing: false,
+    });
+    expect(viewMarkup).toContain(
+      "bottom-[calc(env(safe-area-inset-bottom)+4rem)]",
+    );
+
+    const editMarkup = render("en", pageDocument.theme, false, {
+      ...compactClosed,
+      editing: true,
+    });
+    expect(editMarkup).toContain(
+      "bottom-[calc(env(safe-area-inset-bottom)+4rem)]",
+    );
+    expect(editMarkup).not.toContain(
+      "bottom-[calc(env(safe-area-inset-bottom)+1.5rem)]",
+    );
+  });
+
   it("keeps the desktop panel width and toggle unchanged", () => {
     const markup = render("en", pageDocument.theme, false, {
       width: 1280,
@@ -349,5 +370,11 @@ describe("SettingsPanel compact editor controls", () => {
     expect(markup).not.toContain('style="width:100%"');
     expect(markup).toContain('aria-pressed="true"');
     expect(markup).toContain(">Done<");
+    expect(markup).toContain(
+      "bottom-[calc(env(safe-area-inset-bottom)+1.5rem)]",
+    );
+    expect(markup).not.toContain(
+      "bottom-[calc(env(safe-area-inset-bottom)+4rem)]",
+    );
   });
 });

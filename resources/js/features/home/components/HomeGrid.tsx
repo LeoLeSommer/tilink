@@ -200,10 +200,11 @@ export default function HomeGrid({
     (framePresent
       ? "h-full"
       : "app-backdrop h-dvh pt-[env(safe-area-inset-top)]");
-  const scrollPaddingClassName =
-    compactViewport && isEditing
-      ? "pb-[calc(env(safe-area-inset-bottom)+10.5rem)]"
-      : "pb-[calc(env(safe-area-inset-bottom)+7.5rem)]";
+  const scrollPaddingClassName = !compactViewport
+    ? "pb-[calc(env(safe-area-inset-bottom)+7.5rem)]"
+    : isEditing
+      ? "pb-[calc(env(safe-area-inset-bottom)+12rem)]"
+      : "pb-[calc(env(safe-area-inset-bottom)+8.5rem)]";
   const appShell = (
     <main
       aria-hidden={panelCovered ? true : undefined}

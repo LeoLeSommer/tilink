@@ -188,8 +188,10 @@ export default function SettingsPanel({
       {showToggle ? (
         <div
           className={
-            "fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-50" +
-            (isCompact ? " right-6 flex flex-col items-end gap-2" : "")
+            "fixed z-50 " +
+            (isCompact
+              ? "bottom-[calc(env(safe-area-inset-bottom)+4rem)] right-6 flex flex-col items-end gap-2"
+              : "bottom-[calc(env(safe-area-inset-bottom)+1.5rem)]")
           }
           style={
             isCompact
