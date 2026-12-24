@@ -7,6 +7,10 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 import svgr from "vite-plugin-svgr";
 
 export default defineConfig({
+  publicDir: "public",
+  build: {
+    copyPublicDir: false,
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./resources/js", import.meta.url)),

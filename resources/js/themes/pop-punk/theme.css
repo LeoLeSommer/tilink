@@ -89,9 +89,16 @@
   z-index: -1;
   border-radius: inherit;
   background-color: var(--card-accent);
-  mask-image: var(--texture-cracks);
-  mask-size: 900px 900px;
-  mask-position: 24px 16px;
+  mask-image:
+    radial-gradient(circle at 100% 100%, #000 0%, transparent 55%),
+    var(--texture-cracks);
+  mask-size:
+    100% 100%,
+    900px 900px;
+  mask-position:
+    0 0,
+    24px 16px;
+  mask-composite: intersect, add;
   opacity: 0.3;
 }
 
