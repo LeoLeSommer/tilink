@@ -326,6 +326,9 @@
       "lede": "Free to start, nothing to install. You have your page in a few minutes.",
       "premium": "Want to go further? Discover Tilink Premium"
     },
+    "footer": {
+      "premium": "Discover Premium"
+    },
     "preview": {
       "name": "Miku",
       "description": "Virtual singer and songwriter.",

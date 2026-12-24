@@ -1,5 +1,7 @@
 "use client";
 
+import { Link } from "@inertiajs/react";
+import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
@@ -29,6 +31,10 @@ export default function LandingFooter({
               {t("landing.cta.signIn")}
             </LandingButton>
           ) : null}
+          <Link className="landing-footer-premium" href="/premium">
+            <Sparkles aria-hidden="true" className="landing-premium-icon" />
+            {t("landing.footer.premium")}
+          </Link>
         </div>
       </div>
     </footer>

@@ -326,6 +326,9 @@
       "lede": "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
       "premium": "Envie d'aller plus loin ? Découvre Tilink Premium"
     },
+    "footer": {
+      "premium": "Découvrir Premium"
+    },
     "preview": {
       "name": "Miku",
       "description": "Chanteuse virtuelle et compositrice.",

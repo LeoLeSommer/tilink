@@ -43,7 +43,10 @@ export default function LandingFinalCta({
           <CheckIcon className="landing-micro-check" />
           {t("landing.hero.micro")}
         </p>
-        <Link className="landing-final-premium" href="/premium">
+        <Link
+          className="landing-btn landing-btn-ghost landing-final-premium"
+          href="/premium"
+        >
           <Sparkles aria-hidden="true" className="landing-premium-icon" />
           {t("landing.final.premium")}
         </Link>
