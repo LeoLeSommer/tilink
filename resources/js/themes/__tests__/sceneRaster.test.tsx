@@ -31,6 +31,11 @@ describe("theme scenes", () => {
     );
     expect(markup).toContain("data:image/svg+xml");
     expect(markup).not.toContain("<svg");
+    expect(markup).toContain("cracks-scene");
+    expect(markup).toContain("ambience-cracks");
+    expect(markup).toContain("ambience-cracks-accent");
+    expect(markup).toContain("ambience-grain");
+    expect(markup).toContain("cracks-canvas");
   });
 
   it("rasterizes hippie symbols as svg images", () => {
