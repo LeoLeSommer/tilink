@@ -31,7 +31,36 @@ async fn the_premium_page_renders_for_guests(app: Application) {
         .component("Premium")
         .equals("locale", "en")
         .equals("premium", json!(false))
-        .equals("premiumAccount", json!(null));
+        .equals("premiumAccount", json!(null))
+        .equals("dashboardHref", json!(null));
+}
+
+#[laravel::test]
+async fn the_premium_page_links_signed_in_users_to_their_page(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/premium")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Premium")
+        .equals("dashboardHref", json!("/onboarding/slug"));
+
+    create!(Page {
+        slug: "mine",
+        content: PageDocument::default(),
+        owner_id: Some(user.id as i64),
+    })
+    .await?;
+
+    app.get("/premium")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Premium")
+        .equals("dashboardHref", json!("/mine"));
+
+    Ok(())
 }
 
 #[laravel::test]

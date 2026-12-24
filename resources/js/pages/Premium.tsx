@@ -7,9 +7,14 @@ import usePremium from "@/shared/hooks/usePremium";
 interface Props {
   locale: string;
   premiumAccount?: PremiumAccount | null;
+  dashboardHref?: string | null;
 }
 
-export default function Premium({ locale, premiumAccount = null }: Props) {
+export default function Premium({
+  locale,
+  premiumAccount = null,
+  dashboardHref = null,
+}: Props) {
   const supportedLocale = locale === "fr" ? "fr" : "en";
   const { user } = useAuth();
   const premium = usePremium();
@@ -18,6 +23,7 @@ export default function Premium({ locale, premiumAccount = null }: Props) {
     <I18nProvider locale={supportedLocale}>
       <PremiumContent
         account={premium ? premiumAccount : null}
+        dashboardHref={dashboardHref}
         locale={supportedLocale}
         premium={premium}
         signedIn={user !== null}
