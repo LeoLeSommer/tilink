@@ -88,16 +88,6 @@ export default function HomeOverlays({
   );
 }
 
-export function HomeSettingsPanel({
-  open,
-  onOpenChange,
-  toggleDisabled,
-}: SettingsPanelProps) {
-  return (
-    <SettingsPanel
-      onOpenChange={onOpenChange}
-      open={open}
-      toggleDisabled={toggleDisabled}
-    />
-  );
+export function HomeSettingsPanel(props: SettingsPanelProps) {
+  return <SettingsPanel {...props} />;
 }

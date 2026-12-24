@@ -4,6 +4,11 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 
 import { canEditPage } from "@/features/home/helpers/editAccess";
+import {
+  getInitialEditorMode,
+  normalizeEditorMode,
+  type EditorModeState,
+} from "@/features/home/helpers/editorMode";
 import { GRID_BREAKPOINT } from "@/features/home/helpers/gridLayout";
 import { getHomeLayout } from "@/features/home/helpers/homeLayout";
 import useCardGrid from "@/features/home/hooks/useCardGrid";
@@ -57,12 +62,25 @@ export default function HomeGrid({
   const previewActive = mobilePreview && viewportWidth >= GRID_BREAKPOINT;
   const framePresent = usePresence(previewActive, DEVICE_FRAME_EXIT_MS);
   const windowWidth = framePresent ? PHONE_SCREEN_WIDTH : viewportWidth;
-  const [isPanelOpen, setIsPanelOpen] = useState(canEdit);
-  const isEditing = isPanelOpen && canEdit && !showOnboarding;
-  const panelReservedWidth = isEditing ? SETTINGS_PANEL_WIDTH : 0;
+  const compactViewport = viewportWidth < GRID_BREAKPOINT;
+  const [mode, setMode] = useState<EditorModeState | null>(null);
+  const defaultMode = getInitialEditorMode({
+    canEdit,
+    compact: compactViewport,
+    showOnboarding,
+  });
+  const editorMode =
+    canEdit && !showOnboarding
+      ? normalizeEditorMode(mode ?? defaultMode, compactViewport)
+      : defaultMode;
+  const isEditing = editorMode.isEditing;
+  const isPanelOpen = editorMode.isPanelOpen;
+  const panelCovered = compactViewport && isPanelOpen;
+  const panelReservedWidth =
+    isPanelOpen && !compactViewport ? SETTINGS_PANEL_WIDTH : 0;
   const homeLayout = getHomeLayout(windowWidth, panelReservedWidth);
   const { compact: isCompact, pageWidth, profileWidth } = homeLayout;
-  const panelInset = isEditing && !isCompact ? SETTINGS_PANEL_WIDTH : 0;
+  const panelInset = isPanelOpen && !isCompact ? SETTINGS_PANEL_WIDTH : 0;
   const grid = useCardGrid(windowWidth, homeLayout.gridWidth);
   const widgets = useHomeWidgets();
   const profile = useProfile();
@@ -86,8 +104,10 @@ export default function HomeGrid({
   });
   useEffect(() => drag.cancelDrag(), [drag.cancelDrag, metrics.columns]);
   const editor = useHomeEditor({
+    isEditing,
     isPanelOpen,
-    setIsPanelOpen,
+    compact: compactViewport,
+    setMode,
     grid,
     widgets,
     profile,
@@ -180,8 +200,17 @@ export default function HomeGrid({
     (framePresent
       ? "h-full"
       : "app-backdrop h-dvh pt-[env(safe-area-inset-top)]");
+  const scrollPaddingClassName = !compactViewport
+    ? "pb-[calc(env(safe-area-inset-bottom)+7.5rem)]"
+    : isEditing
+      ? "pb-[calc(env(safe-area-inset-bottom)+12rem)]"
+      : "pb-[calc(env(safe-area-inset-bottom)+8.5rem)]";
   const appShell = (
-    <main className={shellClassName}>
+    <main
+      aria-hidden={panelCovered ? true : undefined}
+      className={shellClassName}
+      inert={panelCovered ? true : undefined}
+    >
       {showOnboarding ? (
         <div
           aria-hidden
@@ -200,7 +229,8 @@ export default function HomeGrid({
       >
         <div
           className={
-            "h-full overflow-y-auto overflow-x-hidden pb-[calc(env(safe-area-inset-bottom)+7.5rem)]" +
+            "h-full overflow-y-auto overflow-x-hidden " +
+            scrollPaddingClassName +
             (showOnboarding ? " pointer-events-none select-none" : "")
           }
           ref={scrollRef}
@@ -263,7 +293,10 @@ export default function HomeGrid({
       )}
       {canEdit && !showOnboarding ? (
         <HomeSettingsPanel
-          onOpenChange={editor.handlePanelOpenChange}
+          editing={isEditing}
+          onClosePanel={editor.handleClosePanel}
+          onOpenSettings={editor.handleOpenSettings}
+          onToggleEdit={editor.handleToggleEdit}
           open={isPanelOpen}
           toggleDisabled={drag.isDragging || drag.isSettling}
         />
