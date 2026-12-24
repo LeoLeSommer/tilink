@@ -14,6 +14,10 @@ import {
 
 const THEMES_DIR = join(process.cwd(), "resources", "js", "themes");
 const AMBIENCE_DIR = join(THEMES_DIR, "ambience");
+const APP_SOURCE = readFileSync(
+  join(process.cwd(), "resources", "js", "app.tsx"),
+  "utf8",
+);
 
 const BASE_CSS = readCss(join(THEMES_DIR, "base.css"));
 const CHROME_CSS = readCss(join(THEMES_DIR, "chrome.css"));
@@ -238,6 +242,14 @@ describe("theme CSS", () => {
   it("keeps the chrome-neutral override on the same neutral palette", () => {
     expectPalette(CHROME_CSS, ".chrome-neutral", NEUTRAL_LIGHT);
     expectPalette(CHROME_CSS, ".dark .chrome-neutral", NEUTRAL_DARK);
+  });
+
+  it("colours the Inertia progress bar with the foreground token", () => {
+    const progress = APP_SOURCE.match(/progress:\s*\{[^}]*\}/)?.[0] ?? "";
+
+    expect(progress).toContain('color: "var(--foreground)"');
+    expect(progress).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(APP_SOURCE).not.toMatch(/f53003/i);
   });
 
   it.each(TINTS)("matches the tint tokens for $id", (tint) => {
