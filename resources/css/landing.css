@@ -1136,6 +1136,7 @@
   font-size: 13.5px;
   line-height: 1.25;
   text-align: center;
+  text-wrap: balance;
 }
 
 .landing-premium-icon {
@@ -2437,6 +2438,10 @@
 
   .landing-nav-signin {
     display: none;
+  }
+
+  .landing-nav-actions {
+    gap: 8px;
   }
 
   .landing-scene-inner {
