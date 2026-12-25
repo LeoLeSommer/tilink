@@ -3,13 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const context = vi.hoisted(() => ({
   saveState: "saved" as "saved" | "saving" | "error" | "conflict" | "invalid",
-  saveError: null as string | null,
 }));
 
 vi.mock("@/shared/page/PageDocumentProvider", () => ({
   usePageDocument: () => ({
     saveState: context.saveState,
-    saveError: context.saveError,
+    fieldErrors: {},
     retry: vi.fn(),
   }),
 }));
@@ -28,32 +27,52 @@ function render(locale: "en" | "fr" = "en"): string {
 describe("SaveIndicator", () => {
   beforeEach(() => {
     context.saveState = "saved";
-    context.saveError = null;
   });
 
-  it("renders nothing once the page is saved", () => {
-    expect(render()).toBe("");
+  it("keeps a polite live region announcing Saved once the page is saved", () => {
+    const markup = render();
+
+    expect(markup).toContain('aria-live="polite"');
+    expect(markup).toContain('role="status"');
+    expect(markup).toContain(">Saved<");
+    expect(markup).not.toContain("fixed bottom-4");
   });
 
-  it("shows the invalid document label with the first server error", () => {
-    context.saveState = "invalid";
-    context.saveError =
-      "widgets.card-17.products.0.url: must be an http(s) URL";
+  it("announces Saving while a save is in flight", () => {
+    context.saveState = "saving";
 
     const markup = render();
 
-    expect(markup).toContain("Save refused: invalid content");
-    expect(markup).toContain(
-      "widgets.card-17.products.0.url: must be an http(s) URL",
-    );
-    expect(markup).toContain("Retry");
-    expect(markup).not.toContain("Premium");
+    expect(markup).toContain('aria-live="polite"');
+    expect(markup).toContain("Saving…");
   });
 
-  it("localizes the invalid document label in French", () => {
+  it("shows a localized message for invalid documents without raw paths or Retry", () => {
     context.saveState = "invalid";
 
-    expect(render("fr")).toContain("Enregistrement refusé : contenu invalide");
+    const markup = render();
+
+    expect(markup).toContain("This change could not be saved");
+    expect(markup).not.toContain("widgets.card");
+    expect(markup).not.toContain("Save refused");
+    expect(markup).not.toContain("Retry");
+  });
+
+  it("localizes the invalid document message in French", () => {
+    context.saveState = "invalid";
+
+    expect(render("fr")).toContain(
+      "Cette modification n&#x27;a pas pu être enregistrée",
+    );
+  });
+
+  it("keeps Retry for retriable network errors", () => {
+    context.saveState = "error";
+
+    const markup = render();
+
+    expect(markup).toContain("Could not save");
+    expect(markup).toContain("Retry");
   });
 
   it("offers a reload action on conflicts without overwriting the server", () => {

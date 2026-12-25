@@ -21,7 +21,7 @@ describe("saveAttemptPolicy", () => {
       autoRetry: false,
       redirectTo: null,
     });
-    expect(canRetryExplicitly("invalid")).toBe(true);
+    expect(canRetryExplicitly("invalid")).toBe(false);
   });
 
   it("keeps the automatic retry for transient save errors", () => {

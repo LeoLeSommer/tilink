@@ -96,7 +96,11 @@ export default function SettingsPanel({
   const copyTimer = useRef<number | null>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const changeThemeRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(open);
+  const wasGalleryOpenRef = useRef(galleryOpen);
 
   useEffect(
     () => () => {
@@ -125,18 +129,28 @@ export default function SettingsPanel({
   }, [galleryOpen]);
 
   useEffect(() => {
-    if (!isCompact) {
-      wasOpenRef.current = open;
+    if (open === wasOpenRef.current) {
       return;
     }
 
-    if (open && !wasOpenRef.current) {
-      closeButtonRef.current?.focus();
-    } else if (!open && wasOpenRef.current && editing) {
-      settingsButtonRef.current?.focus();
+    wasOpenRef.current = open;
+
+    if (open) {
+      if (isCompact) {
+        closeButtonRef.current?.focus();
+      } else {
+        titleRef.current?.focus();
+      }
+
+      return;
     }
 
-    wasOpenRef.current = open;
+    if (isCompact && editing) {
+      settingsButtonRef.current?.focus();
+      return;
+    }
+
+    fabRef.current?.focus();
   }, [editing, isCompact, open]);
 
   useEffect(() => {
@@ -157,6 +171,26 @@ export default function SettingsPanel({
 
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isCompact, onClosePanel, open]);
+
+  useEffect(() => {
+    if (!open) {
+      wasGalleryOpenRef.current = galleryOpen;
+      return;
+    }
+
+    if (galleryOpen === wasGalleryOpenRef.current) {
+      return;
+    }
+
+    wasGalleryOpenRef.current = galleryOpen;
+
+    if (galleryOpen) {
+      titleRef.current?.focus();
+      return;
+    }
+
+    changeThemeRef.current?.focus();
+  }, [galleryOpen, open]);
 
   const copyPageLink = () => {
     if (copyTimer.current !== null) {
@@ -246,6 +280,7 @@ export default function SettingsPanel({
               className="h-12 gap-2 rounded-full px-5 shadow-lg"
               disabled={toggleDisabled}
               onClick={onToggleEdit}
+              ref={fabRef}
               type="button"
             >
               {open ? (
@@ -287,7 +322,11 @@ export default function SettingsPanel({
                 </Button>
               ) : null}
 
-              <p className="truncate text-base font-medium text-foreground">
+              <p
+                className="truncate text-base font-medium text-foreground outline-none"
+                ref={titleRef}
+                tabIndex={-1}
+              >
                 {t(
                   galleryOpen ? "settings.themeGalleryTitle" : "settings.title",
                 )}
@@ -371,6 +410,7 @@ export default function SettingsPanel({
                     aria-label={t("settings.changeTheme")}
                     className="w-full"
                     onClick={() => setGalleryOpen(true)}
+                    ref={changeThemeRef}
                     type="button"
                     variant="outline"
                   >

@@ -4,7 +4,7 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { Link, router, useForm, usePage } from "@inertiajs/react";
 import { cn } from "cn";
 import { ArrowRight, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -88,6 +88,29 @@ export default function LoginForm({
   const code = codeForm.data.code;
   const codeError = error ?? codeForm.errors.code ?? null;
   const visibleCodeError = code === "" ? codeError : null;
+  const emailRef = useRef<HTMLInputElement>(null);
+  const firstCodeRef = useRef<HTMLInputElement>(null);
+  const hadEmailErrorRef = useRef(false);
+  const hadCodeErrorRef = useRef(false);
+  const emailError = errors.email ?? null;
+
+  useEffect(() => {
+    const hasError = emailError !== null || error !== null;
+
+    if (hasError && !hadEmailErrorRef.current) {
+      emailRef.current?.focus();
+    }
+
+    hadEmailErrorRef.current = hasError;
+  }, [emailError, error]);
+
+  useEffect(() => {
+    if (visibleCodeError !== null && !hadCodeErrorRef.current) {
+      firstCodeRef.current?.focus();
+    }
+
+    hadCodeErrorRef.current = visibleCodeError !== null;
+  }, [visibleCodeError]);
 
   const resend = () => {
     if (!email || resending) {
@@ -159,6 +182,7 @@ export default function LoginForm({
               {t("login.codeLabel")}
             </Label>
             <OTPField.Root
+              aria-label={t("login.codeLabel")}
               autoComplete="one-time-code"
               className="flex items-center justify-between gap-2"
               disabled={codeForm.processing}
@@ -171,11 +195,22 @@ export default function LoginForm({
               {CODE_SLOTS.map((index) => (
                 <OTPField.Input
                   aria-invalid={visibleCodeError ? true : undefined}
+                  aria-labelledby={`sign-in-code-slot-${index + 1}`}
                   className="size-11 rounded-xl border border-input bg-transparent text-center text-lg font-medium text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:size-12"
                   key={index}
+                  ref={index === 0 ? firstCodeRef : undefined}
                 />
               ))}
             </OTPField.Root>
+            {CODE_SLOTS.map((index) => (
+              <span
+                className="sr-only"
+                id={`sign-in-code-slot-${index + 1}`}
+                key={index}
+              >
+                {t("login.codeDigitLabel", { index: index + 1 })}
+              </span>
+            ))}
           </div>
 
           <Button
@@ -231,6 +266,7 @@ export default function LoginForm({
             </Label>
             <div className="relative">
               <Input
+                aria-describedby={emailError ? "email-error" : undefined}
                 aria-invalid={errors.email ? true : undefined}
                 autoComplete="email"
                 className="h-12 rounded-2xl bg-transparent pr-14 pl-4 text-base md:text-base"
@@ -238,6 +274,7 @@ export default function LoginForm({
                 name="email"
                 onChange={(event) => setData("email", event.target.value)}
                 placeholder={t("login.emailPlaceholder")}
+                ref={emailRef}
                 type="email"
                 value={data.email}
               />
@@ -252,7 +289,9 @@ export default function LoginForm({
               </Button>
             </div>
             {errors.email ? (
-              <p className="text-sm text-destructive">{errors.email}</p>
+              <p className="text-sm text-destructive" id="email-error">
+                {errors.email}
+              </p>
             ) : null}
           </div>
         </form>

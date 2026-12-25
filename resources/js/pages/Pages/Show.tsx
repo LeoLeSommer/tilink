@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import HomeGrid from "@/features/home/components/HomeGrid";
 import MadeWithBadge from "@/shared/components/MadeWithBadge";
 import Providers from "@/shared/components/Providers";
@@ -29,6 +31,7 @@ export default function Show({
   locale,
 }: Props) {
   const supportedLocale = locale === "fr" ? "fr" : "en";
+  const [chromeInert, setChromeInert] = useState(false);
 
   return (
     <PageDocumentProvider
@@ -39,10 +42,14 @@ export default function Show({
     >
       <Providers locale={supportedLocale}>
         <ThemeProvider>
-          <HomeGrid onboarding={onboarding} ownerId={ownerId} />
+          <HomeGrid
+            onChromeInertChange={setChromeInert}
+            onboarding={onboarding}
+            ownerId={ownerId}
+          />
           <ThemeScene />
         </ThemeProvider>
-        {branded ? <MadeWithBadge /> : null}
+        {branded ? <MadeWithBadge inert={chromeInert} /> : null}
         <SaveIndicator />
       </Providers>
     </PageDocumentProvider>

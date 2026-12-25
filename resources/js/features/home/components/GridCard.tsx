@@ -4,6 +4,7 @@ import type {
   DraggableAttributes,
   DraggableSyntheticListeners,
 } from "@dnd-kit/core";
+import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { GridCard as GridCardModel } from "@/features/home/helpers/gridLayout";
@@ -24,6 +25,7 @@ export type GridCardProps = {
   y: number;
   width: number;
   height: number;
+  cardLabel?: string;
   cardRef?: (node: HTMLDivElement | null) => void;
   dragAttributes?: DraggableAttributes;
   dragListeners?: DraggableSyntheticListeners;
@@ -50,6 +52,7 @@ export default function GridCard({
   y,
   width,
   height,
+  cardLabel,
   cardRef,
   dragAttributes,
   dragListeners,
@@ -107,11 +110,32 @@ export default function GridCard({
     </div>
   );
 
+  const { onKeyDown: dragKeyDown, ...dragPointerListeners } =
+    dragListeners ?? {};
+
+  const handleCardKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    dragKeyDown?.(event);
+
+    if (
+      event.defaultPrevented ||
+      event.key !== "Enter" ||
+      event.target !== event.currentTarget ||
+      !editing ||
+      !onActivate
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    onActivate(card.id);
+  };
+
   return (
     <div
       {...dragAttributes}
-      {...dragListeners}
-      className={`theme-card absolute left-0 top-0 rounded-3xl bg-card ${
+      {...dragPointerListeners}
+      aria-label={dragAttributes ? cardLabel : undefined}
+      className={`theme-card absolute left-0 top-0 rounded-3xl bg-card focus-visible:outline-2 focus-visible:outline-ring ${
         overlay ? "pointer-events-none z-50 shadow-2xl" : "shadow-sm"
       } ${disabled ? "pointer-events-none" : ""}`}
       data-accent={accentIndex}
@@ -125,6 +149,7 @@ export default function GridCard({
       onFocusCapture={
         editing && onActivate ? () => onActivate(card.id) : undefined
       }
+      onKeyDown={dragListeners ? handleCardKeyDown : undefined}
       ref={cardRef}
       style={
         overlay
@@ -144,7 +169,9 @@ export default function GridCard({
                 ? "none"
                 : "transform 200ms ease-out, width 200ms ease-out, height 200ms ease-out",
               touchAction: editing ? "none" : "auto",
-              visibility: ghost ? "hidden" : "visible",
+              // Stay focusable while hidden: visibility:hidden blurs the card and
+              // breaks dnd-kit's keyboard focus restore after a drop.
+              opacity: ghost ? 0 : 1,
             }
       }
     >

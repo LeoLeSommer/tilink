@@ -33,7 +33,7 @@ export default function LinkWidget({
   contentHeight,
 }: LinkWidgetProps) {
   const { t } = useTranslation();
-  const { slug } = usePageDocument();
+  const { slug, fieldErrors } = usePageDocument();
   const urlRef = useRef<HTMLInputElement>(null);
   const labelRef = useRef<HTMLTextAreaElement>(null);
   const labelWidthRef = useRef(-1);
@@ -53,6 +53,8 @@ export default function LinkWidget({
         ? shortSide * SQUARE_ICON_RATIO
         : shortSide
       : FALLBACK_ICON_SIZE;
+  const urlError = fieldErrors[`widgets.${cardId}.url`] ? true : false;
+  const urlErrorId = `link-url-error-${cardId}`;
 
   useEffect(() => {
     if (focusUrlRequest === undefined) {
@@ -61,6 +63,12 @@ export default function LinkWidget({
 
     urlRef.current?.focus();
   }, [focusUrlRequest]);
+
+  useEffect(() => {
+    if (urlError) {
+      urlRef.current?.focus();
+    }
+  }, [fieldErrors, urlError]);
 
   const resizeLabel = useCallback(() => {
     const element = labelRef.current;
@@ -132,7 +140,7 @@ export default function LinkWidget({
         <textarea
           ref={labelRef}
           aria-label={t("home.widgets.link.titleLabel")}
-          className="w-full resize-none overflow-y-auto bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none overflow-y-auto rounded-md bg-transparent p-0 text-base font-semibold text-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           onChange={(event) =>
             onChange({ ...widget, label: event.target.value })
           }
@@ -144,7 +152,7 @@ export default function LinkWidget({
       ) : (
         <input
           aria-label={t("home.widgets.link.titleLabel")}
-          className="w-full bg-transparent p-0 text-base font-semibold text-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full rounded-md bg-transparent p-0 text-base font-semibold text-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           onChange={(event) =>
             onChange({ ...widget, label: event.target.value })
           }
@@ -163,10 +171,14 @@ export default function LinkWidget({
 
       <input
         ref={urlRef}
+        aria-describedby={urlError ? urlErrorId : undefined}
+        aria-invalid={urlError ? true : undefined}
         aria-label={t("home.widgets.link.urlLabel")}
         autoCapitalize="off"
         autoCorrect="off"
-        className="w-full bg-transparent p-0 text-xs font-medium text-muted-foreground outline-none placeholder:text-muted-foreground"
+        className={`w-full rounded-md bg-transparent p-0 text-xs font-medium placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
+          urlError ? "text-destructive" : "text-muted-foreground"
+        }`}
         onChange={(event) => onChange({ ...widget, url: event.target.value })}
         onFocus={onFocus}
         placeholder={t("home.widgets.link.urlPlaceholder")}
@@ -174,6 +186,12 @@ export default function LinkWidget({
         type="url"
         value={widget.url}
       />
+
+      {urlError ? (
+        <p className="text-xs text-destructive" id={urlErrorId}>
+          {t("home.widgets.link.urlInvalid")}
+        </p>
+      ) : null}
     </div>
   ) : isEmpty ? (
     <div className="flex flex-col gap-1">

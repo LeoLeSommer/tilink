@@ -19,7 +19,15 @@
         "premiumLabel": "Premium",
         "upgrade": "Go Premium",
         "premiumBannerTitle": "This widget is a Premium feature",
-        "premiumBannerHint": "Upgrade to Premium to add it to your page."
+        "premiumBannerHint": "Upgrade to Premium to add it to your page.",
+        "widgetLabel": "{{type}} widget",
+        "widgetLabelNamed": "{{type}} widget: {{name}}",
+        "dragRoleDescription": "movable widget",
+        "moveInstructions": "To move a widget, press Space to pick it up, use the arrow keys to move it, press Space to drop it, or press Escape to cancel.",
+        "pickedUp": "Picked up {{name}}. Use the arrow keys to move, Space to drop, Escape to cancel.",
+        "movedTo": "{{name}} moved to column {{column}}, row {{row}}.",
+        "droppedAt": "{{name}} dropped at column {{column}}, row {{row}}.",
+        "moveCancelled": "Move cancelled."
       },
       "groups": {
         "essentials": "Essentials",
@@ -45,6 +53,7 @@
         "empty": "Add a link",
         "emptyHint": "Switch to edit mode",
         "open": "Open {{name}}",
+        "urlInvalid": "Enter a valid http(s) link.",
         "imageLabel": "Change link image",
         "image": {
           "editorTitle": "Link image",
@@ -191,7 +200,8 @@
       "nameTooltip": "Enter your name to get started",
       "nameTooLong": "Your name must be 200 characters or fewer.",
       "confirm": "Create my profile",
-      "saveError": "Could not save. Please try again."
+      "saveError": "Could not save. Please try again.",
+      "profileStep": "Your profile"
     }
   },
   "theme": {
@@ -379,6 +389,7 @@
     "sentTitle": "Enter your sign-in code",
     "sentMessage": "We sent a 6-digit code to your email. Enter it below — it expires in 15 minutes. You can also use the sign-in link in the same email as a fallback.",
     "codeLabel": "Sign-in code",
+    "codeDigitLabel": "Digit {{index}} of 6",
     "resend": "Resend code and link",
     "resending": "Sending…",
     "resent": "Code and link sent",
@@ -445,7 +456,7 @@
     "saved": "Saved",
     "error": "Could not save",
     "conflict": "Changed in another tab",
-    "invalid": "Save refused: invalid content",
+    "invalid": "This change could not be saved",
     "retry": "Retry",
     "reload": "Reload"
   },

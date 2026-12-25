@@ -46,9 +46,11 @@ export default function BandcampWidget({
   if (size === "4x2") {
     return (
       <div
+        aria-hidden={editing ? true : undefined}
         className={`flex h-full w-full items-center justify-center overflow-hidden ${
           editing ? "pointer-events-none" : ""
         }`}
+        inert={editing ? true : undefined}
         style={{ backgroundColor: surfaceColor }}
       >
         <div
@@ -71,7 +73,11 @@ export default function BandcampWidget({
   }
 
   return (
-    <div className={`flex-1 ${editing ? "pointer-events-none" : ""}`}>
+    <div
+      aria-hidden={editing ? true : undefined}
+      className={`flex-1 ${editing ? "pointer-events-none" : ""}`}
+      inert={editing ? true : undefined}
+    >
       <BandcampEmbed
         itemId={widget.itemId}
         itemType={widget.itemType}

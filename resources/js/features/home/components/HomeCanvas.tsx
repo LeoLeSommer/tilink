@@ -5,16 +5,19 @@ import {
   DragOverlay,
   getClientRect,
   useDraggable,
+  type Announcements,
   type DragEndEvent,
   type DragMoveEvent,
   type DragStartEvent,
   type DropAnimation,
   type MeasuringConfiguration,
+  type ScreenReaderInstructions,
   type SensorDescriptor,
   type SensorOptions,
 } from "@dnd-kit/core";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 
 import AddWidgetSlot from "@/features/home/components/AddWidgetSlot";
 import GridCard, {
@@ -34,6 +37,7 @@ import {
 } from "@/features/home/hooks/useGridDrag";
 import type { HomeEditor } from "@/features/home/hooks/useHomeEditor";
 import type { GridView } from "@/features/home/hooks/useGridView";
+import { getWidgetCardLabel } from "@/features/home/widgets/cardLabel";
 import { getWidget } from "@/features/home/widgets/homeWidget";
 import WidgetToolbar from "@/features/home/widgets/WidgetToolbar";
 import type { HomeWidget, WidgetMap } from "@/features/home/widgets/types";
@@ -46,6 +50,10 @@ export type HomeCanvasDrag = {
   isSettling: boolean;
   shouldIgnoreClick: () => boolean;
   sensors: SensorDescriptor<SensorOptions>[];
+  accessibility: {
+    announcements: Announcements;
+    screenReaderInstructions: ScreenReaderInstructions;
+  };
   dropAnimation: DropAnimation;
   onDragStart: (event: DragStartEvent) => void;
   onDragMove: (event: DragMoveEvent) => void;
@@ -93,18 +101,30 @@ const GRID_MEASURING: MeasuringConfiguration = {
 };
 
 type DraggableGridCardProps = GridCardProps & {
+  cardLabel: string;
   dragDisabled: boolean;
 };
 
-function DraggableGridCard({ dragDisabled, ...props }: DraggableGridCardProps) {
+function DraggableGridCard({
+  cardLabel,
+  dragDisabled,
+  ...props
+}: DraggableGridCardProps) {
+  const { t } = useTranslation();
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: props.card.id,
+    data: { label: cardLabel },
     disabled: dragDisabled,
+    attributes: {
+      role: "group",
+      roleDescription: t("home.widgets.common.dragRoleDescription"),
+    },
   });
 
   return (
     <GridCard
       {...props}
+      cardLabel={cardLabel}
       cardRef={setNodeRef}
       dragAttributes={props.editing ? attributes : undefined}
       dragListeners={props.editing ? guardDragListeners(listeners) : undefined}
@@ -141,6 +161,7 @@ export default function HomeCanvas({
     toolbarX,
     toolbarY,
   } = view;
+  const { t } = useTranslation();
   const overlayCard = drag.overlay?.card ?? null;
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
 
@@ -169,6 +190,7 @@ export default function HomeCanvas({
 
   return (
     <DndContext
+      accessibility={drag.accessibility}
       autoScroll={false}
       measuring={GRID_MEASURING}
       onDragCancel={drag.onDragCancel}
@@ -178,7 +200,9 @@ export default function HomeCanvas({
       sensors={drag.sensors}
     >
       <div
+        aria-hidden={showOnboarding ? true : undefined}
         className={`relative${showOnboarding ? " pointer-events-none" : ""}`}
+        inert={showOnboarding ? true : undefined}
         style={{ width: contentWidth, height: canvasHeight }}
       >
         {drag.previewRect ? <GridPlaceholder rect={drag.previewRect} /> : null}
@@ -201,54 +225,63 @@ export default function HomeCanvas({
 
           const rect = getCardRect(placement, metrics);
           const accentIndex = Number(card.id.replace("card-", "")) % accents;
+          const widget = getWidget(widgets.widgets, card.id);
+          const isActiveCard = isEditing && card.id === editor.activeCardId;
 
           return (
-            <DraggableGridCard
-              accentIndex={accentIndex}
-              key={card.id}
-              active={isEditing && card.id === editor.activeCardId}
-              card={card}
-              disabled={drag.isDragging || drag.isSettling}
-              dragDisabled={!isEditing || drag.isDragging || drag.isSettling}
-              editing={isEditing}
-              focusUrlRequest={
-                editor.focusUrlRequest?.cardId === card.id
-                  ? editor.focusUrlRequest.token
-                  : undefined
-              }
-              ghost={overlayCard?.id === card.id}
-              height={rect.height}
-              initialWidgetFontSize={fittedFontSizes[card.id]}
-              onChangeWidget={(next) => updateWidget(card.id, next)}
-              onClickShouldIgnore={drag.shouldIgnoreClick}
-              onActivate={editor.handleActivateCard}
-              onOpenOverlay={editor.handleOpenOverlay}
-              onWidgetFitted={(fontSize) =>
-                handleWidgetFitted(card.id, fontSize)
-              }
-              widget={getWidget(widgets.widgets, card.id)}
-              width={rect.width}
-              x={rect.x}
-              y={rect.y}
-            />
+            <Fragment key={card.id}>
+              <DraggableGridCard
+                accentIndex={accentIndex}
+                card={card}
+                cardLabel={getWidgetCardLabel(widget, t)}
+                active={isActiveCard}
+                disabled={drag.isDragging || drag.isSettling}
+                dragDisabled={!isEditing || drag.isDragging || drag.isSettling}
+                editing={isEditing}
+                focusUrlRequest={
+                  editor.focusUrlRequest?.cardId === card.id
+                    ? editor.focusUrlRequest.token
+                    : undefined
+                }
+                ghost={overlayCard?.id === card.id}
+                height={rect.height}
+                initialWidgetFontSize={fittedFontSizes[card.id]}
+                onChangeWidget={(next) => updateWidget(card.id, next)}
+                onClickShouldIgnore={drag.shouldIgnoreClick}
+                onActivate={editor.handleActivateCard}
+                onOpenOverlay={editor.handleOpenOverlay}
+                onWidgetFitted={(fontSize) =>
+                  handleWidgetFitted(card.id, fontSize)
+                }
+                widget={widget}
+                width={rect.width}
+                x={rect.x}
+                y={rect.y}
+              />
+
+              {isActiveCard &&
+              showToolbar &&
+              activeCard &&
+              activeWidget &&
+              activeRect ? (
+                <WidgetToolbar
+                  card={activeCard}
+                  onChange={(next) => updateWidget(activeCard.id, next)}
+                  onOpenOverlay={() => editor.handleOpenOverlay(activeCard.id)}
+                  onPressDelete={() =>
+                    editor.handleRequestDelete(activeCard.id)
+                  }
+                  onRequestFocusUrl={editor.handlePressLink}
+                  onResize={(size) => setCardSize(activeCard.id, size)}
+                  width={toolbarWidth}
+                  widget={activeWidget}
+                  x={toolbarX}
+                  y={toolbarY}
+                />
+              ) : null}
+            </Fragment>
           );
         })}
-
-        {showToolbar && activeCard && activeWidget && activeRect ? (
-          <WidgetToolbar
-            key={activeCard.id}
-            card={activeCard}
-            onChange={(next) => updateWidget(activeCard.id, next)}
-            onOpenOverlay={() => editor.handleOpenOverlay(activeCard.id)}
-            onPressDelete={() => editor.handleRequestDelete(activeCard.id)}
-            onRequestFocusUrl={editor.handlePressLink}
-            onResize={(size) => setCardSize(activeCard.id, size)}
-            width={toolbarWidth}
-            widget={activeWidget}
-            x={toolbarX}
-            y={toolbarY}
-          />
-        ) : null}
       </div>
 
       {portalTarget ? createPortal(overlay, portalTarget) : overlay}

@@ -33,10 +33,11 @@ export default function AuthShell({
   return (
     <main
       className={cn(
-        "relative z-10 flex min-h-dvh items-center justify-center px-5 py-16 text-foreground",
+        "relative z-10 flex min-h-dvh items-center justify-center px-5 py-16 text-foreground outline-none",
         className,
       )}
       style={style}
+      tabIndex={-1}
     >
       {backHref ? (
         <Link

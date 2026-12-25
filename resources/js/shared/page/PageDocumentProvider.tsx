@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { parseFieldErrors, type FieldErrors } from "./fieldErrors";
 import { patchPage } from "./pageApi";
 import {
   planAfterAttempt,
@@ -21,13 +22,14 @@ import {
 import type { PageDocument } from "./types";
 
 export type { SaveState } from "./savePolicy";
+export type { FieldErrorKind, FieldErrors } from "./fieldErrors";
 
 export type PageDocumentContextValue = {
   slug: string;
   document: PageDocument;
   revision: number;
   saveState: SaveState;
-  saveError: string | null;
+  fieldErrors: FieldErrors;
   update: (updater: (document: PageDocument) => PageDocument) => void;
   completeOnboarding: (name: string) => Promise<boolean>;
   retry: () => void;
@@ -55,7 +57,7 @@ export default function PageDocumentProvider({
   const [pageDocument, setPageDocument] = useState(initialContent);
   const [revision, setRevision] = useState(initialRevision);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const documentRef = useRef(initialContent);
   const revisionRef = useRef(initialRevision);
   const dirtyRef = useRef(false);
@@ -90,12 +92,11 @@ export default function PageDocumentProvider({
       dirtyRef.current = false;
       const startingVersion = versionRef.current;
       setSaveState("saving");
-      setSaveError(null);
       const complete = onboardingComplete || onboardingPendingRef.current;
       let policy = saveAttemptPolicy({ status: "error" });
       let saved = false;
       let redirectTo: string | null = null;
-      let errors: string[] = [];
+      let nextFieldErrors: FieldErrors = {};
 
       try {
         const result = await patchPage(
@@ -116,7 +117,7 @@ export default function PageDocumentProvider({
           revisionRef.current = result.revision;
           setRevision(result.revision);
         } else if (result.status === "invalid") {
-          errors = result.errors;
+          nextFieldErrors = parseFieldErrors(result.errors);
         }
       } catch {
         policy = saveAttemptPolicy({ status: "error" });
@@ -129,7 +130,7 @@ export default function PageDocumentProvider({
         pendingRef.current = false;
         dirtyRef.current = settle.dirty;
         sendingRef.current = false;
-        setSaveError(errors[0] ?? null);
+        setFieldErrors(nextFieldErrors);
 
         if (settle.saveState !== null) {
           setSaveState(settle.saveState);
@@ -170,7 +171,6 @@ export default function PageDocumentProvider({
       dirtyRef.current = true;
       setPageDocument(next);
       setSaveState("saving");
-      setSaveError(null);
 
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
@@ -202,7 +202,6 @@ export default function PageDocumentProvider({
       onboardingPendingRef.current = true;
       setPageDocument(next);
       setSaveState("saving");
-      setSaveError(null);
 
       return flush(false, true);
     },
@@ -264,7 +263,7 @@ export default function PageDocumentProvider({
       document: pageDocument,
       revision,
       saveState,
-      saveError,
+      fieldErrors,
       update,
       completeOnboarding,
       retry,
@@ -274,7 +273,7 @@ export default function PageDocumentProvider({
       pageDocument,
       revision,
       saveState,
-      saveError,
+      fieldErrors,
       update,
       completeOnboarding,
       retry,

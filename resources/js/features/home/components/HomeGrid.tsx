@@ -43,11 +43,13 @@ const PROFILE_CARD_FADE_MS = 300;
 export type HomeGridProps = {
   ownerId: number | null;
   onboarding?: boolean;
+  onChromeInertChange?: (inert: boolean) => void;
 };
 
 export default function HomeGrid({
   ownerId,
   onboarding = false,
+  onChromeInertChange,
 }: HomeGridProps) {
   const viewportWidth = useViewportWidth();
   const { theme } = useTheme();
@@ -196,10 +198,13 @@ export default function HomeGrid({
     />
   );
   const shellClassName =
-    "relative flex w-full flex-col overflow-hidden " +
+    "relative flex w-full flex-col overflow-hidden outline-none " +
     (framePresent
       ? "h-full"
       : "app-backdrop h-dvh pt-[env(safe-area-inset-top)]");
+  useEffect(() => {
+    onChromeInertChange?.(panelCovered || showOnboarding);
+  }, [onChromeInertChange, panelCovered, showOnboarding]);
   const scrollPaddingClassName = !compactViewport
     ? "pb-[calc(env(safe-area-inset-bottom)+7.5rem)]"
     : isEditing
@@ -210,6 +215,7 @@ export default function HomeGrid({
       aria-hidden={panelCovered ? true : undefined}
       className={shellClassName}
       inert={panelCovered ? true : undefined}
+      tabIndex={-1}
     >
       {showOnboarding ? (
         <div

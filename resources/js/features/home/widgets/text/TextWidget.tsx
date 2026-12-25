@@ -110,7 +110,7 @@ export default function TextWidget({
       {editing ? (
         <textarea
           aria-label={accessibilityLabel}
-          className="h-full w-full resize-none overflow-hidden bg-transparent p-0 outline-none placeholder:text-muted-foreground"
+          className="h-full w-full resize-none overflow-hidden bg-transparent p-0 placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           onChange={(event) => handleChangeText(event.target.value)}
           onFocus={onFocus}
           placeholder={placeholder}

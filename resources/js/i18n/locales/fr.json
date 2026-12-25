@@ -19,7 +19,15 @@
         "premiumLabel": "Premium",
         "upgrade": "Passer à Premium",
         "premiumBannerTitle": "Ce widget est une fonctionnalité Premium",
-        "premiumBannerHint": "Passez à Premium pour l'ajouter à votre page."
+        "premiumBannerHint": "Passez à Premium pour l'ajouter à votre page.",
+        "widgetLabel": "Widget {{type}}",
+        "widgetLabelNamed": "Widget {{type}} : {{name}}",
+        "dragRoleDescription": "widget déplaçable",
+        "moveInstructions": "Pour déplacer un widget, appuyez sur Espace pour le saisir, utilisez les flèches pour le déplacer, appuyez sur Espace pour le déposer ou sur Échap pour annuler.",
+        "pickedUp": "{{name}} saisi. Utilisez les flèches pour déplacer, Espace pour déposer, Échap pour annuler.",
+        "movedTo": "{{name}} déplacé en colonne {{column}}, ligne {{row}}.",
+        "droppedAt": "{{name}} déposé en colonne {{column}}, ligne {{row}}.",
+        "moveCancelled": "Déplacement annulé."
       },
       "groups": {
         "essentials": "Essentiels",
@@ -45,6 +53,7 @@
         "empty": "Ajouter un lien",
         "emptyHint": "Passez en mode édition",
         "open": "Ouvrir {{name}}",
+        "urlInvalid": "Saisissez un lien http(s) valide.",
         "imageLabel": "Changer l’image du lien",
         "image": {
           "editorTitle": "Image du lien",
@@ -191,7 +200,8 @@
       "nameTooltip": "Écrivez votre nom pour commencer",
       "nameTooLong": "Votre nom doit contenir 200 caractères maximum.",
       "confirm": "Créer mon profil",
-      "saveError": "Échec de l'enregistrement. Réessayez."
+      "saveError": "Échec de l'enregistrement. Réessayez.",
+      "profileStep": "Votre profil"
     }
   },
   "theme": {
@@ -379,6 +389,7 @@
     "sentTitle": "Saisissez votre code de connexion",
     "sentMessage": "Nous avons envoyé un code à 6 chiffres à votre adresse e-mail. Saisissez-le ci-dessous — il expire dans 15 minutes. Vous pouvez aussi utiliser le lien de connexion dans le même e-mail.",
     "codeLabel": "Code de connexion",
+    "codeDigitLabel": "Chiffre {{index}} sur 6",
     "resend": "Renvoyer le code et le lien",
     "resending": "Envoi…",
     "resent": "Code et lien envoyés",
@@ -445,7 +456,7 @@
     "saved": "Enregistré",
     "error": "Échec de l'enregistrement",
     "conflict": "Modifiée dans un autre onglet",
-    "invalid": "Enregistrement refusé : contenu invalide",
+    "invalid": "Cette modification n'a pas pu être enregistrée",
     "retry": "Réessayer",
     "reload": "Recharger"
   },

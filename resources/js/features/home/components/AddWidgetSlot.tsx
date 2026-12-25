@@ -72,6 +72,7 @@ export default function AddWidgetSlot({
         <button
           aria-label={t("home.widgets.common.addWidget")}
           className={SLOT_CLASSNAME}
+          data-add-widget-trigger=""
           onClick={onPressAdd}
           type="button"
         >

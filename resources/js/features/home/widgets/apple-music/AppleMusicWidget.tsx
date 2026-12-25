@@ -47,7 +47,9 @@ export default function AppleMusicWidget({
 
   return (
     <div
+      aria-hidden={editing ? true : undefined}
       className={`flex-1 overflow-hidden ${editing ? "pointer-events-none" : ""}`}
+      inert={editing ? true : undefined}
     >
       <AppleMusicEmbed
         item={item}

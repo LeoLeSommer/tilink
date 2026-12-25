@@ -46,7 +46,9 @@ export default function DeezerWidget({ widget, editing }: DeezerWidgetProps) {
 
   return (
     <div
+      aria-hidden={editing ? true : undefined}
       className={`flex-1 overflow-hidden ${editing ? "pointer-events-none" : ""}`}
+      inert={editing ? true : undefined}
     >
       <DeezerEmbed item={item} key={`${item.type}-${item.id}`} />
     </div>

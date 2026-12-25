@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, UserRound } from "lucide-react";
-import { useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -15,11 +15,13 @@ import ThemeProfileDecoration from "@/shared/components/theme/ThemeProfileDecora
 import { Button } from "@/shared/components/ui/button";
 import {
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -153,6 +155,21 @@ function OnboardingAddSlot({
   onSelectProfile,
 }: OnboardingAddSlotProps) {
   const { t } = useTranslation();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const restoreTriggerFocus = () => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    window.requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+  const handleOpenChange = (nextOpen: boolean) => {
+    onOpenChange(nextOpen);
+
+    if (!nextOpen) {
+      restoreTriggerFocus();
+    }
+  };
   const slotFace = (
     <span className="theme-slot-face flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
       <Plus className="size-8" strokeWidth={1.5} />
@@ -182,12 +199,13 @@ function OnboardingAddSlot({
             aria-label={t("home.widgets.common.addWidget")}
             className={SLOT_CLASSNAME}
             onClick={() => onOpenChange(true)}
+            ref={triggerRef}
             type="button"
           >
             {slotFace}
           </button>
           {tooltip}
-          <Sheet open={open} onOpenChange={onOpenChange}>
+          <Sheet open={open} onOpenChange={handleOpenChange}>
             <SheetContent
               className="max-h-[90dvh] overflow-y-auto px-5 pb-8 pt-4"
               showCloseButton={false}
@@ -196,12 +214,15 @@ function OnboardingAddSlot({
               <SheetHeader>
                 <SheetTitle>{t("home.widgets.common.addWidget")}</SheetTitle>
               </SheetHeader>
+              <SheetClose render={<button className="sr-only" type="button" />}>
+                {t("home.widgets.common.addWidgetClose")}
+              </SheetClose>
               {entries}
             </SheetContent>
           </Sheet>
         </>
       ) : (
-        <Popover open={open} onOpenChange={onOpenChange}>
+        <Popover modal="trap-focus" open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger
             render={
               <button
@@ -211,6 +232,7 @@ function OnboardingAddSlot({
                 aria-expanded={open}
                 aria-label={t("home.widgets.common.addWidget")}
                 className={SLOT_CLASSNAME}
+                ref={triggerRef}
                 type="button"
               >
                 {slotFace}
@@ -219,6 +241,9 @@ function OnboardingAddSlot({
           />
           {tooltip}
           <PopoverContent align="start" className="w-80 p-2">
+            <PopoverClose render={<button className="sr-only" type="button" />}>
+              {t("home.widgets.common.addWidgetClose")}
+            </PopoverClose>
             {entries}
           </PopoverContent>
         </Popover>
@@ -247,6 +272,7 @@ export function OnboardingProfileCard({
   onConfirm,
 }: OnboardingProfileCardProps) {
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
   const errorMessage =
     error === "required"
       ? t("home.onboarding.nameRequired")
@@ -262,8 +288,21 @@ export function OnboardingProfileCard({
     .filter(Boolean)
     .join(" ");
 
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (errorMessage !== null || saveError) {
+      inputRef.current?.focus();
+    }
+  }, [errorMessage, saveError]);
+
   return (
     <div className="relative w-full" data-onboarding="profile-card">
+      <p className="sr-only" role="status">
+        {t("home.onboarding.profileStep")}
+      </p>
       <div className="theme-profile aspect-square w-full rounded-3xl bg-card shadow-md">
         <div className="theme-profile-surface relative flex h-full w-full flex-col overflow-hidden rounded-3xl bg-surface">
           <ThemeProfileDecoration />
@@ -312,10 +351,11 @@ export function OnboardingProfileCard({
                 aria-describedby={describedBy || undefined}
                 aria-invalid={error !== null}
                 aria-label={t("home.onboarding.nameLabel")}
-                className="w-full bg-transparent p-0 text-center text-xl font-bold text-foreground outline-none placeholder:text-muted-foreground"
+                className="w-full rounded-md bg-transparent p-0 text-center text-xl font-bold text-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 id="onboarding-name"
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={t("home.onboarding.namePlaceholder")}
+                ref={inputRef}
                 type="text"
                 value={name}
               />
