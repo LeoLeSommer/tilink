@@ -51,8 +51,12 @@ export default function ProfileCard({
       ? AVATAR_CONTENT_SIZE
       : AVATAR_CONTENT_SIZE / avatarAspectRatio;
   const initials = getProfileInitials(profile.name);
-  const isEmptyName = profile.name === "";
+  const trimmedName = profile.name.trim();
+  const isEmptyName = trimmedName === "";
   const isEmptyDescription = profile.description === "";
+  const profileName = isEmptyName
+    ? t("home.profileNamePlaceholder")
+    : trimmedName;
 
   const resizeDescription = useCallback(() => {
     const element = descriptionRef.current;
@@ -132,7 +136,11 @@ export default function ProfileCard({
               </button>
             ) : (
               <div
-                aria-label={t("home.profileAvatarLabel")}
+                aria-label={
+                  trimmedName !== ""
+                    ? t("home.profileAvatarLabelNamed", { name: trimmedName })
+                    : t("home.profileAvatarLabel")
+                }
                 className="theme-avatar relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-primary shadow-md"
                 role="img"
               >
@@ -153,15 +161,13 @@ export default function ProfileCard({
                   value={profile.name}
                 />
               ) : (
-                <p
+                <h1
                   className={`w-full truncate text-center text-xl font-bold ${
                     isEmptyName ? "text-muted-foreground" : "text-foreground"
                   }`}
                 >
-                  {isEmptyName
-                    ? t("home.profileNamePlaceholder")
-                    : profile.name}
-                </p>
+                  {profileName}
+                </h1>
               )}
 
               <span className="h-1 w-8 rounded-full bg-primary/30" />

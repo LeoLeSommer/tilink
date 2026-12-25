@@ -31,6 +31,11 @@ impl inertia::Middleware for HandleInertiaRequests {
                 "name": user.name,
             })),
         });
+        let csrf_token = request
+            .session()
+            .ok()
+            .map(|session| session.token())
+            .unwrap_or_default();
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
@@ -38,6 +43,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             locale => locale::from_request(request),
             mediaBaseUrl => media.base_url.clone(),
             defaultSlug => settings.default_page_slug.clone(),
+            csrfToken => csrf_token,
             auth => auth,
             premium => premium,
         })

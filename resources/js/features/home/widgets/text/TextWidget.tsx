@@ -130,17 +130,17 @@ export default function TextWidget({
         >
           {placeholder}
         </p>
-      ) : textFontSize !== null ? (
+      ) : (
         <p
           className="whitespace-pre-wrap break-words"
           style={{
-            ...getWidgetTextStyle(textFontSize, colors.foreground),
+            ...getWidgetTextStyle(currentFitSize, colors.foreground),
             transition: textTransition,
           }}
         >
           {text}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }

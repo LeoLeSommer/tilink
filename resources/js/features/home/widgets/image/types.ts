@@ -5,4 +5,5 @@ export type ImageWidgetData = {
   offsetX: number;
   offsetY: number;
   aspectRatio: number;
+  alt?: string;
 };

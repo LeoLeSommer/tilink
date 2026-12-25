@@ -12,6 +12,8 @@
         "deleteWidgetMessage": "Ce widget et son contenu seront définitivement supprimés.",
         "deleteWidgetCancel": "Annuler",
         "deleteWidgetConfirm": "Supprimer",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
         "setWidgetSize": "Taille {{size}}",
         "validate": "Valider",
         "addWidgetClose": "Fermer",
@@ -76,7 +78,11 @@
         "open": "Ouvrir l’image",
         "viewerLabel": "Visionneuse d’image",
         "editorTitle": "Cadrage de l’image",
-        "error": "Cette image ne peut pas être affichée"
+        "error": "Cette image ne peut pas être affichée",
+        "editDescription": "Modifier la description de l'image",
+        "descriptionLabel": "Description de l'image",
+        "descriptionHint": "Lue par les lecteurs d'écran. Laissez vide si l'image est décorative.",
+        "descriptionPlaceholder": "Décrivez ce que montre l'image"
       },
       "gallery": {
         "addLabel": "Galerie",
@@ -185,6 +191,7 @@
     "imageCancel": "Annuler",
     "imageApply": "Appliquer",
     "profileAvatarLabel": "Photo de profil",
+    "profileAvatarLabelNamed": "Photo de profil de {{name}}",
     "profileAvatarAction": "Changer la photo de profil",
     "profileNameLabel": "Nom du profil",
     "profileNamePlaceholder": "Votre nom",
@@ -389,6 +396,7 @@
     "sentTitle": "Saisissez votre code de connexion",
     "sentMessage": "Nous avons envoyé un code à 6 chiffres à votre adresse e-mail. Saisissez-le ci-dessous — il expire dans 15 minutes. Vous pouvez aussi utiliser le lien de connexion dans le même e-mail.",
     "codeLabel": "Code de connexion",
+    "submitCode": "Se connecter",
     "codeDigitLabel": "Chiffre {{index}} sur 6",
     "resend": "Renvoyer le code et le lien",
     "resending": "Envoi…",

@@ -35,6 +35,8 @@ export default function LoginForm({
   const { t } = useTranslation();
   const page = usePage();
   const reducedMotion = useReducedMotion();
+  const csrfToken =
+    (page.props as { csrfToken?: string } | undefined)?.csrfToken ?? "";
   const { data, setData, post, processing, errors } = useForm({ email: "" });
   const codeForm = useForm({ code: "" });
   const {
@@ -231,6 +233,35 @@ export default function LoginForm({
                 : t("login.resend")}
           </Button>
         </form>
+
+        <noscript>
+          <form
+            action="/login/code"
+            className="mt-4 flex flex-col gap-4"
+            method="post"
+          >
+            <input name="_token" type="hidden" value={csrfToken} />
+            <input name="email" type="hidden" value={email} />
+            <div className="flex flex-col gap-2 text-left">
+              <Label htmlFor="native-sign-in-code">
+                {t("login.codeLabel")}
+              </Label>
+              <Input
+                autoComplete="one-time-code"
+                id="native-sign-in-code"
+                inputMode="numeric"
+                maxLength={LOGIN_CODE_LENGTH}
+                name="code"
+                pattern="[0-9]{6}"
+                required
+                type="text"
+              />
+            </div>
+            <Button className="h-11 w-full rounded-2xl text-sm" type="submit">
+              {t("login.submitCode")}
+            </Button>
+          </form>
+        </noscript>
       </AuthShell>
     );
   }
@@ -245,12 +276,15 @@ export default function LoginForm({
     >
       <div className="flex flex-col gap-5">
         <form
+          action="/login"
           className="flex flex-col gap-5"
+          method="post"
           onSubmit={(event) => {
             event.preventDefault();
             post("/login");
           }}
         >
+          <input name="_token" type="hidden" value={csrfToken} />
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
@@ -286,6 +320,7 @@ export default function LoginForm({
                 type="submit"
               >
                 <ArrowRight aria-hidden="true" />
+                <span className="sr-only">{t("login.submit")}</span>
               </Button>
             </div>
             {errors.email ? (

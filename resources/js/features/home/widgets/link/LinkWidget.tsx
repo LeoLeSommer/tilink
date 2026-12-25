@@ -254,6 +254,9 @@ export default function LinkWidget({
       target="_blank"
     >
       {body}
+      <span className="sr-only">
+        {t("home.widgets.link.open", { name: label })}
+      </span>
     </a>
   );
 }

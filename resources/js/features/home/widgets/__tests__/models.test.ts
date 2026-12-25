@@ -50,7 +50,7 @@ describe("widget model sizes and widths", () => {
 
   it("restricts image widgets to their allowed sizes", () => {
     expect(imageModel.sizes).toEqual(["2x2", "2x4", "4x2", "4x4"]);
-    expect(imageModel.toolbarWidth).toBe(244);
+    expect(imageModel.toolbarWidth).toBe(280);
   });
 
   it("restricts video and YouTube widgets to their allowed sizes", () => {
@@ -490,6 +490,8 @@ describe("widget model validation", () => {
     };
 
     expect(imageModel.validate(image)).toBe(true);
+    expect(imageModel.validate({ ...image, alt: "A sunset" })).toBe(true);
+    expect(imageModel.validate({ ...image, alt: 42 })).toBe(false);
     expect(imageModel.validate({ ...image, aspectRatio: 0 })).toBe(false);
     expect(imageModel.validate({ ...image, scale: Number.NaN })).toBe(false);
     expect(imageModel.validate({ ...image, uri: 42 })).toBe(false);
@@ -654,5 +656,33 @@ describe("widget model normalization", () => {
     };
 
     expect(imageModel.normalize(widget)).toBe(widget);
+  });
+
+  it("trims image descriptions and drops blank ones", () => {
+    const widget = {
+      type: "image" as const,
+      uri: "file://photo.png",
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      aspectRatio: 1,
+      alt: "  A sunset  ",
+    };
+
+    expect(imageModel.normalize(widget)).toEqual({
+      ...widget,
+      alt: "A sunset",
+    });
+    expect(imageModel.normalize({ ...widget, alt: "   " })).toEqual({
+      type: "image",
+      uri: "file://photo.png",
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      aspectRatio: 1,
+    });
+    expect(imageModel.equals(widget, { ...widget, alt: "A sunset" })).toBe(
+      false,
+    );
   });
 });
