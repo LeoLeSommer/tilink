@@ -26,7 +26,7 @@ describe("sakura petals", () => {
 
     expect(normal[0]).toEqual({
       top: "-2.1%",
-      width: "15.2px",
+      width: "22.4px",
       duration: "12.1s",
       delay: "-5.6s",
       drift: "1.4vh",
@@ -34,7 +34,7 @@ describe("sakura petals", () => {
     });
     expect(normal[1]).toEqual({
       top: "57.3%",
-      width: "15.0px",
+      width: "22.0px",
       duration: "13.2s",
       delay: "-12.3s",
       drift: "-6.5vh",
@@ -42,7 +42,7 @@ describe("sakura petals", () => {
     });
     expect(normal[37]).toEqual({
       top: "14.7%",
-      width: "12.2px",
+      width: "17.8px",
       duration: "11.7s",
       delay: "-13.7s",
       drift: "-4.2vh",

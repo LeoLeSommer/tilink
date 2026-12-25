@@ -44,6 +44,7 @@ function ThemePreviewBackdrop({
   const hydrated = useHydrated();
   const Preview = ui?.Preview;
   const Scene = ui?.Scene;
+  const Foreground = ui?.Foreground;
 
   return (
     <>
@@ -57,15 +58,26 @@ function ThemePreviewBackdrop({
           />
         ) : null}
       </div>
-      {hydrated && Scene ? (
+      {hydrated && (Scene || Foreground) ? (
         <div aria-hidden="true" className="landing-preview-scene">
-          <Scene
-            colors={colors}
-            compact
-            contained
-            mode={mode}
-            themeId={themeId}
-          />
+          {Scene ? (
+            <Scene
+              colors={colors}
+              compact
+              contained
+              mode={mode}
+              themeId={themeId}
+            />
+          ) : null}
+          {Foreground ? (
+            <Foreground
+              colors={colors}
+              compact
+              contained
+              mode={mode}
+              themeId={themeId}
+            />
+          ) : null}
         </div>
       ) : null}
     </>

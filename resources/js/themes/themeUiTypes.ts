@@ -25,6 +25,7 @@ export type ThemeCardDecorationProps = ThemeSlotContext & {
 
 export type ThemeUi = {
   Scene?: ComponentType<ThemeSceneProps>;
+  Foreground?: ComponentType<ThemeSceneProps>;
   Preview: ComponentType<ThemePreviewProps>;
   ProfileDecoration?: ComponentType<ThemeProfileDecorationProps>;
   CardDecoration?: ComponentType<ThemeCardDecorationProps>;
