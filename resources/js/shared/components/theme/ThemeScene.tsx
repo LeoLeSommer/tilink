@@ -17,6 +17,7 @@ export default function ThemeScene({ contained = false }: ThemeSceneProps) {
   const ui = useThemeUi(themeId);
   const compact = contained || width < 640;
   const Scene = ui?.Scene;
+  const Foreground = ui?.Foreground;
 
   return (
     <>
@@ -31,6 +32,24 @@ export default function ThemeScene({ contained = false }: ThemeSceneProps) {
           }
         >
           <Scene
+            colors={colors}
+            compact={compact}
+            contained={contained}
+            mode={mode}
+            themeId={themeId}
+          />
+        </div>
+      ) : null}
+
+      {hydrated && Foreground ? (
+        <div
+          aria-hidden
+          className={
+            "pointer-events-none z-[15] overflow-hidden " +
+            (contained ? "absolute inset-0" : "fixed inset-0")
+          }
+        >
+          <Foreground
             colors={colors}
             compact={compact}
             contained={contained}

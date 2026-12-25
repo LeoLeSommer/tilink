@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import SakuraCardDecoration from "@/themes/sakura/CardDecoration";
+import SakuraForeground from "@/themes/sakura/Foreground";
 import {
   SAKURA_BRANCH_CARD,
   SAKURA_BRANCH_PROFILE,
@@ -50,8 +51,20 @@ describe("sakura components", () => {
     expect(markup).not.toContain(SAKURA_VIDEO.low.mp4);
     expect(markup).not.toContain(SAKURA_VIDEO.low.webm);
     expect(markup).toContain("theme-sakura-veil");
-    expect(markup).toContain("theme-sakura-petals");
-    expect(countClass(markup, "theme-sakura-petal")).toBe(38);
+    expect(markup).not.toContain("theme-sakura-petals");
+
+    const foreground = renderToStaticMarkup(
+      <SakuraForeground
+        colors={colors}
+        compact={false}
+        contained={false}
+        mode="light"
+        themeId="sakura"
+      />,
+    );
+
+    expect(foreground).toContain("theme-sakura-petals");
+    expect(countClass(foreground, "theme-sakura-petal")).toBe(38);
   });
 
   it("renders 720p sources, compact framing and 18 petals when compact", () => {
@@ -70,7 +83,18 @@ describe("sakura components", () => {
     expect(markup).toContain(`src="${SAKURA_VIDEO.low.webm}"`);
     expect(markup).not.toContain(SAKURA_VIDEO.high.mp4);
     expect(markup).not.toContain(SAKURA_VIDEO.high.webm);
-    expect(countClass(markup, "theme-sakura-petal")).toBe(18);
+
+    const foreground = renderToStaticMarkup(
+      <SakuraForeground
+        colors={colors}
+        compact
+        contained={false}
+        mode="light"
+        themeId="sakura"
+      />,
+    );
+
+    expect(countClass(foreground, "theme-sakura-petal")).toBe(18);
   });
 
   it("renders Branch 1 on the profile decoration", () => {

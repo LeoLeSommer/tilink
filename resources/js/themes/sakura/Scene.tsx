@@ -1,19 +1,16 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 
 import type { ThemeSceneProps } from "@/themes/themeUiTypes";
 
 import { SAKURA_POSTER, SAKURA_VIDEO } from "./palette";
-import { sakuraPetals } from "./petals";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export default function SakuraScene({ compact }: ThemeSceneProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sources = compact ? SAKURA_VIDEO.low : SAKURA_VIDEO.high;
-  const petals = sakuraPetals(compact);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -86,24 +83,6 @@ export default function SakuraScene({ compact }: ThemeSceneProps) {
         <source src={sources.webm} type="video/webm" />
       </video>
       <span aria-hidden className="theme-sakura-veil" />
-      <span aria-hidden className="theme-sakura-petals">
-        {petals.map((petal, index) => (
-          <span
-            className="theme-sakura-petal"
-            key={index}
-            style={
-              {
-                "--t": petal.top,
-                "--w": petal.width,
-                "--dur": petal.duration,
-                "--delay": petal.delay,
-                "--drift": petal.drift,
-                "--c": petal.color,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </span>
     </div>
   );
 }

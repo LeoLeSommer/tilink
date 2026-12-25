@@ -26,7 +26,7 @@ export function sakuraPetals(compact: boolean): SakuraPetal[] {
 
   return Array.from({ length: count }, (_, index) => {
     // Draw order matches the validated mockup so every index stays stable.
-    const width = 9 + rand() * 12;
+    const width = 13 + rand() * 18;
     const top = -6 + rand() * 102;
     const duration = 9 + rand() * 8;
     const delay = -(rand() * 17);
