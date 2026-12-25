@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@inertiajs/react";
-import { Check, Star } from "lucide-react";
+import { ArrowLeft, Check, Star } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +13,7 @@ import {
 import type { PremiumAccount } from "@/features/premium/types";
 import type { SupportedLanguage } from "@/i18n";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
   Card,
   CardContent,
@@ -28,6 +28,7 @@ export type PremiumContentProps = {
   premium: boolean;
   account: PremiumAccount | null;
   signedIn: boolean;
+  dashboardHref?: string | null;
 };
 
 type PendingAction = CheckoutInterval | "portal" | null;
@@ -79,11 +80,16 @@ export default function PremiumContent({
   premium,
   account,
   signedIn,
+  dashboardHref = null,
 }: PremiumContentProps) {
   const { t } = useTranslation();
   const [pending, setPending] = useState<PendingAction>(null);
   const [unavailable, setUnavailable] = useState(false);
   const periodEnd = formatDate(account?.currentPeriodEnd ?? null, locale);
+  const backHref = dashboardHref ?? "/";
+  const backLabel = t(
+    dashboardHref ? "premium.backToPage" : "premium.backHome",
+  );
 
   const redirect = async (action: PendingAction) => {
     if (!action || pending !== null) {
@@ -115,7 +121,18 @@ export default function PremiumContent({
 
   return (
     <main className="relative min-h-dvh text-foreground">
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-12 sm:py-16">
+      <Link
+        aria-label={backLabel}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon" }),
+          "premium-reveal absolute top-[calc(env(safe-area-inset-top)+1rem)] left-4 size-11 rounded-full sm:left-5",
+        )}
+        href={backHref}
+      >
+        <ArrowLeft aria-hidden="true" />
+        <span className="sr-only">{backLabel}</span>
+      </Link>
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pt-20 pb-12 sm:pt-24 sm:pb-20">
         <header className="premium-reveal flex flex-col items-center gap-3 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
             <Star aria-hidden="true" className="size-3.5" />

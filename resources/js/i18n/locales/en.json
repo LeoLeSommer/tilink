@@ -2,6 +2,7 @@
   "home": {
     "enterEditMode": "Edit",
     "exitEditMode": "Done",
+    "settings": "Settings",
     "widgets": {
       "common": {
         "addWidget": "Add a widget",
@@ -336,6 +337,9 @@
       "lede": "Free to start, nothing to install. You have your page in a few minutes.",
       "premium": "Want to go further? Discover Tilink Premium"
     },
+    "footer": {
+      "premium": "Discover Premium"
+    },
     "preview": {
       "name": "Miku",
       "description": "Virtual singer and songwriter.",
@@ -390,6 +394,7 @@
     "resending": "Sending…",
     "resent": "Code and link sent",
     "back": "Back to sign in",
+    "backHome": "Back to home",
     "continueWithGoogle": "Continue with Google"
   },
   "slug": {
@@ -426,6 +431,8 @@
     "founderNote": "Founding artists (first 50): €3/month for life — enter the code FONDATEUR at checkout.",
     "loginPrompt": "Sign in to continue",
     "loginLink": "Sign in",
+    "backHome": "Back to home",
+    "backToPage": "Back to my page",
     "unavailable": "Payment is unavailable right now. Please try again later.",
     "benefits": {
       "title": "What you unlock",

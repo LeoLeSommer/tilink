@@ -94,6 +94,9 @@ describe("landing navigation", () => {
     expect(english).toContain("Sign in");
     expect(english).toContain('href="/premium"');
     expect(english).toContain("Tilink");
+    expect(english).toContain("landing-nav-icon");
+    expect(english).toContain("Premium");
+    expect(english).toContain("landing-nav-signin");
     expect(english).not.toContain("Page builder");
     expect(english).not.toContain("Scene 01");
 
@@ -102,6 +105,9 @@ describe("landing navigation", () => {
     expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
     expect(french).toContain("Créer ma page");
     expect(french).toContain("Se connecter");
+    expect(french).toContain('href="/premium"');
+    expect(french).toContain("Premium");
+    expect(french).toContain("landing-nav-signin");
     expect(french).toContain("Tilink");
     expect(french).not.toContain("Créateur de page");
     expect(french).not.toContain("Scène 01");
@@ -112,6 +118,7 @@ describe("landing navigation", () => {
 
     expect(owner).toContain('href="/alice"');
     expect(owner).toContain("My page");
+    expect(owner).toContain('href="/premium"');
     expect(owner).not.toContain("Create my page");
     expect(owner).not.toContain("Sign in");
     expect(owner).not.toContain('href="/login"');
@@ -483,6 +490,9 @@ describe("landing closing CTA and footer", () => {
       "Free to start, nothing to install. You have your page in a few minutes.",
     );
     expect(english).toContain("Want to go further? Discover Tilink Premium");
+    expect(english).toContain(
+      'class="landing-btn landing-btn-ghost landing-final-premium"',
+    );
     expect(english).toContain('href="/premium"');
     expect(english).toContain("Free to start · nothing to install");
     expect(english.match(/href="\/login"/g) ?? []).toHaveLength(2);
@@ -501,6 +511,9 @@ describe("landing closing CTA and footer", () => {
     );
     expect(french).toContain(
       "Envie d'aller plus loin ? Découvre Tilink Premium",
+    );
+    expect(french).toContain(
+      'class="landing-btn landing-btn-ghost landing-final-premium"',
     );
     expect(french).toContain('href="/premium"');
     expect(french.match(/href="\/login"/g) ?? []).toHaveLength(2);
@@ -558,6 +571,8 @@ describe("landing closing CTA and footer", () => {
     expect(english).toContain("Sign in");
     expect(english).toContain("Tilink");
     expect(english).toContain("Your personal space, on one page.");
+    expect(english).toContain('class="landing-footer-premium" href="/premium"');
+    expect(english).toContain("Discover Premium");
 
     const french = decode(footer(renderLanding({ locale: "fr" })));
 
@@ -565,6 +580,8 @@ describe("landing closing CTA and footer", () => {
     expect(french).toContain("Créer ma page");
     expect(french).toContain("Se connecter");
     expect(french).toContain("Votre espace personnel, en une page.");
+    expect(french).toContain('class="landing-footer-premium" href="/premium"');
+    expect(french).toContain("Découvrir Premium");
 
     const owner = footer(
       renderLanding({ dashboardHref: "/alice", locale: "en" }),
@@ -572,6 +589,8 @@ describe("landing closing CTA and footer", () => {
 
     expect(owner).toContain('href="/alice"');
     expect(owner).toContain("My page");
+    expect(owner).toContain('href="/premium"');
+    expect(owner).toContain("Discover Premium");
     expect(owner).not.toContain('href="/login"');
     expect(owner).not.toContain("Sign in");
   });

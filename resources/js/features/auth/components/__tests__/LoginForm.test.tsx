@@ -57,6 +57,38 @@ describe("LoginForm Google button", () => {
   });
 });
 
+describe("LoginForm email step back link", () => {
+  it("links back to the landing page with the English label", () => {
+    state.flash = {};
+
+    const markup = render("en");
+
+    expect(markup).toContain('aria-label="Back to home"');
+    expect(markup).toContain('href="/"');
+    expect(markup).toContain("auth-back");
+  });
+
+  it("links back to the landing page with the French label", () => {
+    state.flash = {};
+
+    const markup = render("fr");
+
+    expect(markup).toContain('aria-label="Retour à l&#x27;accueil"');
+    expect(markup).toContain('href="/"');
+  });
+
+  it("keeps an error alert on the email step without losing the back link", () => {
+    state.flash = { error: "Too many attempts. Try again later." };
+
+    const markup = render("en");
+
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain("Too many attempts. Try again later.");
+    expect(markup).toContain('aria-label="Back to home"');
+    expect(markup).toContain('href="/"');
+  });
+});
+
 describe("LoginForm code entry step", () => {
   it("shows six code boxes after the email was sent", () => {
     state.flash = { sent: true, email: "you@example.com" };
@@ -117,6 +149,16 @@ describe("LoginForm code entry step", () => {
     expect(markup).toContain("Saisissez votre code de connexion");
     expect(markup).toContain("Code de connexion");
     expect(markup).toContain("Renvoyer le code et le lien");
+  });
+
+  it("keeps the back link to the email step", () => {
+    state.flash = { sent: true, email: "you@example.com" };
+
+    const markup = render();
+
+    expect(markup).toContain('aria-label="Back to sign in"');
+    expect(markup).toContain('href="/login"');
+    expect(markup).not.toContain('aria-label="Back to home"');
   });
 });
 

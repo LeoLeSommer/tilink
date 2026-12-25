@@ -10,7 +10,7 @@ import NavigationFocus from "@/shared/components/NavigationFocus";
 void createInertiaApp({
   serverHead: true,
   progress: {
-    color: "#F53003",
+    color: "var(--foreground)",
   },
   withApp: (app) => (
     <>

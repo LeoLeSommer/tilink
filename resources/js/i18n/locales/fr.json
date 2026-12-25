@@ -2,6 +2,7 @@
   "home": {
     "enterEditMode": "Modifier",
     "exitEditMode": "Terminé",
+    "settings": "Réglages",
     "widgets": {
       "common": {
         "addWidget": "Ajouter un widget",
@@ -336,6 +337,9 @@
       "lede": "Gratuit pour commencer, aucune installation. Tu as ta page en quelques minutes.",
       "premium": "Envie d'aller plus loin ? Découvre Tilink Premium"
     },
+    "footer": {
+      "premium": "Découvrir Premium"
+    },
     "preview": {
       "name": "Miku",
       "description": "Chanteuse virtuelle et compositrice.",
@@ -390,6 +394,7 @@
     "resending": "Envoi…",
     "resent": "Code et lien envoyés",
     "back": "Revenir à la connexion",
+    "backHome": "Retour à l'accueil",
     "continueWithGoogle": "Continuer avec Google"
   },
   "slug": {
@@ -426,6 +431,8 @@
     "founderNote": "50 artistes fondateurs : 3 €/mois à vie — saisissez le code FONDATEUR au paiement.",
     "loginPrompt": "Connecte-toi pour continuer",
     "loginLink": "Se connecter",
+    "backHome": "Retour à l'accueil",
+    "backToPage": "Retour à ma page",
     "unavailable": "Paiement indisponible pour le moment. Réessaie plus tard.",
     "benefits": {
       "title": "Ce que tu débloques",

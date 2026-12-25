@@ -16,7 +16,6 @@ export type PopPunkDecoration = {
 };
 
 type PopPunkVisuals = {
-  layers: readonly string[];
   symbols: readonly PopPunkFloatingSymbol[];
   preview: {
     backdrop: () => string;
@@ -314,7 +313,6 @@ const POP_PUNK_STRIPE = {
 };
 
 export const POP_PUNK_VISUALS: PopPunkVisuals = {
-  layers: ["ambience-cracks", "ambience-cracks-accent", "ambience-grain"],
   symbols: POP_PUNK_SYMBOLS,
   preview: {
     backdrop: () =>

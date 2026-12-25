@@ -80,7 +80,14 @@ function renderPanel(locale: "en" | "fr" = "en"): string {
     >
       <Providers locale={locale}>
         <ThemeProvider>
-          <SettingsPanel onOpenChange={vi.fn()} open toggleDisabled={false} />
+          <SettingsPanel
+            editing
+            onClosePanel={vi.fn()}
+            onOpenSettings={vi.fn()}
+            onToggleEdit={vi.fn()}
+            open
+            toggleDisabled={false}
+          />
         </ThemeProvider>
       </Providers>
     </PageDocumentProvider>,

@@ -33,6 +33,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   s3:
     image: rustfs/rustfs:latest
@@ -53,6 +54,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   s3-init:
     image: amazon/aws-cli:latest

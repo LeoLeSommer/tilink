@@ -237,6 +237,8 @@ export default function LoginForm({
 
   return (
     <AuthShell
+      backHref="/"
+      backLabel={t("login.backHome")}
       className={cn(leaving && "auth-step-leaving")}
       key="email"
       title={t("login.title")}
