@@ -32,7 +32,11 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
         None => (None, None),
     };
 
-    head::merge(Head::new().title("Premium"));
+    head::merge(
+        Head::new()
+            .title(locale::translate(locale, "premium.title"))
+            .description(locale::translate(locale, "meta.defaultDescription")),
+    );
 
     Ok(inertia::render(
         "Premium",

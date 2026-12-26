@@ -24,7 +24,11 @@ pub async fn create(user: Authenticated<User>, request: Request) -> laravel::Res
 
     let locale = locale::from_request(&request);
 
-    head::merge(Head::new().title("Choose your page link"));
+    head::merge(
+        Head::new()
+            .title(locale::translate(locale, "slug.description"))
+            .description(locale::translate(locale, "meta.defaultDescription")),
+    );
 
     Ok(
         inertia::render("Slug", props! { locale, baseUrl => laravel::config().app.url.clone() })

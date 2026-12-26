@@ -475,5 +475,8 @@
   "footer": {
     "madeWith": "Fait avec Tilink",
     "createYours": "Créer la mienne"
+  },
+  "meta": {
+    "defaultDescription": "Une grille personnalisée de widgets."
   }
 }

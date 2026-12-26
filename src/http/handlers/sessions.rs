@@ -25,7 +25,11 @@ pub async fn create(request: Request) -> laravel::Result<Response> {
         .client("google")
         .is_some();
 
-    head::merge(Head::new().title("Sign in"));
+    head::merge(
+        Head::new()
+            .title(locale::translate(locale, "login.title"))
+            .description(locale::translate(locale, "meta.defaultDescription")),
+    );
 
     Ok(
         inertia::render("Login", props! { locale, googleEnabled => google_enabled })

@@ -51,7 +51,23 @@ async fn the_home_page_renders_the_landing_page(app: Application) {
 async fn the_home_page_uses_the_bare_app_title(app: Application) {
     let name = laravel::config().app.name.clone();
 
-    app.get("/").await.assert_head().title(&name);
+    app.get("/")
+        .await
+        .assert_head()
+        .title(&name)
+        .meta("description", "A personalized grid of widgets.");
+}
+
+#[laravel::test]
+async fn the_home_page_localizes_its_default_description(app: Application) {
+    let name = laravel::config().app.name.clone();
+
+    app.get("/")
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title(&name)
+        .meta("description", "Une grille personnalisée de widgets.");
 }
 
 #[laravel::test]
@@ -252,7 +268,46 @@ async fn a_named_page_titles_the_document_with_the_profile_name(app: Application
 async fn an_unnamed_page_keeps_the_bare_app_title(app: Application) -> laravel::Result<()> {
     seed_page("hello", None).await?;
 
-    app.get("/hello").await.assert_head().title("Tilink");
+    app.get("/hello")
+        .await
+        .assert_head()
+        .title("Tilink")
+        .meta("description", "A personalized grid of widgets.");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_page_without_a_description_gets_the_localized_default(app: Application) -> laravel::Result<()> {
+    seed_page("hello", None).await?;
+
+    app.get("/hello")
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title("Tilink")
+        .meta("description", "Une grille personnalisée de widgets.");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_page_keeps_its_own_description_in_french(app: Application) -> laravel::Result<()> {
+    let mut content = PageDocument::default();
+    content.profile.description = "  Links and music  ".to_owned();
+    create!(Page {
+        slug: "hello",
+        content,
+        owner_id: None::<i64>,
+    })
+    .await?;
+
+    app.get("/hello")
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title("Tilink")
+        .meta("description", "Links and music");
 
     Ok(())
 }
