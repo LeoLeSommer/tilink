@@ -6,7 +6,7 @@ const IMAGE_CARD_SIZES = ["2x2", "2x4", "4x2", "4x4"] as const;
 export const imageModel: WidgetModel<ImageWidgetData> = {
   type: "image",
   sizes: IMAGE_CARD_SIZES,
-  toolbarWidth: 244,
+  toolbarWidth: 280,
   add: {
     labelKey: "home.widgets.image.addLabel",
     hintKey: "home.widgets.image.addHint",
@@ -24,8 +24,25 @@ export const imageModel: WidgetModel<ImageWidgetData> = {
     first.scale === second.scale &&
     first.offsetX === second.offsetX &&
     first.offsetY === second.offsetY &&
-    first.aspectRatio === second.aspectRatio,
-  normalize: (widget) => widget,
+    first.aspectRatio === second.aspectRatio &&
+    first.alt === second.alt,
+  normalize: (widget) => {
+    const trimmed = widget.alt?.trim();
+    const nextAlt =
+      trimmed === undefined || trimmed === "" ? undefined : trimmed;
+
+    if (nextAlt === widget.alt) {
+      return widget;
+    }
+
+    if (nextAlt === undefined) {
+      const { alt: _alt, ...rest } = widget;
+
+      return rest;
+    }
+
+    return { ...widget, alt: nextAlt };
+  },
   validate: (value): value is ImageWidgetData =>
     value.type === "image" &&
     typeof value.uri === "string" &&
@@ -37,6 +54,7 @@ export const imageModel: WidgetModel<ImageWidgetData> = {
     Number.isFinite(value.offsetY) &&
     typeof value.aspectRatio === "number" &&
     Number.isFinite(value.aspectRatio) &&
-    value.aspectRatio > 0,
+    value.aspectRatio > 0 &&
+    (value.alt === undefined || typeof value.alt === "string"),
   isFullBleed: () => true,
 };

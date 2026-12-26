@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   flash: {} as Record<string, unknown>,
   errors: {} as Record<string, string>,
+  csrfToken: "csrf-token-value",
 }));
 
 vi.mock("@inertiajs/react", () => ({
@@ -15,7 +16,10 @@ vi.mock("@inertiajs/react", () => ({
     <a {...props}>{children}</a>
   ),
   router: { post: vi.fn() },
-  usePage: () => ({ flash: state.flash }),
+  usePage: () => ({
+    flash: state.flash,
+    props: { csrfToken: state.csrfToken },
+  }),
   useForm: (initial: Record<string, string>) => ({
     data: initial,
     setData: vi.fn(),
@@ -176,5 +180,57 @@ describe("LoginForm email error wiring", () => {
     );
 
     state.errors = {};
+  });
+});
+
+describe("LoginForm native submit", () => {
+  it("posts the email form natively with the csrf token and a text label", () => {
+    state.flash = {};
+    state.errors = {};
+
+    const markup = render("en");
+
+    expect(markup).toContain('action="/login"');
+    expect(markup).toContain('method="post"');
+    expect(markup).toContain(
+      '<input type="hidden" name="_token" value="csrf-token-value"/>',
+    );
+    expect(markup).toMatch(/<button[^>]*aria-label="Continue"[^>]*>/);
+    expect(markup).toContain('<span class="sr-only">Continue</span>');
+  });
+
+  it("renders the noscript code form with the sent email and csrf token", () => {
+    state.flash = { sent: true, email: "you@example.com" };
+    state.errors = {};
+
+    const markup = render("en");
+
+    expect(markup).toContain("<noscript>");
+    expect(markup).toContain('action="/login/code"');
+    expect(markup).toContain(
+      '<input type="hidden" name="_token" value="csrf-token-value"/>',
+    );
+    expect(markup).toContain(
+      '<input type="hidden" name="email" value="you@example.com"/>',
+    );
+    expect(markup).toContain('name="code"');
+    expect(markup).toContain('inputMode="numeric"');
+    expect(markup).toContain('maxLength="6"');
+    expect(markup).toContain('pattern="[0-9]{6}"');
+    expect(markup).toContain('for="native-sign-in-code"');
+    expect(markup).toContain("Sign-in code");
+    expect(markup).toMatch(/<button[^>]*type="submit"[^>]*>Sign in<\/button>/);
+  });
+
+  it("renders the French noscript code form", () => {
+    state.flash = { sent: true, email: "vous@exemple.com" };
+    state.errors = {};
+
+    const markup = render("fr");
+
+    expect(markup).toContain("Code de connexion");
+    expect(markup).toMatch(
+      /<button[^>]*type="submit"[^>]*>Se connecter<\/button>/,
+    );
   });
 });

@@ -10,6 +10,7 @@ const MAX_DOCUMENT_BYTES: usize = 256 * 1024;
 const MAX_CARDS: usize = 64;
 const MAX_TEXT: usize = 2_000;
 const MAX_NAME: usize = 200;
+const MAX_ALT: usize = 200;
 const MAX_URL: usize = 2_048;
 const MAX_GALLERY_IMAGES: usize = 24;
 const FREE_GALLERY_IMAGES: usize = 8;
@@ -127,6 +128,8 @@ pub enum Widget {
         offset_x: f64,
         offset_y: f64,
         aspect_ratio: f64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        alt: Option<String>,
     },
     Video {
         uri: String,
@@ -249,6 +252,7 @@ impl Default for PageDocument {
                 offset_x: 0.0,
                 offset_y: 0.0,
                 aspect_ratio: 0.5,
+                alt: None,
             },
         );
         widgets.insert(
@@ -384,6 +388,19 @@ impl PageDocument {
         match self.widgets.get(card_id)? {
             Widget::Link { url, .. } if is_http_url(url) => Some(url),
             _ => None,
+        }
+    }
+
+    /// Trim optional image descriptions so blank values are stored as absent.
+    pub fn normalize(&mut self) {
+        for widget in self.widgets.values_mut() {
+            if let Widget::Image { alt, .. } = widget {
+                *alt = alt
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_owned);
+            }
         }
     }
 
@@ -576,6 +593,7 @@ impl Widget {
                 offset_x,
                 offset_y,
                 aspect_ratio,
+                alt,
             } => {
                 validate_uri(uri, true, &path("uri"), errors);
 
@@ -585,6 +603,10 @@ impl Widget {
                     || !(0.05..=20.0).contains(aspect_ratio)
                 {
                     errors.push(format!("{}: out of range", path("transform")));
+                }
+
+                if alt.as_deref().is_some_and(|alt| alt.chars().count() > MAX_ALT) {
+                    errors.push(format!("{}: too long", path("alt")));
                 }
             }
             Self::Video { uri, loop_video: _ } => {
@@ -1324,5 +1346,88 @@ mod tests {
         assert!(document.widgets.contains_key("card-11"));
         assert_eq!(document.widgets.get("card-1"), Some(&Widget::Gallery { images }));
         assert_eq!(document.for_plan(true), document);
+    }
+
+    fn image_widget(alt: Option<&str>) -> Widget {
+        Widget::Image {
+            uri: "/examples/image.png".to_owned(),
+            scale: 1.0,
+            offset_x: 0.0,
+            offset_y: 0.0,
+            aspect_ratio: 0.5,
+            alt: alt.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn image_descriptions_round_trip_and_legacy_documents_load_without_alt() {
+        let mut legacy = PageDocument::default();
+        legacy.widgets.insert("card-9".to_owned(), image_widget(None));
+
+        let serialized = serde_json::to_value(&legacy).expect("the document serializes");
+        assert!(serialized["widgets"]["card-9"].get("alt").is_none());
+
+        let legacy_json = serde_json::json!({
+            "type": "image",
+            "uri": "/examples/image.png",
+            "scale": 1.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0,
+            "aspectRatio": 0.5,
+        });
+        let parsed: Widget = serde_json::from_value(legacy_json).expect("a legacy image widget loads");
+        assert_eq!(parsed, image_widget(None));
+
+        let described = image_widget(Some("A sunset over the sea"));
+        let serialized = serde_json::to_value(&described).expect("the widget serializes");
+        assert_eq!(serialized["alt"], "A sunset over the sea");
+        let round_tripped: Widget = serde_json::from_value(serialized).expect("the widget deserializes");
+        assert_eq!(round_tripped, described);
+    }
+
+    #[test]
+    fn image_descriptions_are_trimmed_and_blank_values_become_absent() {
+        let mut document = PageDocument::default();
+        document
+            .widgets
+            .insert("card-9".to_owned(), image_widget(Some("  A sunset over the sea  ")));
+        document.normalize();
+        assert_eq!(
+            document.widgets.get("card-9"),
+            Some(&image_widget(Some("A sunset over the sea")))
+        );
+
+        document.widgets.insert("card-9".to_owned(), image_widget(Some("   ")));
+        document.normalize();
+        let widget = document.widgets.get("card-9").expect("the image widget stays");
+        assert_eq!(widget, &image_widget(None));
+        assert!(
+            serde_json::to_value(widget)
+                .expect("the widget serializes")
+                .get("alt")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn image_descriptions_are_limited_to_200_characters() {
+        let mut document = PageDocument::default();
+        let multibyte = "é".repeat(MAX_ALT);
+        document
+            .widgets
+            .insert("card-9".to_owned(), image_widget(Some(&multibyte)));
+        assert!(document.validate(true, None).is_ok());
+
+        let too_long = "é".repeat(MAX_ALT + 1);
+        document
+            .widgets
+            .insert("card-9".to_owned(), image_widget(Some(&too_long)));
+        let errors = document
+            .validate(true, None)
+            .expect_err("descriptions longer than 200 characters are rejected");
+        assert!(
+            errors.iter().any(|error| error == "widgets.card-9.alt: too long"),
+            "{errors:?}"
+        );
     }
 }

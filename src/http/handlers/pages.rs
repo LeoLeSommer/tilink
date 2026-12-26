@@ -197,6 +197,8 @@ pub async fn update(Params(raw_slug): Params<String>, request: Request) -> larav
     let mut content = input.content;
     let onboarding_complete = input.onboarding_complete;
 
+    content.normalize();
+
     if onboarding_complete {
         content.profile.name = content.profile.name.trim().to_owned();
 

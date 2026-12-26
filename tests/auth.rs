@@ -4,6 +4,7 @@ use app::pages::document::PageDocument;
 use laravel::auth::social::{self, Provider};
 use laravel::mail;
 use laravel::model::create;
+use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use sha2::{Digest, Sha256};
 
@@ -1087,4 +1088,139 @@ async fn an_invalid_trusted_proxy_entry_is_ignored(app: Application) {
         .await
         .assert_redirect_contains("redirect_uri=http%3A%2F%2F")
         .assert_redirect_contains("%2Fauth%2Fgoogle%2Fcallback");
+}
+
+fn csrf_token_from(response: &TestResponse) -> String {
+    let html = response.text();
+    let marker = "<meta name=\"csrf-token\" content=\"";
+    let start = html.find(marker).expect("the page renders the csrf meta tag") + marker.len();
+    let rest = &html[start..];
+    let end = rest.find('"').expect("the csrf meta tag has a closing quote");
+    rest[..end].to_owned()
+}
+
+#[laravel::test]
+async fn a_native_login_form_with_the_csrf_token_reaches_the_code_step(app: Application) -> laravel::Result<()> {
+    let mail_fake = mail::fake();
+
+    let login_page = app.get("/login").await;
+    login_page.assert_ok();
+    let token = csrf_token_from(&login_page);
+    login_page
+        .assert_inertia()
+        .component("Login")
+        .equals("csrfToken", token.clone());
+
+    let response = app
+        .post("/login")
+        .with_cookies_from(&login_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([("_token", token.as_str()), ("email", "native@example.com")])
+        .await;
+    response.assert_redirect_to("/login").assert_guest();
+
+    let sent_page = app.get("/login").with_cookies_from(&response).await;
+    sent_page
+        .assert_ok()
+        .assert_inertia()
+        .component("Login")
+        .flash("sent", true)
+        .flash("email", "native@example.com")
+        .equals("csrfToken", &token);
+    assert_eq!(csrf_token_from(&sent_page), token);
+
+    mail_fake.assert_sent_where::<MagicLink>(|sent| sent.has_to("native@example.com"));
+    app.assert_database_count("magic_link_tokens", 1).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_native_code_form_signs_in_and_reports_a_wrong_code(app: Application) -> laravel::Result<()> {
+    let mail_fake = mail::fake();
+
+    let login_page = app.get("/login").await;
+    let token = csrf_token_from(&login_page);
+    let response = app
+        .post("/login")
+        .with_cookies_from(&login_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([("_token", token.as_str()), ("email", "native@example.com")])
+        .await;
+    response.assert_redirect_to("/login");
+
+    let sent_page = app.get("/login").with_cookies_from(&response).await;
+    let sent_token = csrf_token_from(&sent_page);
+    let code = mail_fake.sent::<MagicLink>()[0].mailable().code.clone();
+    let wrong = if code == "000000" { "000001" } else { "000000" };
+
+    let rejected = app
+        .post("/login/code")
+        .with_cookies_from(&sent_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([
+            ("_token", sent_token.as_str()),
+            ("email", "native@example.com"),
+            ("code", wrong),
+        ])
+        .await;
+    rejected.assert_redirect_to("/login").assert_guest();
+
+    app.get("/login")
+        .with_cookies_from(&rejected)
+        .await
+        .assert_inertia()
+        .component("Login")
+        .flash("sent", true)
+        .flash("email", "native@example.com")
+        .flash("error", "This sign-in code is invalid or has expired.");
+
+    let signed_in = app
+        .post("/login/code")
+        .with_cookies_from(&sent_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([
+            ("_token", sent_token.as_str()),
+            ("email", "native@example.com"),
+            ("code", code.as_str()),
+        ])
+        .await;
+    signed_in.assert_redirect_to("/onboarding/slug").assert_authenticated();
+    app.assert_database_count("users", 1).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn native_sign_in_forms_without_a_valid_csrf_token_are_rejected(app: Application) -> laravel::Result<()> {
+    let login_page = app.get("/login").await;
+
+    app.post("/login")
+        .with_cookies_from(&login_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([("email", "native@example.com")])
+        .await
+        .assert_status(403)
+        .assert_header("x-csrf-error", "token-mismatch");
+
+    app.post("/login")
+        .with_cookies_from(&login_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([("_token", "forged"), ("email", "native@example.com")])
+        .await
+        .assert_status(403)
+        .assert_header("x-csrf-error", "token-mismatch");
+
+    app.post("/login/code")
+        .with_cookies_from(&login_page)
+        .header("sec-fetch-site", "cross-site")
+        .form([("email", "native@example.com"), ("code", "123456")])
+        .await
+        .assert_status(403)
+        .assert_header("x-csrf-error", "token-mismatch");
+
+    app.assert_database_count("magic_link_tokens", 0).await;
+    app.assert_database_count("users", 0).await;
+
+    Ok(())
 }

@@ -12,6 +12,8 @@
         "deleteWidgetMessage": "This widget and its content will be permanently deleted.",
         "deleteWidgetCancel": "Cancel",
         "deleteWidgetConfirm": "Delete",
+        "cancel": "Cancel",
+        "save": "Save",
         "setWidgetSize": "Size {{size}}",
         "validate": "Validate",
         "addWidgetClose": "Close",
@@ -76,7 +78,11 @@
         "open": "Open image",
         "viewerLabel": "Image viewer",
         "editorTitle": "Image framing",
-        "error": "This image cannot be displayed"
+        "error": "This image cannot be displayed",
+        "editDescription": "Edit image description",
+        "descriptionLabel": "Image description",
+        "descriptionHint": "Read aloud by screen readers. Leave empty if the image is decorative.",
+        "descriptionPlaceholder": "Describe what the image shows"
       },
       "gallery": {
         "addLabel": "Gallery",
@@ -185,6 +191,7 @@
     "imageCancel": "Cancel",
     "imageApply": "Apply",
     "profileAvatarLabel": "Profile picture",
+    "profileAvatarLabelNamed": "Profile picture of {{name}}",
     "profileAvatarAction": "Change profile picture",
     "profileNameLabel": "Profile name",
     "profileNamePlaceholder": "Your name",
@@ -389,6 +396,7 @@
     "sentTitle": "Enter your sign-in code",
     "sentMessage": "We sent a 6-digit code to your email. Enter it below — it expires in 15 minutes. You can also use the sign-in link in the same email as a fallback.",
     "codeLabel": "Sign-in code",
+    "submitCode": "Sign in",
     "codeDigitLabel": "Digit {{index}} of 6",
     "resend": "Resend code and link",
     "resending": "Sending…",

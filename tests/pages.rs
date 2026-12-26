@@ -962,3 +962,91 @@ async fn media_falls_back_for_free_owners_and_renders_as_stored_for_premium(app:
 
     Ok(())
 }
+
+fn set_image_alt(content: &mut PageDocument, alt: Option<&str>) {
+    content.widgets.insert(
+        "card-9".to_owned(),
+        Widget::Image {
+            uri: "/examples/image.png".to_owned(),
+            scale: 1.0,
+            offset_x: 0.0,
+            offset_y: 0.0,
+            aspect_ratio: 0.5,
+            alt: alt.map(str::to_owned),
+        },
+    );
+}
+
+#[laravel::test]
+async fn image_descriptions_are_saved_trimmed_and_cleared(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let page = seed_page("hello", Some(owner.id as i64)).await?;
+    let mut content = page.content.clone();
+    set_image_alt(&mut content, Some("  A sunset over the sea  "));
+
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": page.revision, "content": content }))
+        .await
+        .assert_ok();
+
+    let updated = Page::find_or_fail(page.id).await?;
+    assert!(matches!(
+        updated.content.widgets.get("card-9"),
+        Some(Widget::Image { alt: Some(alt), .. }) if alt.as_str() == "A sunset over the sea"
+    ));
+
+    app.get("/hello")
+        .await
+        .assert_inertia()
+        .component("Pages/Show")
+        .equals("content.widgets.card-9.alt", "A sunset over the sea");
+
+    let mut cleared = updated.content.clone();
+    set_image_alt(&mut cleared, Some("   "));
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": updated.revision, "content": cleared }))
+        .await
+        .assert_ok();
+
+    let cleared = Page::find_or_fail(page.id).await?;
+    assert!(matches!(
+        cleared.content.widgets.get("card-9"),
+        Some(Widget::Image { alt: None, .. })
+    ));
+    let stored = serde_json::to_value(&cleared.content).expect("the document serializes");
+    assert!(stored["widgets"]["card-9"].get("alt").is_none());
+
+    app.get("/hello")
+        .await
+        .assert_inertia()
+        .component("Pages/Show")
+        .missing("content.widgets.card-9.alt");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn image_descriptions_longer_than_200_characters_are_rejected(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let page = seed_page("hello", Some(owner.id as i64)).await?;
+    let mut content = page.content.clone();
+    let too_long = "é".repeat(201);
+    set_image_alt(&mut content, Some(&too_long));
+
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": page.revision, "content": content }))
+        .await
+        .assert_unprocessable()
+        .assert_json(json!({
+            "error": "invalid_document",
+            "errors": ["widgets.card-9.alt: too long"],
+        }));
+
+    let unchanged = Page::find_or_fail(page.id).await?;
+    assert_eq!(unchanged.revision, page.revision);
+
+    Ok(())
+}

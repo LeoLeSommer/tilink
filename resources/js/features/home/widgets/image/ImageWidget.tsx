@@ -48,6 +48,8 @@ export default function ImageWidget({
   const offsetX = clamp(widget.offsetX * frameWidth, -limitX, limitX);
   const offsetY = clamp(widget.offsetY * frameHeight, -limitY, limitY);
   const hasImage = url !== "" && errorUrl !== url;
+  const alt = widget.alt?.trim() ?? "";
+  const viewerLabel = alt !== "" ? alt : t("home.widgets.image.viewerLabel");
 
   const handlePick = async () => {
     try {
@@ -63,7 +65,7 @@ export default function ImageWidget({
 
   const imageElement = (
     <img
-      alt=""
+      alt={editing ? "" : alt}
       className="absolute max-w-none"
       draggable={false}
       onError={() => setErrorUrl(url)}
@@ -170,6 +172,7 @@ export default function ImageWidget({
         type="button"
       >
         {imageElement}
+        <span className="sr-only">{t("home.widgets.image.open")}</span>
       </button>
     );
   } else if (loading) {
@@ -214,15 +217,16 @@ export default function ImageWidget({
       ) : null}
 
       <Dialog open={!editing && viewerOpen} onOpenChange={setViewerOpen}>
-        <DialogContent className="w-auto max-w-[92vw] bg-transparent p-0 ring-0 sm:max-w-none">
-          <DialogTitle className="sr-only">
-            {t("home.widgets.image.viewerLabel")}
-          </DialogTitle>
+        <DialogContent
+          aria-modal="true"
+          className="w-auto max-w-[92vw] bg-transparent p-0 ring-0 sm:max-w-none"
+        >
+          <DialogTitle className="sr-only">{viewerLabel}</DialogTitle>
           <DialogDescription className="sr-only">
-            {t("home.widgets.image.viewerLabel")}
+            {viewerLabel}
           </DialogDescription>
           <img
-            alt={t("home.widgets.image.viewerLabel")}
+            alt={viewerLabel}
             className="max-h-[85dvh] max-w-[92vw] rounded-xl object-contain"
             src={url}
           />

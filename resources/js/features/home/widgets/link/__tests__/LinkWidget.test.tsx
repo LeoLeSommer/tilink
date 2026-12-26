@@ -23,6 +23,8 @@ import LinkWidget from "@/features/home/widgets/link/LinkWidget";
 import Providers from "@/shared/components/Providers";
 import PageDocumentProvider from "@/shared/page/PageDocumentProvider";
 import type { PageDocument } from "@/shared/page/types";
+import type { LinkWidgetData } from "@/features/home/widgets/link/types";
+import type { CardSize } from "@/features/home/helpers/gridLayout";
 
 const pageDocument: PageDocument = {
   profile: { name: "Taylor", description: "" },
@@ -31,7 +33,15 @@ const pageDocument: PageDocument = {
   widgets: {},
 };
 
-function render(editing = false): string {
+function render(
+  editing = false,
+  widget: LinkWidgetData = {
+    type: "link",
+    url: "https://example.com/docs",
+    label: "Docs",
+  },
+  size: CardSize = "2x2",
+): string {
   return renderToStaticMarkup(
     <PageDocumentProvider
       initialContent={pageDocument}
@@ -47,12 +57,8 @@ function render(editing = false): string {
           editing={editing}
           onChange={vi.fn()}
           placeholder=""
-          size="2x2"
-          widget={{
-            type: "link",
-            url: "https://example.com/docs",
-            label: "Docs",
-          }}
+          size={size}
+          widget={widget}
         />
       </Providers>
     </PageDocumentProvider>,
@@ -73,5 +79,27 @@ describe("LinkWidget", () => {
     const markup = render(true);
 
     expect(markup).not.toContain("/out/hello/card-1");
+  });
+
+  it("keeps the aria-label and adds real text for icon-only links", () => {
+    const markup = render(
+      false,
+      {
+        type: "link",
+        url: "https://instagram.com/lea",
+        label: "",
+      },
+      "1x1",
+    );
+
+    expect(markup).toContain('aria-label="Open instagram.com"');
+    expect(markup).toContain('<span class="sr-only">Open instagram.com</span>');
+  });
+
+  it("exposes the link title as text for text browsers", () => {
+    const markup = render();
+
+    expect(markup).toContain('aria-label="Open Docs"');
+    expect(markup).toContain('<span class="sr-only">Open Docs</span>');
   });
 });
