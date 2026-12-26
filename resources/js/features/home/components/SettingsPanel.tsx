@@ -34,6 +34,7 @@ import usePageUrl from "@/shared/hooks/usePageUrl";
 import usePremium from "@/shared/hooks/usePremium";
 import useTheme from "@/shared/hooks/useTheme";
 import useViewportWidth from "@/shared/hooks/useViewportWidth";
+import { LEGAL_LINKS } from "@/shared/constants/legalLinks";
 import { hexToHue } from "@/themes/themeColor";
 import { deriveHueTint, getTint, THEMES, TINTS } from "@/themes/themeTokens";
 import { resolveThemeTint } from "@/themes/tintPreference";
@@ -604,6 +605,21 @@ export default function SettingsPanel({
                 <LogOut />
                 {t("settings.signOut")}
               </Button>
+
+              <nav
+                aria-label={t("legal.links.label")}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1"
+              >
+                {LEGAL_LINKS.map((link) => (
+                  <Link
+                    className="inline-flex min-h-6 items-center rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                    href={link.href}
+                    key={link.href}
+                  >
+                    {t(link.labelKey)}
+                  </Link>
+                ))}
+              </nav>
             </footer>
           ) : null}
         </aside>

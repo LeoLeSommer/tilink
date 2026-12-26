@@ -459,6 +459,209 @@
       "manage": "Gérer mon abonnement"
     }
   },
+  "legal": {
+    "backHome": "Retour à l'accueil",
+    "prevailing": "Cette page est disponible en français et en anglais ; en cas de divergence, la version française prévaut.",
+    "links": {
+      "label": "Informations légales",
+      "notice": "Mentions légales",
+      "terms": "CGU/CGV",
+      "privacy": "Confidentialité"
+    },
+    "notice": {
+      "title": "Mentions légales",
+      "description": "Mentions légales de Tilink : éditeur, hébergement, propriété intellectuelle et contact.",
+      "sections": [
+        {
+          "heading": "Éditeur du site",
+          "paragraphs": [
+            "Le site Tilink est édité par {{name}}, micro-entrepreneur immatriculé sous le numéro SIRET {{siret}}, dont l'adresse est {{address}}.",
+            "L'éditeur peut être contacté par e-mail à l'adresse {{email}}."
+          ]
+        },
+        {
+          "heading": "Directeur de la publication",
+          "paragraphs": ["Le directeur de la publication est {{name}}."]
+        },
+        {
+          "heading": "Hébergement",
+          "paragraphs": [
+            "Le site et les services Tilink sont hébergés par {{hostName}}, dont l'adresse est {{hostAddress}}."
+          ]
+        },
+        {
+          "heading": "Propriété intellectuelle",
+          "paragraphs": [
+            "La marque Tilink, l'interface, le code source, les textes et les éléments graphiques du site sont protégés par le droit de la propriété intellectuelle. Toute reproduction ou adaptation, totale ou partielle, sans autorisation écrite préalable est interdite.",
+            "Les contenus publiés par les utilisateurs sur leur page personnelle restent leur propriété. L'utilisateur concède à l'éditeur la licence technique non exclusive nécessaire à l'hébergement et à l'affichage public de ces contenus."
+          ]
+        },
+        {
+          "heading": "Données personnelles",
+          "paragraphs": [
+            "Le traitement des données personnelles est décrit dans la politique de confidentialité, accessible depuis le pied de page et à l'adresse /legal/privacy."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "paragraphs": [
+            "Pour toute question concernant le site, les présentes mentions légales ou un contenu publié, vous pouvez écrire à {{email}}."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Conditions générales d'utilisation et de vente",
+      "description": "Conditions générales d'utilisation et de vente de Tilink : offre gratuite, abonnement Premium, rétractation et responsabilité.",
+      "sections": [
+        {
+          "heading": "Objet",
+          "paragraphs": [
+            "Les présentes conditions générales d'utilisation et de vente encadrent l'accès et l'usage du service Tilink, qui permet de créer une page personnelle publique à l'adresse /{slug} et d'y publier un profil, des liens, des images et de la musique.",
+            "Elles s'appliquent à l'utilisation gratuite du service comme à l'abonnement Premium. En créant un compte ou en souscrivant à l'abonnement, l'utilisateur accepte ces conditions."
+          ]
+        },
+        {
+          "heading": "Compte et page personnelle",
+          "paragraphs": [
+            "La création d'un compte se fait par connexion avec une adresse e-mail grâce à un code à usage unique, ou avec un compte Google. L'utilisateur s'engage à fournir une adresse e-mail valide et à préserver la confidentialité de son accès.",
+            "Chaque compte donne accès à une page personnelle publiée à l'adresse /{slug}. L'utilisateur peut modifier le contenu de sa page et supprimer son compte à tout moment."
+          ]
+        },
+        {
+          "heading": "Offre gratuite et abonnement Premium",
+          "paragraphs": [
+            "Le service est proposé dans une version gratuite, qui donne accès aux fonctionnalités de base, et dans un abonnement Premium payant.",
+            "L'abonnement Premium est proposé au prix de 6 € par mois ou 54 € par an. Un essai gratuit de 14 jours est proposé ; il nécessite la saisie d'une carte bancaire valide et, à son terme, l'abonnement est renouvelé automatiquement au tarif choisi, chaque mois ou chaque année, jusqu'à sa résiliation.",
+            "Les paiements sont traités par notre prestataire Stripe. L'abonnement peut être géré ou résilié à tout moment depuis le portail de facturation Stripe accessible depuis le compte. La résiliation met fin aux renouvellements et prend effet à la fin de la période en cours, déjà payée."
+          ]
+        },
+        {
+          "heading": "Prix et TVA",
+          "paragraphs": [
+            "Les prix sont indiqués en euros, toutes taxes comprises. L'éditeur étant une micro-entreprise en franchise en base de TVA, la mention suivante s'applique : « TVA non applicable, art. 293 B du CGI »."
+          ]
+        },
+        {
+          "heading": "Droit de rétractation",
+          "paragraphs": [
+            "Lorsqu'il souscrit l'abonnement Premium en qualité de consommateur, l'utilisateur dispose d'un délai de 14 jours à compter de la souscription pour exercer son droit de rétractation sans motif, conformément à l'article L. 221-18 du code de la consommation.",
+            "Ce droit ne s'applique pas aux prestations entièrement exécutées avant la fin du délai de rétractation lorsque l'exécution a commencé avec l'accord préalable exprès du consommateur et qu'il a renoncé à son droit de rétractation, conformément à l'article L. 221-28 du code de la consommation. En demandant la mise en service immédiate de l'abonnement, l'utilisateur accepte que le service commence immédiatement et renonce à son droit de rétractation pour la partie déjà exécutée.",
+            "Pour exercer ce droit lorsqu'il s'applique, l'utilisateur peut écrire à {{email}}. Le remboursement intervient au plus tard 14 jours après la réception de la demande."
+          ]
+        },
+        {
+          "heading": "Contenus et responsabilité de l'utilisateur",
+          "paragraphs": [
+            "L'utilisateur est seul responsable des contenus qu'il importe et publie sur sa page : nom de profil, description, liens, images, fichiers audio ou vidéo et citations. Il garantit détenir les droits ou autorisations nécessaires pour les diffuser et pour autoriser leur affichage public.",
+            "Sont notamment interdits : les contenus illicites, haineux, violents, diffamatoires, pornographiques, contrefaits ou trompeurs ; les liens d'hameçonnage, les logiciels malveillants et les données personnelles d'autrui publiées sans consentement ; ainsi que toute utilisation détournée du service, notamment le spam, les tentatives d'intrusion ou la surcharge des serveurs."
+          ]
+        },
+        {
+          "heading": "Suspension et suppression",
+          "paragraphs": [
+            "L'éditeur peut suspendre ou supprimer un compte ou une page, ou retirer un contenu, sans préavis et sans indemnité, en cas de violation des présentes conditions, de signalement sérieux ou d'obligation légale. L'utilisateur est informé de la mesure lorsque la loi le permet.",
+            "La suppression de la page ou du compte ne fait pas obstacle aux obligations légales de conservation, notamment celles applicables aux factures."
+          ]
+        },
+        {
+          "heading": "Responsabilité de l'éditeur",
+          "paragraphs": [
+            "Le service est fourni en l'état. L'éditeur met en œuvre les moyens raisonnables pour assurer sa disponibilité et sa sécurité, sans garantir l'absence totale d'interruption, d'erreur ou de perte de données.",
+            "L'éditeur ne peut être tenu responsable des contenus publiés par les utilisateurs ni des dommages indirects résultant de l'utilisation ou de l'impossibilité d'utiliser le service. Ces limitations ne s'appliquent pas en cas de dommage corporel, de faute lourde ou intentionnelle, ni lorsque la loi interdit cette limitation."
+          ]
+        },
+        {
+          "heading": "Droit applicable et juridiction",
+          "paragraphs": [
+            "Les présentes conditions sont soumises au droit français. En cas de litige, l'utilisateur et l'éditeur recherchent d'abord une solution amiable.",
+            "À défaut d'accord amiable, le litige est porté devant les juridictions françaises compétentes. Pour les consommateurs, les règles de compétence protectrices du code de la consommation s'appliquent."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Politique de confidentialité de Tilink : données traitées, bases légales, destinataires, durées de conservation et droits RGPD.",
+      "sections": [
+        {
+          "heading": "Responsable du traitement",
+          "paragraphs": [
+            "Le responsable du traitement des données personnelles décrites ci-dessous est {{name}}, dont l'adresse est {{address}}.",
+            "Pour toute question ou pour exercer vos droits, vous pouvez écrire à {{email}}."
+          ]
+        },
+        {
+          "heading": "Compte et connexion",
+          "paragraphs": [
+            "Lorsque vous créez un compte, nous traitons votre adresse e-mail, que la connexion se fasse par code à usage unique envoyé par e-mail ou via Google. Ces données servent à vous authentifier, à sécuriser votre accès et à vous envoyer les messages nécessaires au fonctionnement du service."
+          ]
+        },
+        {
+          "heading": "Contenu de votre page et médias",
+          "paragraphs": [
+            "Les informations que vous publiez sur votre page personnelle (nom de profil, description, liens) et les images, fichiers audio ou vidéo que vous importez sont traités pour héberger votre page et l'afficher publiquement à son adresse. Vous restez propriétaire de ces contenus."
+          ]
+        },
+        {
+          "heading": "Sessions et sécurité",
+          "paragraphs": [
+            "Pour maintenir votre connexion et protéger le service, nous enregistrons les données de session serveur, qui comprennent votre adresse IP et votre agent utilisateur, pendant la durée de vie de la session, soit 120 minutes."
+          ]
+        },
+        {
+          "heading": "Mesure d'audience",
+          "paragraphs": [
+            "Les pages publiques mesurent leur audience de première partie : vues de page, clics sur les liens, nom d'hôte du référent, source de campagne portée par le lien visité et pays résolu localement à partir de l'adresse IP puis immédiatement écarté. Aucun cookie publicitaire n'est posé et aucun suivi intersite n'est réalisé.",
+            "Cette mesure répond à l'intérêt légitime de l'éditeur de comprendre l'usage du service et relève de l'exemption prévue par la CNIL pour les dispositifs de mesure d'audience."
+          ]
+        },
+        {
+          "heading": "Abonnement et paiement",
+          "paragraphs": [
+            "Les paiements sont traités par notre prestataire Stripe. Stripe reçoit les données nécessaires à la facturation et à la gestion de l'abonnement ; les numéros de carte bancaire ne transitent pas par nos serveurs."
+          ]
+        },
+        {
+          "heading": "Bases légales",
+          "paragraphs": [
+            "Les traitements reposent sur : l'exécution du contrat pour le compte, la page, les médias et l'abonnement ; l'intérêt légitime et l'exemption CNIL de mesure d'audience pour les statistiques ; et l'obligation légale pour la conservation des factures."
+          ]
+        },
+        {
+          "heading": "Destinataires",
+          "paragraphs": [
+            "Les données sont accessibles aux prestataires suivants, dans la limite de ce qui leur est nécessaire : Stripe pour les paiements, Brevo pour l'envoi des e-mails de connexion, et {{hostName}} pour l'hébergement du site."
+          ]
+        },
+        {
+          "heading": "Transferts hors Union européenne",
+          "paragraphs": [
+            "Stripe et Brevo peuvent transférer des données en dehors de l'Union européenne. Ces transferts sont encadrés par des garanties appropriées, notamment les clauses contractuelles types de la Commission européenne."
+          ]
+        },
+        {
+          "heading": "Durées de conservation",
+          "paragraphs": [
+            "Les lignes de mesure d'audience sont supprimées automatiquement au-delà de 365 jours. Les données du compte et de la page sont conservées tant qu'elles existent, puis supprimées avec elles. Les données de facturation sont conservées 10 ans conformément à l'obligation légale."
+          ]
+        },
+        {
+          "heading": "Vos droits",
+          "paragraphs": [
+            "Vous disposez des droits d'accès, de rectification, d'effacement, de portabilité, d'opposition et de limitation du traitement. Vous pouvez exercer ces droits en écrivant à {{email}} ; nous répondons dans un délai d'un mois.",
+            "Vous pouvez également introduire une réclamation auprès de la CNIL, l'autorité française de protection des données (www.cnil.fr)."
+          ]
+        },
+        {
+          "heading": "Cookies",
+          "paragraphs": [
+            "Le site n'utilise que des cookies strictement nécessaires : le cookie de session et le jeton anti-CSRF. Aucun cookie publicitaire, de mesure d'audience ou de suivi intersite n'est déposé ; aucune bannière de consentement n'est donc nécessaire."
+          ]
+        }
+      ]
+    }
+  },
   "page": {
     "saving": "Enregistrement…",
     "saved": "Enregistré",

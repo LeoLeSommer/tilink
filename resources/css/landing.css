@@ -1210,6 +1210,28 @@
   background: var(--muted);
 }
 
+.landing-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: 4px;
+}
+
+.landing-footer-legal-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.landing-footer-legal-link:hover {
+  color: var(--foreground);
+}
+
 /* ---------------- Page board and mock widgets ---------------- */
 
 .landing-board-frame {
@@ -2894,7 +2916,8 @@
   .landing-nav,
   .landing-nav-link,
   .landing-final-premium,
-  .landing-footer-premium {
+  .landing-footer-premium,
+  .landing-footer-legal-link {
     transition: none;
   }
 }

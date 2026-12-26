@@ -178,6 +178,35 @@ describe("SettingsPanel", () => {
     expect(premiumFooter).toContain("Active");
   });
 
+  it("lists the three legal links in the account footer in both locales", () => {
+    const markup = render("en");
+    const footer = markup.slice(
+      markup.indexOf("<footer"),
+      markup.indexOf("</footer>"),
+    );
+
+    expect(footer).toContain('aria-label="Legal information"');
+    expect(footer).toContain('href="/legal/notice"');
+    expect(footer).toContain("Legal notice");
+    expect(footer).toContain('href="/legal/terms"');
+    expect(footer).toContain(">Terms<");
+    expect(footer).toContain('href="/legal/privacy"');
+    expect(footer).toContain(">Privacy<");
+
+    const frenchMarkup = render("fr");
+    const frenchFooter = frenchMarkup.slice(
+      frenchMarkup.indexOf("<footer"),
+      frenchMarkup.indexOf("</footer>"),
+    );
+    expect(frenchFooter).toContain('aria-label="Informations légales"');
+    expect(frenchFooter).toContain("Mentions légales");
+    expect(frenchFooter).toContain("CGU/CGV");
+    expect(frenchFooter).toContain("Confidentialité");
+
+    const scroll = scrollContainer(markup);
+    expect(scroll).not.toContain('href="/legal/notice"');
+  });
+
   it("renders the continuous hue slider for tintable themes", () => {
     const markup = render();
     const presetHue = hexToHue(getTint(DEFAULT_TINTS.basic).light);
