@@ -101,7 +101,7 @@ describe("preview notice placement", () => {
     const markup = renderPanel();
     const themeHeading = markup.indexOf(">Theme<");
     const banner = markup.indexOf('class="premium-preview-banner"');
-    const activeCard = markup.indexOf('aria-label="Basic"');
+    const activeCard = markup.indexOf("theme-option");
 
     expect(themeHeading).toBeGreaterThan(-1);
     expect(banner).toBeGreaterThan(themeHeading);

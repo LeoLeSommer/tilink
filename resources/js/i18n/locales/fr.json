@@ -54,7 +54,7 @@
         "titlePlaceholder": "Titre (optionnel)",
         "empty": "Ajouter un lien",
         "emptyHint": "Passez en mode édition",
-        "open": "Ouvrir {{name}}",
+        "open": "Ouvrir {{name}} (nouvel onglet)",
         "urlInvalid": "Saisissez un lien http(s) valide.",
         "imageLabel": "Changer l’image du lien",
         "image": {
@@ -467,6 +467,10 @@
     "invalid": "Cette modification n'a pas pu être enregistrée",
     "retry": "Réessayer",
     "reload": "Recharger"
+  },
+  "error": {
+    "notFound": "Page introuvable",
+    "backHome": "Retour à l'accueil"
   },
   "footer": {
     "madeWith": "Fait avec Tilink",

@@ -92,14 +92,20 @@ describe("LinkWidget", () => {
       "1x1",
     );
 
-    expect(markup).toContain('aria-label="Open instagram.com"');
-    expect(markup).toContain('<span class="sr-only">Open instagram.com</span>');
+    expect(markup).toContain(
+      'aria-label="Open instagram.com (opens in a new tab)"',
+    );
+    expect(markup).toContain(
+      '<span class="sr-only">Open instagram.com (opens in a new tab)</span>',
+    );
   });
 
   it("exposes the link title as text for text browsers", () => {
     const markup = render();
 
-    expect(markup).toContain('aria-label="Open Docs"');
-    expect(markup).toContain('<span class="sr-only">Open Docs</span>');
+    expect(markup).toContain('aria-label="Open Docs (opens in a new tab)"');
+    expect(markup).toContain(
+      '<span class="sr-only">Open Docs (opens in a new tab)</span>',
+    );
   });
 });

@@ -197,19 +197,21 @@ export default function StatsPanel() {
   if (!premium) {
     return (
       <section className="flex flex-col gap-3">
-        <Link
-          className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          href="/premium"
-        >
-          <span className="flex items-center gap-2">
-            <BarChart3 aria-hidden="true" />
-            {t("stats.title")}
-          </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-            <Lock aria-hidden className="size-3" />
-            {t("stats.premiumBadge")}
-          </span>
-        </Link>
+        <h2>
+          <Link
+            className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            href="/premium"
+          >
+            <span className="flex items-center gap-2">
+              <BarChart3 aria-hidden="true" />
+              {t("stats.title")}
+            </span>
+            <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              <Lock aria-hidden className="size-3" />
+              {t("stats.premiumBadge")}
+            </span>
+          </Link>
+        </h2>
       </section>
     );
   }
@@ -227,23 +229,25 @@ export default function StatsPanel() {
 
   return (
     <section className="flex flex-col gap-3">
-      <button
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        onClick={() => setOpen((current) => !current)}
-        type="button"
-      >
-        <span className="flex items-center gap-2">
-          <BarChart3 aria-hidden="true" />
-          {t("stats.title")}
-        </span>
-        <ChevronRight
-          aria-hidden="true"
-          className={`text-muted-foreground transition-transform ${
-            open ? "rotate-90" : ""
-          }`}
-        />
-      </button>
+      <h2>
+        <button
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          onClick={() => setOpen((current) => !current)}
+          type="button"
+        >
+          <span className="flex items-center gap-2">
+            <BarChart3 aria-hidden="true" />
+            {t("stats.title")}
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className={`text-muted-foreground transition-transform ${
+              open ? "rotate-90" : ""
+            }`}
+          />
+        </button>
+      </h2>
 
       {open ? (
         <div className="flex flex-col gap-4">

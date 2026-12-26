@@ -48,6 +48,13 @@ async fn the_home_page_renders_the_landing_page(app: Application) {
 }
 
 #[laravel::test]
+async fn the_home_page_uses_the_bare_app_title(app: Application) {
+    let name = laravel::config().app.name.clone();
+
+    app.get("/").await.assert_head().title(&name);
+}
+
+#[laravel::test]
 async fn the_home_page_labels_the_cta_from_the_visitor_page_ownership(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let newcomer = User::factory().create().await?;
@@ -219,6 +226,33 @@ async fn guest_visitors_can_read_an_owned_page(app: Application) -> laravel::Res
 
     app.get("/hello").await.assert_ok();
     app.assert_database_count("pages", 1).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_named_page_titles_the_document_with_the_profile_name(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let mut content = PageDocument::default();
+    content.profile.name = "A11y Audit".to_owned();
+
+    create!(Page {
+        slug: "hello",
+        content,
+        owner_id: Some(owner.id as i64),
+    })
+    .await?;
+
+    app.get("/hello").await.assert_head().title("A11y Audit · Tilink");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_unnamed_page_keeps_the_bare_app_title(app: Application) -> laravel::Result<()> {
+    seed_page("hello", None).await?;
+
+    app.get("/hello").await.assert_head().title("Tilink");
 
     Ok(())
 }
