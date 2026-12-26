@@ -38,7 +38,7 @@ export const HIPPIE_NEUTRALS = {
   foreground: "#3C3225",
   card: "#FBF5E6",
   muted: "#ECE2C8",
-  mutedForeground: "#6E5F4A",
+  mutedForeground: "#5E513F",
   border: "#DFD1B2",
   destructive: "#A9564E",
   shadow: "#3C3225",
