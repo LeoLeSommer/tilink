@@ -21,7 +21,7 @@ export const BEACH_LIGHT = {
     foreground: "#362A24",
     card: "#FFFBF5",
     muted: "#F3E3D2",
-    mutedForeground: "#745F52",
+    mutedForeground: "#725E51",
     border: "#E6D3BF",
     destructive: "#B4554B",
     shadow: "#362A24",

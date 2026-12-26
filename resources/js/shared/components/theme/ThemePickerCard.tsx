@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Lock } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -31,6 +32,13 @@ export default function ThemePickerCard({
   onPress,
 }: ThemePickerCardProps) {
   const { t } = useTranslation();
+  const id = useId();
+  const titleId = `${id}-title`;
+  const taglineId = `${id}-tagline`;
+  const badgeId = `${id}-badge`;
+  const labelledBy = locked
+    ? `${titleId} ${taglineId} ${badgeId}`
+    : `${titleId} ${taglineId}`;
   const colors = resolveThemeColors(theme.id, tintId, mode, hue);
   const ui = useThemeUi(theme.id);
   const Preview = ui?.Preview;
@@ -42,7 +50,7 @@ export default function ThemePickerCard({
 
   return (
     <button
-      aria-label={t(theme.labelKey)}
+      aria-labelledby={labelledBy}
       aria-pressed={selected}
       className={className}
       onClick={onPress}
@@ -71,10 +79,14 @@ export default function ThemePickerCard({
             className={`truncate text-sm font-semibold ${
               selected ? "text-primary" : "text-foreground"
             }`}
+            id={titleId}
           >
             {t(theme.labelKey)}
           </span>
-          <span className="truncate text-[11px] text-muted-foreground">
+          <span
+            className="truncate text-[11px] text-muted-foreground"
+            id={taglineId}
+          >
             {t(theme.taglineKey)}
           </span>
         </span>
@@ -87,7 +99,10 @@ export default function ThemePickerCard({
           ) : null}
 
           {locked ? (
-            <span className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <span
+              className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+              id={badgeId}
+            >
               <Lock aria-hidden className="size-3" />
               {t("theme.premiumBadge")}
             </span>

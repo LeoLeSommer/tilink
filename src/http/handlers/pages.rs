@@ -36,6 +36,8 @@ pub async fn home(request: Request) -> laravel::Result<Response> {
     };
     let showcase = showcase_pages().await?;
 
+    head::merge(Head::new().description(locale::translate(locale, "meta.defaultDescription")));
+
     Ok(inertia::render(
         "Landing",
         props! {
@@ -121,7 +123,7 @@ pub async fn show(Params(raw_slug): Params<String>, request: Request) -> laravel
         page.content.profile.name.trim().to_owned()
     };
     let description = if page.content.profile.description.trim().is_empty() {
-        "A personalized grid of widgets.".to_owned()
+        locale::translate(locale, "meta.defaultDescription").to_owned()
     } else {
         page.content.profile.description.trim().to_owned()
     };

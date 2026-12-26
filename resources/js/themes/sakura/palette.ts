@@ -7,7 +7,7 @@ export const SAKURA_NEUTRALS = {
   foreground: "#352824",
   card: "#FAF3E6",
   muted: "#EDE1CE",
-  mutedForeground: "#786051",
+  mutedForeground: "#70594B",
   border: "#DECDB3",
   destructive: "#A9564E",
   shadow: "#352824",

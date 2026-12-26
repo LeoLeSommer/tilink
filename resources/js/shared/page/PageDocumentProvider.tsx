@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { profileDocumentTitle } from "./documentTitle";
 import { parseFieldErrors, type FieldErrors } from "./fieldErrors";
 import { patchPage } from "./pageApi";
 import {
@@ -65,6 +66,7 @@ export default function PageDocumentProvider({
   const pendingRef = useRef(false);
   const versionRef = useRef(0);
   const onboardingPendingRef = useRef(false);
+  const savedTitleRef = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
 
   const flush = useCallback(
@@ -213,6 +215,21 @@ export default function PageDocumentProvider({
     dirtyRef.current = true;
     void flush();
   }, [flush]);
+
+  useEffect(() => {
+    if (saveState !== "saved" || typeof document === "undefined") {
+      return;
+    }
+
+    const title = profileDocumentTitle(pageDocument.profile.name);
+
+    if (savedTitleRef.current === title) {
+      return;
+    }
+
+    savedTitleRef.current = title;
+    document.title = title;
+  }, [pageDocument.profile.name, saveState]);
 
   useEffect(() => {
     if (!shouldWarnBeforeUnload(dirtyRef.current, saveState)) {

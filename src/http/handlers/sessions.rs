@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, props};
 use laravel::prelude::*;
 
@@ -23,6 +24,12 @@ pub async fn create(request: Request) -> laravel::Result<Response> {
         .section::<laravel::config::social::Social>()
         .client("google")
         .is_some();
+
+    head::merge(
+        Head::new()
+            .title(locale::translate(locale, "login.title"))
+            .description(locale::translate(locale, "meta.defaultDescription")),
+    );
 
     Ok(
         inertia::render("Login", props! { locale, googleEnabled => google_enabled })

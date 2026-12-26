@@ -67,6 +67,49 @@ async fn assert_code_rejected(app: &Application, email: &str, code: &str) {
 }
 
 #[laravel::test]
+async fn the_login_page_titles_the_document(app: Application) {
+    app.get("/login").await.assert_head().title("Sign in · Tilink");
+}
+
+#[laravel::test]
+async fn the_login_page_localizes_its_title_and_description(app: Application) {
+    app.get("/login")
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title("Connectez-vous · Tilink")
+        .meta("description", "Une grille personnalisée de widgets.");
+}
+
+#[laravel::test]
+async fn the_onboarding_page_titles_the_document(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/onboarding/slug")
+        .acting_as(&user)
+        .await
+        .assert_head()
+        .title("Choose your page link · Tilink");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_onboarding_page_localizes_its_title_and_description(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/onboarding/slug")
+        .acting_as(&user)
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title("Choisissez le lien de votre page · Tilink")
+        .meta("description", "Une grille personnalisée de widgets.");
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn requesting_a_magic_link_emails_a_sign_in_link(app: Application) -> laravel::Result<()> {
     let mail_fake = mail::fake();
 

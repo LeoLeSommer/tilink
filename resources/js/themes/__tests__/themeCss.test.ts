@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { BEACH_ACCENTS } from "@/themes/beach/palette";
 import { POOL_ACCENTS } from "@/themes/pool/palette";
 import { SAKURA_ACCENTS } from "@/themes/sakura/palette";
+import { contrastRatio } from "@/themes/themeColor";
 import {
   resolveThemeColors,
   THEMES,
@@ -237,6 +238,25 @@ describe("theme CSS", () => {
     expect(rootBody).toContain("color-scheme: light;");
     expect(rootBody).toContain("--theme-backdrop: none;");
     expect(darkBody).toContain("color-scheme: dark;");
+  });
+
+  it("keeps the neutral chrome muted text at WCAG AA contrast", () => {
+    const backgrounds = [
+      "--background",
+      "--card",
+      "--popover",
+      "--muted",
+      "--surface",
+    ] as const;
+
+    for (const palette of [NEUTRAL_LIGHT, NEUTRAL_DARK]) {
+      for (const background of backgrounds) {
+        expect(
+          contrastRatio(palette["--muted-foreground"], palette[background]),
+          background,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it("keeps the chrome-neutral override on the same neutral palette", () => {

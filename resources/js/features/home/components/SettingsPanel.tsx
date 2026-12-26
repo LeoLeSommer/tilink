@@ -97,7 +97,7 @@ export default function SettingsPanel({
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
-  const titleRef = useRef<HTMLParagraphElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const changeThemeRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(open);
   const wasGalleryOpenRef = useRef(galleryOpen);
@@ -322,7 +322,7 @@ export default function SettingsPanel({
                 </Button>
               ) : null}
 
-              <p
+              <h1
                 className="truncate text-base font-medium text-foreground outline-none"
                 ref={titleRef}
                 tabIndex={-1}
@@ -330,7 +330,7 @@ export default function SettingsPanel({
                 {t(
                   galleryOpen ? "settings.themeGalleryTitle" : "settings.title",
                 )}
-              </p>
+              </h1>
             </div>
 
             <Button
@@ -447,9 +447,9 @@ export default function SettingsPanel({
 
                 {theme.tint ? (
                   <section className="flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-foreground">
+                    <h2 className="text-sm font-semibold text-foreground">
                       {t("theme.tintLabel")}
-                    </p>
+                    </h2>
 
                     <div className="flex flex-wrap justify-between gap-y-3">
                       {TINTS.map((tint) => (

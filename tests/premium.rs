@@ -36,6 +36,21 @@ async fn the_premium_page_renders_for_guests(app: Application) {
 }
 
 #[laravel::test]
+async fn the_premium_page_titles_the_document(app: Application) {
+    app.get("/premium").await.assert_head().title("Premium · Tilink");
+}
+
+#[laravel::test]
+async fn the_premium_page_localizes_its_title_and_description(app: Application) {
+    app.get("/premium")
+        .header("accept-language", "fr-FR,fr;q=0.9")
+        .await
+        .assert_head()
+        .title("Premium · Tilink")
+        .meta("description", "Une grille personnalisée de widgets.");
+}
+
+#[laravel::test]
 async fn the_premium_page_links_signed_in_users_to_their_page(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 

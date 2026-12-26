@@ -54,7 +54,7 @@
         "titlePlaceholder": "Titre (optionnel)",
         "empty": "Ajouter un lien",
         "emptyHint": "Passez en mode édition",
-        "open": "Ouvrir {{name}}",
+        "open": "Ouvrir {{name}} (nouvel onglet)",
         "urlInvalid": "Saisissez un lien http(s) valide.",
         "imageLabel": "Changer l’image du lien",
         "image": {
@@ -468,8 +468,15 @@
     "retry": "Réessayer",
     "reload": "Recharger"
   },
+  "error": {
+    "notFound": "Page introuvable",
+    "backHome": "Retour à l'accueil"
+  },
   "footer": {
     "madeWith": "Fait avec Tilink",
     "createYours": "Créer la mienne"
+  },
+  "meta": {
+    "defaultDescription": "Une grille personnalisée de widgets."
   }
 }

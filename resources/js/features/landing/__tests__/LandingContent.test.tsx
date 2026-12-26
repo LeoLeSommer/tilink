@@ -137,11 +137,12 @@ describe("landing navigation", () => {
     expect(onboarding).not.toContain('href="/login"');
   });
 
-  it("provides a skip link and a single main target", () => {
+  it("provides a skip link and a single focusable main target", () => {
     const markup = renderLanding({ locale: "en" });
 
     expect(markup).toContain('class="landing-skip" href="#landing-main"');
     expect(markup).toContain('id="landing-main"');
+    expect(markup).toMatch(/<main[^>]*id="landing-main"[^>]*tabindex="-1"/);
     expect(markup.match(/data-landing-nav="true"/g) ?? []).toHaveLength(1);
     expect(markup).toMatch(
       /<header[^>]*data-landing-nav="true"[^>]*data-scrolled="false"/,
