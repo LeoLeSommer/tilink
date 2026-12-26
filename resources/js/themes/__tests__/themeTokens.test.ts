@@ -16,12 +16,23 @@ import {
   THEMES,
   TINTS,
   toCssVariables,
+  type ThemeColors,
   type ThemeMode,
 } from "@/themes/themeTokens";
 
 const HEX_COLOR = /^#[0-9A-F]{6}$/;
 
 const MODES: readonly ThemeMode[] = ["light", "dark"];
+
+const BODY_TEXT_BACKGROUNDS = [
+  "background",
+  "card",
+  "popover",
+  "surface",
+  "muted",
+  "secondary",
+  "accent",
+] as const;
 
 const TINT_THEMES = THEMES.filter((theme) => theme.tint !== null);
 const FIXED_THEMES = THEMES.filter(
@@ -32,6 +43,38 @@ const DUAL_MODE_THEMES = THEMES.filter(
 );
 
 describe("theme tokens", () => {
+  it.each(THEMES.map((theme) => theme.id))(
+    "keeps muted body text at WCAG AA contrast on every surface for %s",
+    (themeId) => {
+      const theme = getTheme(themeId);
+
+      for (const mode of MODES) {
+        const samples: ThemeColors[] = [];
+
+        if (theme.tint) {
+          for (const tint of TINTS) {
+            samples.push(resolveThemeColors(theme.id, tint.id, mode));
+          }
+
+          for (let hue = 0; hue < 360; hue += 1) {
+            samples.push(resolveThemeColors(theme.id, undefined, mode, hue));
+          }
+        } else {
+          samples.push(resolveThemeColors(theme.id, undefined, mode));
+        }
+
+        for (const colors of samples) {
+          for (const background of BODY_TEXT_BACKGROUNDS) {
+            expect(
+              contrastRatio(colors.mutedForeground, colors[background]),
+              `${themeId} ${mode} ${background}`,
+            ).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    },
+  );
+
   it("exposes a default theme that exists", () => {
     expect(isThemeId(DEFAULT_THEME_ID)).toBe(true);
     expect(isTintId(DEFAULT_TINTS[DEFAULT_THEME_ID])).toBe(true);

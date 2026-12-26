@@ -103,8 +103,9 @@ describe("SettingsPanel", () => {
   it("shows only the active theme in the panel until the gallery opens", () => {
     const markup = render();
 
-    expect(markup).toContain('aria-label="Basic"');
-    expect(markup).not.toContain('aria-label="Hippie"');
+    expect(markup).toContain("theme-option");
+    expect(markup).toContain(">Basic<");
+    expect(markup).not.toContain(">Hippie<");
     expect(markup).not.toContain("Choose a theme");
   });
 
@@ -154,7 +155,7 @@ describe("SettingsPanel", () => {
     const scroll = scrollContainer(markup);
     expect(scroll).not.toContain("owner@example.com");
     expect(scroll).not.toContain("Sign out");
-    expect(scroll.indexOf('aria-label="Basic"')).toBeGreaterThan(-1);
+    expect(scroll).toContain("theme-option");
   });
 
   it("links the account footer to the premium page and flags active subscriptions", () => {
@@ -240,6 +241,31 @@ describe("SettingsPanel", () => {
 
     expect(markup).toContain(">Dominant color<");
     expect(markup).not.toContain("— Basic");
+  });
+
+  it("exposes a single h1 and h2 section headings in the settings view", () => {
+    const markup = render("en");
+
+    expect(markup.match(/<h1\b/g) ?? []).toHaveLength(1);
+    expect(markup).toContain(">Settings</h1>");
+
+    const headings = (markup.match(/<h2[^>]*>[\s\S]*?<\/h2>/g) ?? []).map(
+      (heading) => heading.replace(/<[^>]*>/g, "").trim(),
+    );
+
+    expect(headings).toContain("Display");
+    expect(headings).toContain("Theme");
+    expect(headings).toContain("Mode");
+    expect(headings).toContain("Dominant color");
+    expect(headings).toContain("Wallpaper");
+    expect(headings.some((heading) => heading.includes("Statistics"))).toBe(
+      true,
+    );
+
+    const french = render("fr");
+    expect(french).toContain(">Paramètres</h1>");
+    expect(french).toContain(">Couleur dominante<");
+    expect(french).toContain(">Statistiques<");
   });
 
   it("shows the active wallpaper preview picker for free owners", () => {

@@ -115,6 +115,22 @@ describe("StatsPanel", () => {
     expect(french).toContain('href="/premium"');
   });
 
+  it("marks the statistics section label as an h2 heading", () => {
+    pageState.premium = false;
+    const freeMarkup = renderPanel("en");
+    expect(
+      (freeMarkup.match(/<h2[^>]*>[\s\S]*?<\/h2>/g) ?? []).some((heading) =>
+        heading.includes("Statistics"),
+      ),
+    ).toBe(true);
+
+    pageState.premium = true;
+    const premiumMarkup = renderPanel("en");
+    expect(premiumMarkup).toMatch(
+      /<h2><button[^>]*aria-expanded="false"[\s\S]*?Statistics[\s\S]*?<\/button><\/h2>/,
+    );
+  });
+
   it("shows the expandable statistics row to premium owners without a lock", () => {
     pageState.premium = true;
     const markup = renderPanel("en");

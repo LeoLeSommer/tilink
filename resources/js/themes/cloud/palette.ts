@@ -7,7 +7,7 @@ export const CLOUD_NEUTRALS = {
   foreground: "#3A2E20",
   card: "#FFF8EA",
   muted: "#F2E7D2",
-  mutedForeground: "#74624B",
+  mutedForeground: "#524534",
   border: "#E2D2B4",
   destructive: "#A9564E",
   shadow: "#3A2E20",

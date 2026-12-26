@@ -1,4 +1,5 @@
 use laravel::auth::Authenticated;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, props};
 use laravel::model::create;
 use laravel::prelude::*;
@@ -22,6 +23,8 @@ pub async fn create(user: Authenticated<User>, request: Request) -> laravel::Res
     }
 
     let locale = locale::from_request(&request);
+
+    head::merge(Head::new().title("Choose your page link"));
 
     Ok(
         inertia::render("Slug", props! { locale, baseUrl => laravel::config().app.url.clone() })

@@ -28,14 +28,41 @@ function renderCard(
   );
 }
 
+function buttonOpening(markup: string): string {
+  return markup.match(/<button[^>]*>/)?.[0] ?? "";
+}
+
+function labelledParts(markup: string): string[] {
+  const ids =
+    buttonOpening(markup)
+      .match(/aria-labelledby="([^"]+)"/)?.[1]
+      ?.split(" ") ?? [];
+
+  return ids.map((id) => {
+    const start = markup.indexOf(`id="${id}"`);
+    expect(start, id).toBeGreaterThan(-1);
+    const openEnd = markup.indexOf(">", start);
+    const close = markup.indexOf("</span>", openEnd);
+
+    return markup
+      .slice(openEnd + 1, close)
+      .replace(/<[^>]*>/g, "")
+      .trim();
+  });
+}
+
 describe("ThemePickerCard", () => {
-  it("renders a locked premium theme as a button with its badge", () => {
+  it("names a locked premium theme with its subtitle and Premium badge", () => {
     const markup = renderCard("pop-punk", { locked: true });
 
-    expect(markup).toContain('<button aria-label="Pop-punk"');
-    expect(markup).toContain('aria-pressed="false"');
+    expect(buttonOpening(markup)).toContain('aria-pressed="false"');
+    expect(buttonOpening(markup)).not.toContain("aria-label=");
+    expect(labelledParts(markup)).toEqual([
+      "Pop-punk",
+      "Pink noise &amp; black tape",
+      "Premium",
+    ]);
     expect(markup).toContain("lucide-lock");
-    expect(markup).toContain("Premium");
     expect(markup).not.toContain('href="/premium"');
     expect(markup).not.toContain("<a ");
   });
@@ -43,28 +70,30 @@ describe("ThemePickerCard", () => {
   it("shows a check state on a previewed locked theme", () => {
     const markup = renderCard("pop-punk", { locked: true, selected: true });
 
-    expect(markup).toContain('<button aria-label="Pop-punk"');
-    expect(markup).toContain('aria-pressed="true"');
+    expect(buttonOpening(markup)).toContain('aria-pressed="true"');
+    expect(labelledParts(markup)).toContain("Premium");
     expect(markup).toContain("lucide-check");
     expect(markup).toContain("lucide-lock");
-    expect(markup).toContain("Premium");
     expect(markup).not.toContain('href="/premium"');
   });
 
-  it("renders a free theme as an unlocked button without premium markers", () => {
+  it("names a free theme with its subtitle and no Premium badge", () => {
     const markup = renderCard("basic");
 
-    expect(markup).toContain('<button aria-label="Basic"');
-    expect(markup).toContain('aria-pressed="false"');
+    expect(buttonOpening(markup)).toContain('aria-pressed="false"');
+    expect(labelledParts(markup)).toEqual(["Basic", "Clean and neutral"]);
     expect(markup).not.toContain('href="/premium"');
     expect(markup).not.toContain("lucide-lock");
     expect(markup).not.toContain("Premium");
   });
 
-  it("localizes the locked badge", () => {
+  it("localizes the locked badge and subtitle", () => {
     const markup = renderCard("pop-punk", { locked: true, locale: "fr" });
 
-    expect(markup).toContain('aria-label="Pop-punk"');
-    expect(markup).toContain("Premium");
+    expect(labelledParts(markup)).toEqual([
+      "Pop-punk",
+      "Bruit rose &amp; scotch noir",
+      "Premium",
+    ]);
   });
 });

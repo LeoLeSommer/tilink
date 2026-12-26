@@ -97,8 +97,12 @@ describe("public page for visitors", () => {
   it("exposes icon-only social links as text links and names the avatar", () => {
     const markup = renderVisitor();
 
-    expect(markup).toContain('aria-label="Open instagram.com"');
-    expect(markup).toContain('<span class="sr-only">Open instagram.com</span>');
+    expect(markup).toContain(
+      'aria-label="Open instagram.com (opens in a new tab)"',
+    );
+    expect(markup).toContain(
+      '<span class="sr-only">Open instagram.com (opens in a new tab)</span>',
+    );
     expect(markup).toContain('aria-label="Profile picture of Taylor"');
   });
 

@@ -54,7 +54,7 @@
         "titlePlaceholder": "Title (optional)",
         "empty": "Add a link",
         "emptyHint": "Switch to edit mode",
-        "open": "Open {{name}}",
+        "open": "Open {{name}} (opens in a new tab)",
         "urlInvalid": "Enter a valid http(s) link.",
         "imageLabel": "Change link image",
         "image": {
@@ -467,6 +467,10 @@
     "invalid": "This change could not be saved",
     "retry": "Retry",
     "reload": "Reload"
+  },
+  "error": {
+    "notFound": "Page not found",
+    "backHome": "Back to home"
   },
   "footer": {
     "madeWith": "Made with Tilink",
