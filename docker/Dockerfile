@@ -17,6 +17,7 @@ COPY Cargo.toml Cargo.lock build.rs ./
 COPY src ./src
 COPY database ./database
 COPY resources/js/themes/registry.json ./resources/js/themes/registry.json
+COPY resources/js/i18n/locales ./resources/js/i18n/locales
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/app/target,sharing=locked \
     cargo build --release --locked && cp target/release/tilink /usr/local/bin/tilink
