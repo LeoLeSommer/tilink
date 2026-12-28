@@ -108,6 +108,22 @@ impl Legal {
 }
 
 #[derive(Debug, Clone, Section)]
+pub struct Support {
+    #[env("SUPPORT_EMAIL", default = "")]
+    pub email: String,
+}
+
+impl Support {
+    /// Address shown on the contact page; keeps a visible placeholder when unset.
+    pub fn contact_email(&self) -> String {
+        match self.email.trim() {
+            "" => "[SUPPORT_EMAIL]".to_owned(),
+            email => email.to_owned(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Section)]
 pub struct Stripe {
     #[env("STRIPE_SECRET_KEY", default = "")]
     pub secret_key: String,

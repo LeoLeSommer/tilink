@@ -698,6 +698,111 @@
     "madeWith": "Fait avec Tilink",
     "createYours": "Créer la mienne"
   },
+  "support": {
+    "backHome": "Retour à l'accueil",
+    "links": {
+      "faq": "FAQ",
+      "help": "Aide / FAQ",
+      "contact": "Contact"
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contacter l'équipe Tilink par e-mail : réponse sous deux jours ouvrés.",
+      "intro": "Une question sur ta page, ton compte ou ton abonnement Premium ? Écris-nous directement par e-mail.",
+      "emailHeading": "Écrire au support",
+      "responseTime": "Nous répondons sous deux jours ouvrés.",
+      "faqLink": "Consulter la FAQ"
+    }
+  },
+  "faq": {
+    "title": "Foire aux questions",
+    "description": "Réponses aux questions des musiciens et artistes sur Tilink : création de page, widgets, Premium et confidentialité.",
+    "intro": "Tout ce qu'il faut savoir pour créer et faire vivre ta page de musicien sur Tilink.",
+    "sections": [
+      {
+        "heading": "Créer ma page",
+        "items": [
+          {
+            "id": "create",
+            "question": "Comment créer ma page Tilink avec mon e-mail ou Google ?",
+            "answer": "Va sur la page de connexion et saisis ton adresse e-mail : tu reçois un code à 6 chiffres et un lien de connexion, valables 15 minutes. Saisis le code (ou ouvre le lien) pour te connecter, même lors de ta première inscription. Si le bouton « Continuer avec Google » est affiché sur la page de connexion, tu peux aussi l'utiliser. Après ta première connexion, tu choisis l'adresse de ta page et tu arrives directement sur ta page."
+          },
+          {
+            "id": "address",
+            "question": "Comment l'adresse de ma page est-elle choisie ? Puis-je la modifier ?",
+            "answer": "L'adresse publique se choisit une seule fois après ta première connexion (par exemple /mon-groupe). Elle contient uniquement des lettres minuscules sans accent, des chiffres et des tirets simples, sur 64 caractères maximum ; les adresses déjà prises ou réservées (comme /faq ou /contact) sont refusées. Après création, impossible de changer l'adresse depuis les réglages : écris-nous à {{supportEmail}} en indiquant l'adresse souhaitée."
+          },
+          {
+            "id": "share",
+            "question": "Comment partager ma page avec mes fans ?",
+            "answer": "Ta page est publique à son adresse (/mon-groupe) : toute personne qui possède le lien peut la consulter sans compte. Connecté à ton compte, ouvre le panneau « Paramètres » : son pied de page affiche l'URL complète de ta page et un bouton « Copier le lien de la page ». Colle ce lien dans la bio de tes réseaux sociaux, tes newsletters ou tes messages. Tes modifications sont enregistrées automatiquement."
+          }
+        ]
+      },
+      {
+        "heading": "Contenu et widgets",
+        "items": [
+          {
+            "id": "catalog",
+            "question": "Quels widgets puis-je ajouter sur ma page ?",
+            "answer": "Dix types de widgets sont disponibles dans « Ajouter un widget » (en mode « Modifier ») : Texte, Lien, Image, Galerie, Vidéo, YouTube, Bandcamp, Spotify, Deezer et Apple Music. Les widgets Texte, Lien et Image servent pour ta bio, tes liens de billetterie ou de réseaux sociaux et tes visuels ; les autres intègrent tes photos, tes vidéos ou ta musique (y compris les lecteurs Spotify, Bandcamp, Deezer et Apple Music, disponibles gratuitement). Tu peux placer jusqu'à 64 cartes sur ta page."
+          },
+          {
+            "id": "limits",
+            "question": "Quelles sont les limites de la galerie et de la vidéo ?",
+            "answer": "En offre gratuite, chaque galerie accepte jusqu'à 8 photos et le widget Vidéo (vidéo de ta médiathèque) est réservé à Premium ; l'intégration YouTube par lien reste gratuite. Avec Premium, une galerie va jusqu'à 24 photos et le widget Vidéo est débloqué. Si ton abonnement Premium prend fin, seules les 8 premières photos d'une galerie et aucune vidéo importée ne s'affichent publiquement, mais tes médias et réglages enregistrés ne sont pas effacés."
+          },
+          {
+            "id": "themes",
+            "question": "Quels thèmes et fonds d'écran sont gratuits ou Premium ?",
+            "answer": "2 thèmes sont gratuits (Basic et Dots), avec le choix du mode clair ou sombre et des teintes de couleur. Les 9 autres thèmes du catalogue (11 au total) sont réservés à Premium. Le fond d'écran personnalisé proposé sur le thème Basic peut être prévisualisé gratuitement, mais son utilisation sur ta page publique nécessite Premium : sans Premium, le visiteur voit le thème par défaut sans fond d'écran."
+          }
+        ]
+      },
+      {
+        "heading": "Premium",
+        "items": [
+          {
+            "id": "price",
+            "question": "Combien coûte Premium et qu'apporte-t-il ?",
+            "answer": "L'abonnement Premium coûte 6 € par mois ou 54 € par an (soit 4,50 € par mois). Il débloque tous les thèmes Premium, le fond d'écran personnalisé, le widget Vidéo, les galeries jusqu'à 24 photos et les statistiques de visite, et retire le badge « Fait avec Tilink » de ta page."
+          },
+          {
+            "id": "trial",
+            "question": "Comment fonctionne l'essai gratuit et comment résilier ?",
+            "answer": "L'essai gratuit dure 14 jours ; une carte bancaire est demandée à l'inscription et, sauf résiliation avant la fin de l'essai, l'abonnement est ensuite renouvelé automatiquement au tarif choisi. Pour résilier, connecte-toi puis ouvre la page Premium et clique sur « Gérer mon abonnement » : tu accèdes au portail de facturation Stripe où tu peux annuler à tout moment. La résiliation coupe les prochains renouvellements et prend effet à la fin de la période déjà payée."
+          },
+          {
+            "id": "stats",
+            "question": "Où voir les statistiques de ma page ?",
+            "answer": "Les statistiques sont une fonctionnalité Premium réservée au propriétaire de la page : elles se trouvent dans le panneau « Paramètres », à la section « Statistiques ». Tu y retrouves le total de vues, les vues par jour, les principales provenances, les principaux pays et les liens les plus cliqués, sur des périodes de 7, 30 ou 90 jours. Sans Premium, la section apparaît avec un badge Premium et renvoie vers la page Premium."
+          },
+          {
+            "id": "badge",
+            "question": "Comment retirer le badge « Fait avec Tilink » ?",
+            "answer": "Le badge « Fait avec Tilink » s'affiche en bas de ta page publique tant que son propriétaire n'a pas d'abonnement Premium actif. Aucun réglage manuel n'est nécessaire : il disparaît automatiquement pour tous les visiteurs dès que Premium est actif (y compris pendant l'essai gratuit), et réapparaît si l'abonnement prend fin."
+          }
+        ]
+      },
+      {
+        "heading": "Confidentialité et données",
+        "items": [
+          {
+            "id": "delete",
+            "question": "Puis-je supprimer ma page ou mon compte ?",
+            "answer": "Tu peux supprimer individuellement chaque widget en mode édition (« Supprimer le widget »). En revanche, les réglages ne proposent pas aujourd'hui de suppression en libre-service de toute la page ou du compte : écris à {{supportEmail}} en indiquant l'e-mail de ton compte pour demander la suppression de ta page ou de ton compte. Pour toute demande relative à tes données personnelles (accès, rectification, effacement, portabilité), la politique de confidentialité détaille aussi tes droits et les modalités de contact."
+          },
+          {
+            "id": "report",
+            "question": "Comment signaler une page ou un contenu inapproprié ?",
+            "answer": "Il n'y a pas de bouton de signalement sur les pages publiques : écris à {{supportEmail}} (ou passe par la page Contact) en précisant l'adresse exacte de la page concernée, le contenu visé et la raison du signalement. Les pages qui enfreignent les conditions d'utilisation peuvent être suspendues ou supprimées par l'éditeur."
+          }
+        ]
+      }
+    ],
+    "contactCta": "Contacter le support",
+    "privacyLink": "Politique de confidentialité"
+  },
   "meta": {
     "defaultDescription": "Une grille personnalisée de widgets."
   }

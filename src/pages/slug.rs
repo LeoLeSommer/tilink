@@ -5,7 +5,9 @@ pub const RESERVED_SLUGS: &[&str] = &[
     "api",
     "assets",
     "build",
+    "contact",
     "favicon.ico",
+    "faq",
     "login",
     "media",
     "premium",
@@ -62,6 +64,17 @@ mod tests {
         assert_eq!(normalize("api"), None);
         assert_eq!(normalize("premium"), None);
         assert_eq!(normalize("storage"), None);
+        assert_eq!(normalize("contact"), None);
+        assert_eq!(normalize("faq"), None);
+    }
+
+    #[test]
+    fn rejects_reserved_help_slugs_after_normalisation() {
+        assert_eq!(normalize("Contact"), None);
+        assert_eq!(normalize("FAQ"), None);
+        assert_eq!(normalize("  Faq  "), None);
+        assert_eq!(normalize("faqs"), Some("faqs".to_owned()));
+        assert_eq!(normalize("contact-us"), Some("contact-us".to_owned()));
     }
 
     #[test]
