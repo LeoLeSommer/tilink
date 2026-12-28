@@ -498,7 +498,7 @@
         {
           "heading": "Personal data",
           "paragraphs": [
-            "The processing of personal data is described in the privacy policy, available from the footer and at /legal/privacy."
+            "The processing of personal data is described in the privacy policy, available from the footer and from the Privacy link."
           ]
         },
         {
@@ -516,7 +516,7 @@
         {
           "heading": "Purpose",
           "paragraphs": [
-            "These general terms of use and sale govern access to and use of the Tilink service, which lets you create a public personal page at /{slug} and publish a profile, links, images and music on it.",
+            "These general terms of use and sale govern access to and use of the Tilink service, which lets you create a public personal page at the web address of your choice and publish a profile, links, images and music on it.",
             "They apply to the free use of the service as well as to the Premium subscription. By creating an account or subscribing to the plan, the user accepts these terms."
           ]
         },
@@ -524,7 +524,7 @@
           "heading": "Account and personal page",
           "paragraphs": [
             "An account is created by signing in with an e-mail address using a single-use code, or with a Google account. The user agrees to provide a valid e-mail address and to keep their sign-in credentials confidential.",
-            "Each account gives access to a personal page published at /{slug}. The user can edit the content of their page and delete their account at any time.",
+            "Each account gives access to a public personal page, at the address chosen when signing up. The user can edit the content of their page and delete their account at any time.",
             "The service is reserved for people aged 15 or over. By creating an account, the user declares that they are at least 15 years old."
           ]
         },

@@ -498,7 +498,7 @@
         {
           "heading": "Données personnelles",
           "paragraphs": [
-            "Le traitement des données personnelles est décrit dans la politique de confidentialité, accessible depuis le pied de page et à l'adresse /legal/privacy."
+            "Le traitement des données personnelles est décrit dans la politique de confidentialité, accessible depuis le pied de page et depuis le lien « Confidentialité »."
           ]
         },
         {
@@ -516,7 +516,7 @@
         {
           "heading": "Objet",
           "paragraphs": [
-            "Les présentes conditions générales d'utilisation et de vente encadrent l'accès et l'usage du service Tilink, qui permet de créer une page personnelle publique à l'adresse /{slug} et d'y publier un profil, des liens, des images et de la musique.",
+            "Les présentes conditions générales d'utilisation et de vente encadrent l'accès et l'usage du service Tilink, qui permet de créer une page personnelle publique à l'adresse de son choix et d'y publier un profil, des liens, des images et de la musique.",
             "Elles s'appliquent à l'utilisation gratuite du service comme à l'abonnement Premium. En créant un compte ou en souscrivant à l'abonnement, l'utilisateur accepte ces conditions."
           ]
         },
@@ -524,7 +524,7 @@
           "heading": "Compte et page personnelle",
           "paragraphs": [
             "La création d'un compte se fait par connexion avec une adresse e-mail grâce à un code à usage unique, ou avec un compte Google. L'utilisateur s'engage à fournir une adresse e-mail valide et à préserver la confidentialité de son accès.",
-            "Chaque compte donne accès à une page personnelle publiée à l'adresse /{slug}. L'utilisateur peut modifier le contenu de sa page et supprimer son compte à tout moment.",
+            "Chaque compte donne accès à une page personnelle publique, à l'adresse choisie lors de l'inscription. L'utilisateur peut modifier le contenu de sa page et supprimer son compte à tout moment.",
             "Le service est réservé aux personnes âgées de 15 ans ou plus. En créant un compte, l'utilisateur déclare avoir au moins 15 ans."
           ]
         },
