@@ -76,7 +76,7 @@ async fn the_help_pages_switch_locale_and_head_from_accept_language(app: Applica
         .title("Contact · Tilink")
         .meta(
             "description",
-            "Contacter l'équipe Tilink par e-mail : réponse sous deux jours ouvrés.",
+            "Contacter l'équipe Tilink par e-mail\u{00A0}: réponse sous deux jours ouvrés.",
         );
 
     app.get("/contact")
