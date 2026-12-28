@@ -36,7 +36,7 @@ export default function ContactContent({ supportEmail }: ContactContentProps) {
           {t("support.contact.responseTime")}
         </p>
         <Link
-          className="mt-4 inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+          className="mt-4 inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           href="/faq"
         >
           {t("support.contact.faqLink")}

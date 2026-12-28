@@ -27,10 +27,10 @@ export default function FaqContent({ supportEmail }: FaqContentProps) {
             </h2>
             {section.items.map((item) => (
               <div className="flex flex-col gap-2" key={item.id}>
-                <h3 className="text-base font-semibold text-foreground sm:text-lg">
+                <h3 className="text-base font-semibold text-pretty text-foreground sm:text-lg">
                   {item.question}
                 </h3>
-                <p className="text-base leading-[1.6] text-foreground">
+                <p className="text-base leading-[1.6] text-pretty text-foreground">
                   {item.answer}
                 </p>
               </div>
@@ -49,7 +49,7 @@ export default function FaqContent({ supportEmail }: FaqContentProps) {
           {t("faq.contactCta")}
         </Link>
         <Link
-          className="inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+          className="inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
           href="/legal/privacy"
         >
           {t("faq.privacyLink")}
