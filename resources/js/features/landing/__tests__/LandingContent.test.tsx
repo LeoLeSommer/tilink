@@ -595,4 +595,27 @@ describe("landing closing CTA and footer", () => {
     expect(owner).not.toContain('href="/login"');
     expect(owner).not.toContain("Sign in");
   });
+
+  it("lists the three legal links in the footer in both locales", () => {
+    const english = decode(footer(renderLanding({ locale: "en" })));
+
+    expect(english).toContain('class="landing-shell landing-footer-legal"');
+    expect(english).toContain('aria-label="Legal information"');
+    expect(english).toContain('href="/legal/notice"');
+    expect(english).toContain("Legal notice");
+    expect(english).toContain('href="/legal/terms"');
+    expect(english).toContain(">Terms<");
+    expect(english).toContain('href="/legal/privacy"');
+    expect(english).toContain(">Privacy<");
+
+    const french = decode(footer(renderLanding({ locale: "fr" })));
+
+    expect(french).toContain('aria-label="Informations légales"');
+    expect(french).toContain('href="/legal/notice"');
+    expect(french).toContain("Mentions légales");
+    expect(french).toContain('href="/legal/terms"');
+    expect(french).toContain("CGU/CGV");
+    expect(french).toContain('href="/legal/privacy"');
+    expect(french).toContain("Confidentialité");
+  });
 });

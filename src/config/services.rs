@@ -1,4 +1,5 @@
 use laravel::config::Section;
+use serde_json::{Value, json};
 
 #[derive(Debug, Clone, Section)]
 pub struct Sentry {
@@ -62,6 +63,48 @@ pub struct Brevo {
 pub struct Analytics {
     #[env("GEOIP_DB_PATH", default = "")]
     pub geoip_db_path: String,
+}
+
+#[derive(Debug, Clone, Section)]
+pub struct Legal {
+    #[env("LEGAL_NAME", default = "")]
+    pub name: String,
+    #[env("LEGAL_SIRET", default = "")]
+    pub siret: String,
+    #[env("LEGAL_ADDRESS", default = "")]
+    pub address: String,
+    #[env("LEGAL_EMAIL", default = "")]
+    pub email: String,
+    #[env("LEGAL_PHONE", default = "")]
+    pub phone: String,
+    #[env("HOST_NAME", default = "")]
+    pub host_name: String,
+    #[env("HOST_ADDRESS", default = "")]
+    pub host_address: String,
+    #[env("HOST_PHONE", default = "")]
+    pub host_phone: String,
+}
+
+impl Legal {
+    /// Publisher and host identity handed to the legal pages. Empty env values
+    /// keep their bracketed placeholder so an unconfigured host shows what is missing.
+    pub fn identity(&self) -> Value {
+        let field = |value: &str, placeholder: &str| match value.trim() {
+            "" => placeholder.to_owned(),
+            value => value.to_owned(),
+        };
+
+        json!({
+            "name": field(&self.name, "[LEGAL_NAME]"),
+            "siret": field(&self.siret, "[LEGAL_SIRET]"),
+            "address": field(&self.address, "[LEGAL_ADDRESS]"),
+            "email": field(&self.email, "[LEGAL_EMAIL]"),
+            "phone": field(&self.phone, "[LEGAL_PHONE]"),
+            "hostName": field(&self.host_name, "[HOST_NAME]"),
+            "hostAddress": field(&self.host_address, "[HOST_ADDRESS]"),
+            "hostPhone": field(&self.host_phone, "[HOST_PHONE]"),
+        })
+    }
 }
 
 #[derive(Debug, Clone, Section)]

@@ -1,5 +1,6 @@
 pub mod billing;
 pub mod embeds;
+pub mod legal;
 pub mod magic_links;
 pub mod media;
 pub mod onboarding;

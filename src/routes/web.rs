@@ -2,7 +2,7 @@ use laravel::http::middleware::{LimitUploads, PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    billing, magic_links, media, onboarding, outbound, pages, premium, sessions, social, stats,
+    billing, legal, magic_links, media, onboarding, outbound, pages, premium, sessions, social, stats,
 };
 
 pub fn routes(route: &mut Router) {
@@ -30,6 +30,9 @@ pub fn routes(route: &mut Router) {
         .without_middleware::<PreventRequestForgery>();
     route.get("/out/{slug}/{card}", outbound::show);
     route.get("/{slug}/stats", stats::show);
+    route.get("/legal/notice", legal::notice);
+    route.get("/legal/terms", legal::terms);
+    route.get("/legal/privacy", legal::privacy);
     route.get("/{slug}", pages::show);
     route.patch("/{slug}", pages::update);
     route

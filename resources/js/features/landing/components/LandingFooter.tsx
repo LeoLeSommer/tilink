@@ -4,6 +4,8 @@ import { Link } from "@inertiajs/react";
 import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { LEGAL_LINKS } from "@/shared/constants/legalLinks";
+
 import { GUEST_SIGN_IN_HREF, resolveLandingCta } from "../helpers/cta";
 import { LandingButton } from "./chrome";
 
@@ -37,6 +39,20 @@ export default function LandingFooter({
           </Link>
         </div>
       </div>
+      <nav
+        aria-label={t("legal.links.label")}
+        className="landing-shell landing-footer-legal"
+      >
+        {LEGAL_LINKS.map((link) => (
+          <Link
+            className="landing-footer-legal-link"
+            href={link.href}
+            key={link.href}
+          >
+            {t(link.labelKey)}
+          </Link>
+        ))}
+      </nav>
     </footer>
   );
 }

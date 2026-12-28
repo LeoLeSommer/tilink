@@ -459,6 +459,228 @@
       "manage": "Manage my subscription"
     }
   },
+  "legal": {
+    "backHome": "Back to home",
+    "prevailing": "This page is available in French and English; in case of divergence, the French version prevails.",
+    "links": {
+      "label": "Legal information",
+      "notice": "Legal notice",
+      "terms": "Terms",
+      "privacy": "Privacy"
+    },
+    "notice": {
+      "title": "Legal notice",
+      "description": "Legal notice for Tilink: publisher, hosting provider, intellectual property and contact.",
+      "sections": [
+        {
+          "heading": "Publisher",
+          "paragraphs": [
+            "The Tilink website is published by {{name}}, an individual entrepreneur (entrepreneur individuel, EI), registered under SIRET number {{siret}}, whose address is {{address}}, reachable on {{phone}} ({{email}})."
+          ]
+        },
+        {
+          "heading": "Publication director",
+          "paragraphs": ["The publication director is {{name}}."]
+        },
+        {
+          "heading": "Hosting provider",
+          "paragraphs": [
+            "The Tilink website and services are hosted by {{hostName}}, whose address is {{hostAddress}} and telephone number is {{hostPhone}}."
+          ]
+        },
+        {
+          "heading": "Intellectual property",
+          "paragraphs": [
+            "The Tilink brand, interface, source code, texts and graphic elements of the site are protected by intellectual property law. Any reproduction or adaptation, in whole or in part, without prior written permission is prohibited.",
+            "Content published by users on their personal page remains their property. The user grants the publisher a non-exclusive technical licence required to host and publicly display that content."
+          ]
+        },
+        {
+          "heading": "Personal data",
+          "paragraphs": [
+            "The processing of personal data is described in the privacy policy, available from the footer and from the Privacy link."
+          ]
+        },
+        {
+          "heading": "Contact",
+          "paragraphs": [
+            "For any question about the site, this legal notice or published content, you can write to {{email}}."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use and sale",
+      "description": "Terms of use and sale for Tilink: free plan, Premium subscription, withdrawal right and liability.",
+      "sections": [
+        {
+          "heading": "Purpose",
+          "paragraphs": [
+            "These general terms of use and sale govern access to and use of the Tilink service, which lets you create a public personal page at the web address of your choice and publish a profile, links, images and music on it.",
+            "They apply to the free use of the service as well as to the Premium subscription. By creating an account or subscribing to the plan, the user accepts these terms."
+          ]
+        },
+        {
+          "heading": "Account and personal page",
+          "paragraphs": [
+            "An account is created by signing in with an e-mail address using a single-use code, or with a Google account. The user agrees to provide a valid e-mail address and to keep their sign-in credentials confidential.",
+            "Each account gives access to a public personal page, at the address chosen when signing up. The user can edit the content of their page and delete their account at any time.",
+            "The service is reserved for people aged 15 or over. By creating an account, the user declares that they are at least 15 years old."
+          ]
+        },
+        {
+          "heading": "Free plan and Premium subscription",
+          "paragraphs": [
+            "The service is offered as a free plan, which gives access to the basic features, and as a paid Premium subscription.",
+            "The Premium subscription is priced at €6 per month or €54 per year. A 14-day free trial is offered; it requires a valid bank card and, at the end of the trial, the subscription is renewed automatically at the chosen price, every month or every year, until it is cancelled.",
+            "Payments are processed by our provider Stripe. The subscription can be managed or cancelled at any time from the Stripe billing portal available from the account. Cancellation stops renewals and takes effect at the end of the current, already paid period."
+          ]
+        },
+        {
+          "heading": "Price and VAT",
+          "paragraphs": [
+            "Prices are shown in euros. The publisher is an individual entrepreneur (entrepreneur individuel, EI) under the French VAT exemption for small businesses (franchise en base de TVA), so the following mention applies: “VAT not applicable, article 293 B of the CGI”."
+          ]
+        },
+        {
+          "heading": "Right of withdrawal",
+          "paragraphs": [
+            "When subscribing to the Premium subscription as a consumer, the user has 14 days from subscription to exercise their right of withdrawal without giving a reason, in accordance with article L. 221-18 of the French Consumer Code.",
+            "This right does not apply to services fully performed before the end of the withdrawal period where performance began with the consumer's prior express consent and they waived their right of withdrawal, in accordance with article L. 221-28, 13° of the French Consumer Code. The waiver requires prior express consent separate from acceptance of these terms, collected through a checkbox at the time of subscription, together with the consumer's acknowledgement that they have been informed that they lose their right of withdrawal.",
+            "By ticking that box, the user requests immediate activation of the subscription and acknowledges that they waive their right of withdrawal for the part already performed.",
+            "To exercise this right where it applies, the user can write to {{email}}. The refund is issued no later than 14 days after the request is received.",
+            "Model withdrawal form (article R. 221-1 of the French Consumer Code):",
+            "(Complete and return this form only if you wish to withdraw from the contract.)",
+            "To {{name}}, {{address}}, {{email}}:",
+            "I/we (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the provision of the following service, Tilink Premium:",
+            "Ordered on [date] / received on [date] (*):",
+            "Name of consumer(s):",
+            "Address of consumer(s):",
+            "Signature of consumer(s) (only if this form is notified on paper):",
+            "Date:",
+            "(*) Delete as appropriate."
+          ]
+        },
+        {
+          "heading": "Legal guarantees",
+          "paragraphs": [
+            "The Premium subscription is a digital service supplied for payment. The publisher guarantees its conformity with the contract under articles L. 224-25-12 et seq. of the French Consumer Code. The consumer may request that the service be brought into conformity, a price reduction or resolution of the contract in the cases and under the conditions provided by those articles.",
+            "These statutory guarantees apply without prejudice to the warranty against hidden defects provided by articles 1641 et seq. of the French Civil Code."
+          ]
+        },
+        {
+          "heading": "User content and responsibility",
+          "paragraphs": [
+            "The user is solely responsible for the content they upload to and publish on their page: profile name, description, links, images, audio or video files and quotes. They warrant that they hold the rights or permissions required to publish it and to allow its public display.",
+            "The following are prohibited: unlawful, hateful, violent, defamatory, pornographic, counterfeit or misleading content; phishing links, malware and other people's personal data published without consent; and any misuse of the service, including spam, intrusion attempts or overloading the servers."
+          ]
+        },
+        {
+          "heading": "Suspension and removal",
+          "paragraphs": [
+            "The publisher may suspend or delete an account or a page, or remove content, without notice or compensation, in case of breach of these terms, serious reports or a legal obligation. The user is informed of the measure where the law allows.",
+            "Deleting a page or account does not affect legal retention obligations, including those applying to invoices."
+          ]
+        },
+        {
+          "heading": "Publisher liability",
+          "paragraphs": [
+            "The service is provided as is. The publisher uses reasonable means to keep it available and secure, without guaranteeing the total absence of interruption, errors or data loss.",
+            "The publisher cannot be held liable for content published by users or for indirect damage resulting from the use of, or inability to use, the service. These limitations do not apply in case of bodily injury, gross negligence or wilful misconduct, or where the law prohibits such a limitation."
+          ]
+        },
+        {
+          "heading": "Governing law and jurisdiction",
+          "paragraphs": [
+            "These terms are governed by French law. In case of a dispute, the user and the publisher first seek an amicable solution.",
+            "Failing an amicable agreement, the dispute is brought before the competent French courts. For consumers, the protective jurisdiction rules of the French Consumer Code apply."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "Privacy policy for Tilink: data processed, legal bases, recipients, retention periods and GDPR rights.",
+      "sections": [
+        {
+          "heading": "Data controller",
+          "paragraphs": [
+            "The controller of the personal data described below is {{name}}, whose address is {{address}}.",
+            "For any question or to exercise your rights, you can write to {{email}}."
+          ]
+        },
+        {
+          "heading": "Account and sign-in",
+          "paragraphs": [
+            "When you create an account, we process your e-mail address, whether you sign in with a single-use code sent by e-mail or via Google. This data is used to authenticate you, secure your access and send you the messages required for the service to work."
+          ]
+        },
+        {
+          "heading": "Page content and media",
+          "paragraphs": [
+            "The information you publish on your personal page (profile name, description, links) and the images, audio or video files you upload are processed to host your page and display it publicly at its address. You remain the owner of this content."
+          ]
+        },
+        {
+          "heading": "Sessions and security",
+          "paragraphs": [
+            "To keep you signed in and protect the service, we record server session data, including your IP address and user agent, for the lifetime of the session, which is 120 minutes."
+          ]
+        },
+        {
+          "heading": "Audience measurement",
+          "paragraphs": [
+            "Public pages measure their audience on a first-party basis: page views (page concerned and day), link clicks, referrer host name and country resolved locally from the IP address then immediately discarded. No advertising cookie is set and no cross-site tracking is performed.",
+            "This measurement serves the publisher's legitimate interest in understanding how the service is used and falls under the exemption provided by the CNIL for audience measurement tools."
+          ]
+        },
+        {
+          "heading": "Subscription and payment",
+          "paragraphs": [
+            "Payments are processed by our provider Stripe. Stripe receives the data needed for billing and subscription management; bank card numbers do not pass through our servers."
+          ]
+        },
+        {
+          "heading": "Legal bases",
+          "paragraphs": [
+            "Processing is based on: performance of the contract for the account, the page, media and subscription; legitimate interest and the CNIL audience measurement exemption for statistics; and legal obligation for invoice retention."
+          ]
+        },
+        {
+          "heading": "Recipients",
+          "paragraphs": [
+            "Data is accessible to the following providers, to the extent necessary: Stripe for payments, Brevo for sending sign-in e-mails, Google for signing in with a Google account (“Sign in with Google”), and {{hostName}} for hosting the site."
+          ]
+        },
+        {
+          "heading": "Transfers outside the European Union",
+          "paragraphs": [
+            "Stripe, Brevo and Google may transfer data outside the European Union. These transfers are covered by appropriate safeguards, including the European Commission's standard contractual clauses."
+          ]
+        },
+        {
+          "heading": "Retention periods",
+          "paragraphs": [
+            "Audience measurement rows are deleted automatically after 365 days. Account and page data is kept for as long as they exist, then deleted with them. Billing data is kept for 10 years in accordance with the legal obligation."
+          ]
+        },
+        {
+          "heading": "Your rights",
+          "paragraphs": [
+            "You have the rights of access, rectification, erasure, portability, objection and restriction of processing of your data. You can exercise these rights by writing to {{email}}; we reply within one month.",
+            "You can also lodge a complaint with the CNIL, the French data protection authority (www.cnil.fr)."
+          ]
+        },
+        {
+          "heading": "Cookies",
+          "paragraphs": [
+            "The site only uses strictly necessary cookies: the session cookie and the anti-CSRF token. No advertising, audience measurement or cross-site tracking cookie is set, so no consent banner is needed.",
+            "Display preferences are stored in your browser's local storage (localStorage): the light or dark theme (key tilink:base-mode) and the mobile preview (key tilink.device-preview). This information stays on your device, is not transmitted to our servers and does not require consent, as it only affects display."
+          ]
+        }
+      ]
+    }
+  },
   "page": {
     "saving": "Saving…",
     "saved": "Saved",
