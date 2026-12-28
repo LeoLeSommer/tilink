@@ -14,8 +14,10 @@ fn unconfigured_app() -> Application {
             ("LEGAL_SIRET", ""),
             ("LEGAL_ADDRESS", ""),
             ("LEGAL_EMAIL", ""),
+            ("LEGAL_PHONE", ""),
             ("HOST_NAME", ""),
             ("HOST_ADDRESS", ""),
+            ("HOST_PHONE", ""),
         ])
         .create()
 }
@@ -27,8 +29,10 @@ fn configured_app() -> Application {
             ("LEGAL_SIRET", "123 456 789 00012"),
             ("LEGAL_ADDRESS", "1 rue de l'Exemple, 75000 Paris"),
             ("LEGAL_EMAIL", "legal@example.com"),
+            ("LEGAL_PHONE", "+33 6 12 34 56 78"),
             ("HOST_NAME", "Example Host"),
             ("HOST_ADDRESS", "2 rue du Serveur, 69000 Lyon"),
+            ("HOST_PHONE", "09 72 64 68 01"),
         ])
         .create()
 }
@@ -40,8 +44,10 @@ async fn the_legal_pages_render_with_placeholders_when_identity_is_unset(app: Ap
         "siret": "[LEGAL_SIRET]",
         "address": "[LEGAL_ADDRESS]",
         "email": "[LEGAL_EMAIL]",
+        "phone": "[LEGAL_PHONE]",
         "hostName": "[HOST_NAME]",
         "hostAddress": "[HOST_ADDRESS]",
+        "hostPhone": "[HOST_PHONE]",
     });
 
     for (path, component) in PAGES {
@@ -61,8 +67,10 @@ async fn the_legal_pages_interpolate_the_configured_identity(app: Application) {
         "siret": "123 456 789 00012",
         "address": "1 rue de l'Exemple, 75000 Paris",
         "email": "legal@example.com",
+        "phone": "+33 6 12 34 56 78",
         "hostName": "Example Host",
         "hostAddress": "2 rue du Serveur, 69000 Lyon",
+        "hostPhone": "09 72 64 68 01",
     });
 
     for (path, component) in PAGES {

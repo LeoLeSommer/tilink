@@ -75,10 +75,14 @@ pub struct Legal {
     pub address: String,
     #[env("LEGAL_EMAIL", default = "")]
     pub email: String,
+    #[env("LEGAL_PHONE", default = "")]
+    pub phone: String,
     #[env("HOST_NAME", default = "")]
     pub host_name: String,
     #[env("HOST_ADDRESS", default = "")]
     pub host_address: String,
+    #[env("HOST_PHONE", default = "")]
+    pub host_phone: String,
 }
 
 impl Legal {
@@ -95,8 +99,10 @@ impl Legal {
             "siret": field(&self.siret, "[LEGAL_SIRET]"),
             "address": field(&self.address, "[LEGAL_ADDRESS]"),
             "email": field(&self.email, "[LEGAL_EMAIL]"),
+            "phone": field(&self.phone, "[LEGAL_PHONE]"),
             "hostName": field(&self.host_name, "[HOST_NAME]"),
             "hostAddress": field(&self.host_address, "[HOST_ADDRESS]"),
+            "hostPhone": field(&self.host_phone, "[HOST_PHONE]"),
         })
     }
 }

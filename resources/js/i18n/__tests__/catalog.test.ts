@@ -60,6 +60,15 @@ describe("locale catalogs", () => {
   });
 
   it("carry the required clauses in the terms and privacy catalogs of both locales", () => {
+    const notice = {
+      en: legalText(en.legal.notice),
+      fr: legalText(fr.legal.notice),
+    };
+    expect(notice.fr).toContain("entrepreneur individuel (EI)");
+    expect(notice.en).toContain("entrepreneur individuel, EI");
+    expect(notice.fr).toContain("{{phone}}");
+    expect(notice.en).toContain("{{hostPhone}}");
+
     const terms = {
       en: legalText(en.legal.terms),
       fr: legalText(fr.legal.terms),
@@ -67,9 +76,19 @@ describe("locale catalogs", () => {
     expect(terms.fr).toContain("293 B du CGI");
     expect(terms.fr).toContain("L. 221-18");
     expect(terms.fr).toContain("14 jours");
+    expect(terms.fr).toContain("entrepreneur individuel (EI)");
+    expect(terms.fr).toContain("R. 221-1");
+    expect(terms.fr).toContain("Garanties légales");
+    expect(terms.fr).toContain("L. 224-25-12");
+    expect(terms.fr).toContain("15 ans");
     expect(terms.en).toContain("293 B of the CGI");
     expect(terms.en).toContain("L. 221-18");
     expect(terms.en).toContain("14 days");
+    expect(terms.en).toContain("entrepreneur individuel, EI");
+    expect(terms.en).toContain("R. 221-1");
+    expect(terms.en).toContain("Legal guarantees");
+    expect(terms.en).toContain("L. 224-25-12");
+    expect(terms.en).toContain("15 years");
 
     const privacy = {
       en: legalText(en.legal.privacy),
@@ -79,9 +98,19 @@ describe("locale catalogs", () => {
     expect(privacy.fr).toContain("CNIL");
     expect(privacy.fr).toContain("effacement");
     expect(privacy.fr).toContain("portabilité");
+    expect(privacy.fr).toContain("Google");
+    expect(privacy.fr).toContain("localStorage");
+    expect(privacy.fr).toContain("tilink:base-mode");
+    expect(privacy.fr).toContain("tilink.device-preview");
+    expect(privacy.fr).not.toContain("source de campagne");
     expect(privacy.en).toContain("365 days");
     expect(privacy.en).toContain("CNIL");
     expect(privacy.en).toContain("erasure");
     expect(privacy.en).toContain("portability");
+    expect(privacy.en).toContain("Google");
+    expect(privacy.en).toContain("localStorage");
+    expect(privacy.en).toContain("tilink:base-mode");
+    expect(privacy.en).toContain("tilink.device-preview");
+    expect(privacy.en).not.toContain("campaign source");
   });
 });

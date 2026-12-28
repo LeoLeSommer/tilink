@@ -3,8 +3,10 @@ export type LegalIdentity = {
   siret: string;
   address: string;
   email: string;
+  phone: string;
   hostName: string;
   hostAddress: string;
+  hostPhone: string;
 };
 
 export type LegalDocumentKey = "notice" | "terms" | "privacy";

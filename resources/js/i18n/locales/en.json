@@ -475,8 +475,7 @@
         {
           "heading": "Publisher",
           "paragraphs": [
-            "The Tilink website is published by {{name}}, a sole trader registered under SIRET number {{siret}}, whose address is {{address}}.",
-            "The publisher can be contacted by e-mail at {{email}}."
+            "The Tilink website is published by {{name}}, an individual entrepreneur (entrepreneur individuel, EI), registered under SIRET number {{siret}}, whose address is {{address}}, reachable on {{phone}} ({{email}})."
           ]
         },
         {
@@ -486,7 +485,7 @@
         {
           "heading": "Hosting provider",
           "paragraphs": [
-            "The Tilink website and services are hosted by {{hostName}}, whose address is {{hostAddress}}."
+            "The Tilink website and services are hosted by {{hostName}}, whose address is {{hostAddress}} and telephone number is {{hostPhone}}."
           ]
         },
         {
@@ -525,7 +524,8 @@
           "heading": "Account and personal page",
           "paragraphs": [
             "An account is created by signing in with an e-mail address using a single-use code, or with a Google account. The user agrees to provide a valid e-mail address and to keep their sign-in credentials confidential.",
-            "Each account gives access to a personal page published at /{slug}. The user can edit the content of their page and delete their account at any time."
+            "Each account gives access to a personal page published at /{slug}. The user can edit the content of their page and delete their account at any time.",
+            "The service is reserved for people aged 15 or over. By creating an account, the user declares that they are at least 15 years old."
           ]
         },
         {
@@ -539,15 +539,33 @@
         {
           "heading": "Price and VAT",
           "paragraphs": [
-            "Prices are shown in euros, including all taxes. The publisher is a micro-entrepreneur under the French VAT exemption for small businesses (franchise en base de TVA), so the following mention applies: “VAT not applicable, article 293 B of the CGI”."
+            "Prices are shown in euros. The publisher is an individual entrepreneur (entrepreneur individuel, EI) under the French VAT exemption for small businesses (franchise en base de TVA), so the following mention applies: “VAT not applicable, article 293 B of the CGI”."
           ]
         },
         {
           "heading": "Right of withdrawal",
           "paragraphs": [
             "When subscribing to the Premium subscription as a consumer, the user has 14 days from subscription to exercise their right of withdrawal without giving a reason, in accordance with article L. 221-18 of the French Consumer Code.",
-            "This right does not apply to services fully performed before the end of the withdrawal period where performance began with the consumer's prior express consent and they waived their right of withdrawal, in accordance with article L. 221-28 of the French Consumer Code. By requesting immediate activation of the subscription, the user agrees that the service starts immediately and waives their right of withdrawal for the part already performed.",
-            "To exercise this right where it applies, the user can write to {{email}}. The refund is issued no later than 14 days after the request is received."
+            "This right does not apply to services fully performed before the end of the withdrawal period where performance began with the consumer's prior express consent and they waived their right of withdrawal, in accordance with article L. 221-28, 13° of the French Consumer Code. The waiver requires prior express consent separate from acceptance of these terms, collected through a checkbox at the time of subscription, together with the consumer's acknowledgement that they have been informed that they lose their right of withdrawal.",
+            "By ticking that box, the user requests immediate activation of the subscription and acknowledges that they waive their right of withdrawal for the part already performed.",
+            "To exercise this right where it applies, the user can write to {{email}}. The refund is issued no later than 14 days after the request is received.",
+            "Model withdrawal form (article R. 221-1 of the French Consumer Code):",
+            "(Complete and return this form only if you wish to withdraw from the contract.)",
+            "To {{name}}, {{address}}, {{email}}:",
+            "I/we (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the provision of the following service, Tilink Premium:",
+            "Ordered on [date] / received on [date] (*):",
+            "Name of consumer(s):",
+            "Address of consumer(s):",
+            "Signature of consumer(s) (only if this form is notified on paper):",
+            "Date:",
+            "(*) Delete as appropriate."
+          ]
+        },
+        {
+          "heading": "Legal guarantees",
+          "paragraphs": [
+            "The Premium subscription is a digital service supplied for payment. The publisher guarantees its conformity with the contract under articles L. 224-25-12 et seq. of the French Consumer Code. The consumer may request that the service be brought into conformity, a price reduction or resolution of the contract in the cases and under the conditions provided by those articles.",
+            "These statutory guarantees apply without prejudice to the warranty against hidden defects provided by articles 1641 et seq. of the French Civil Code."
           ]
         },
         {
@@ -612,7 +630,7 @@
         {
           "heading": "Audience measurement",
           "paragraphs": [
-            "Public pages measure their audience on a first-party basis: page views, link clicks, referrer host name, campaign source carried by the visited link and country resolved locally from the IP address then immediately discarded. No advertising cookie is set and no cross-site tracking is performed.",
+            "Public pages measure their audience on a first-party basis: page views (page concerned and day), link clicks, referrer host name and country resolved locally from the IP address then immediately discarded. No advertising cookie is set and no cross-site tracking is performed.",
             "This measurement serves the publisher's legitimate interest in understanding how the service is used and falls under the exemption provided by the CNIL for audience measurement tools."
           ]
         },
@@ -631,13 +649,13 @@
         {
           "heading": "Recipients",
           "paragraphs": [
-            "Data is accessible to the following providers, to the extent necessary: Stripe for payments, Brevo for sending sign-in e-mails, and {{hostName}} for hosting the site."
+            "Data is accessible to the following providers, to the extent necessary: Stripe for payments, Brevo for sending sign-in e-mails, Google for signing in with a Google account (“Sign in with Google”), and {{hostName}} for hosting the site."
           ]
         },
         {
           "heading": "Transfers outside the European Union",
           "paragraphs": [
-            "Stripe and Brevo may transfer data outside the European Union. These transfers are covered by appropriate safeguards, including the European Commission's standard contractual clauses."
+            "Stripe, Brevo and Google may transfer data outside the European Union. These transfers are covered by appropriate safeguards, including the European Commission's standard contractual clauses."
           ]
         },
         {
@@ -656,7 +674,8 @@
         {
           "heading": "Cookies",
           "paragraphs": [
-            "The site only uses strictly necessary cookies: the session cookie and the anti-CSRF token. No advertising, audience measurement or cross-site tracking cookie is set, so no consent banner is needed."
+            "The site only uses strictly necessary cookies: the session cookie and the anti-CSRF token. No advertising, audience measurement or cross-site tracking cookie is set, so no consent banner is needed.",
+            "Display preferences are stored in your browser's local storage (localStorage): the light or dark theme (key tilink:base-mode) and the mobile preview (key tilink.device-preview). This information stays on your device, is not transmitted to our servers and does not require consent, as it only affects display."
           ]
         }
       ]
