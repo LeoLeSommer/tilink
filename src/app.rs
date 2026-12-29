@@ -4,7 +4,7 @@ use laravel::mail::MailerDefinition;
 use laravel::{Application, inertia, model};
 
 use crate::config::services::{Brevo, Proxy};
-use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::http::middleware::{CaptureAttribution, HandleInertiaRequests, example_middleware};
 use crate::mailers::brevo::BrevoTransport;
 use crate::models::User;
 use crate::routes;
@@ -41,6 +41,7 @@ pub fn configure() -> ApplicationBuilder {
             }
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
+                    .append(CaptureAttribution)
                     .append(example_middleware);
             });
         })

@@ -5,6 +5,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::str::random;
 
+use crate::analytics;
 use crate::models::{Page, User};
 
 const GOOGLE_ERROR: &str = "Google sign-in could not be completed. Please try again.";
@@ -13,7 +14,7 @@ pub async fn google_redirect() -> laravel::Result<Redirect> {
     social::redirect(Provider::GOOGLE)
 }
 
-pub async fn google_callback(auth: Auth<User>) -> laravel::Result<Redirect> {
+pub async fn google_callback(auth: Auth<User>, session: Session) -> laravel::Result<Redirect> {
     let profile = match social::user(Provider::GOOGLE).await {
         Ok(profile) => profile,
         Err(_) => return fail_login(),
@@ -23,7 +24,7 @@ pub async fn google_callback(auth: Auth<User>) -> laravel::Result<Redirect> {
         return fail_login();
     };
 
-    let user = find_or_create_user(&profile, email).await?;
+    let user = find_or_create_user(&session, &profile, email).await?;
     auth.login(&user).await?;
 
     if let Some(page) = Page::first_where(Page::owner_id.eq(user.id as i64)).await? {
@@ -33,7 +34,7 @@ pub async fn google_callback(auth: Auth<User>) -> laravel::Result<Redirect> {
     Ok(Redirect::to("/onboarding/slug"))
 }
 
-async fn find_or_create_user(profile: &social::User, email: &str) -> laravel::Result<User> {
+async fn find_or_create_user(session: &Session, profile: &social::User, email: &str) -> laravel::Result<User> {
     if let Some(user) =
         User::first_where(User::provider.eq(&profile.provider) & User::provider_id.eq(&profile.id)).await?
     {
@@ -60,6 +61,16 @@ async fn find_or_create_user(profile: &social::User, email: &str) -> laravel::Re
     }
 
     let name = profile.name.as_deref().unwrap_or(email);
+    let (acquisition_source, acquisition_medium, acquisition_campaign, acquisition_referrer_host) =
+        match analytics::session_attribution(session) {
+            Some(visit) => (
+                Some(visit.source),
+                Some(visit.medium),
+                Some(visit.campaign),
+                Some(visit.referrer_host),
+            ),
+            None => (None, None, None, None),
+        };
 
     create!(User {
         name,
@@ -68,6 +79,10 @@ async fn find_or_create_user(profile: &social::User, email: &str) -> laravel::Re
         password: random(64),
         provider: &profile.provider,
         provider_id: &profile.id,
+        acquisition_source,
+        acquisition_medium,
+        acquisition_campaign,
+        acquisition_referrer_host,
     })
     .await
 }

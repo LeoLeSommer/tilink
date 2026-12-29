@@ -10,6 +10,7 @@ use laravel::time::ZonedDateTime;
 use laravel::validation::ValidRequest;
 use sha2::{Digest, Sha256};
 
+use crate::analytics;
 use crate::config::services::DevLogin;
 use crate::mail::MagicLink;
 use crate::models::{MagicLinkToken, Page, User};
@@ -46,7 +47,8 @@ pub async fn store(auth: Auth<User>, request: ValidRequest<RequestMagicLink>) ->
     let config = laravel::config();
     let dev_login = config.section::<DevLogin>();
     if dev_login.matches(&email) {
-        return dev_sign_in(&auth, &email, &dev_login.slug).await;
+        let session = request.request().session()?;
+        return dev_sign_in(&auth, session, &email, &dev_login.slug).await;
     }
 
     rate_limit::attempt(&format!("magic-link:email:{email}"), Limit::per_minute(3)).await??;
@@ -116,10 +118,10 @@ pub async fn verify(auth: Auth<User>, request: ValidRequest<VerifyCode>) -> lara
     let now = laravel::now();
     update!(token { used_at: now.clone() }).await?;
 
-    complete_sign_in(&auth, &email, now).await
+    complete_sign_in(&auth, request.request().session()?, &email, now).await
 }
 
-pub async fn show(Params(token): Params<String>, auth: Auth<User>) -> laravel::Result<Redirect> {
+pub async fn show(Params(token): Params<String>, auth: Auth<User>, session: Session) -> laravel::Result<Redirect> {
     let Some(mut token) = find_valid_token(&token).await? else {
         inertia::flash("error", "This sign-in link is invalid or has expired.")?;
 
@@ -129,21 +131,31 @@ pub async fn show(Params(token): Params<String>, auth: Auth<User>) -> laravel::R
     let now = laravel::now();
     update!(token { used_at: now.clone() }).await?;
 
-    complete_sign_in(&auth, &token.email, now).await
+    complete_sign_in(&auth, &session, &token.email, now).await
 }
 
-async fn complete_sign_in(auth: &Auth<User>, email: &str, now: ZonedDateTime) -> laravel::Result<Redirect> {
-    let user = find_or_create_verified_user(email, now).await?;
+async fn complete_sign_in(
+    auth: &Auth<User>,
+    session: &Session,
+    email: &str,
+    now: ZonedDateTime,
+) -> laravel::Result<Redirect> {
+    let user = find_or_create_verified_user(session, email, now).await?;
 
     auth.login(&user).await?;
 
     post_sign_in_redirect(&user).await
 }
 
-async fn dev_sign_in(auth: &Auth<User>, email: &str, configured_slug: &str) -> laravel::Result<Redirect> {
+async fn dev_sign_in(
+    auth: &Auth<User>,
+    session: &Session,
+    email: &str,
+    configured_slug: &str,
+) -> laravel::Result<Redirect> {
     let slug = slug::normalize(configured_slug).unwrap_or_else(|| DEFAULT_DEV_LOGIN_SLUG.to_owned());
     let now = laravel::now();
-    let user = find_or_create_verified_user(email, now.clone()).await?;
+    let user = find_or_create_verified_user(session, email, now.clone()).await?;
 
     auth.login(&user).await?;
 
@@ -164,7 +176,7 @@ async fn dev_sign_in(auth: &Auth<User>, email: &str, configured_slug: &str) -> l
     }
 }
 
-async fn find_or_create_verified_user(email: &str, now: ZonedDateTime) -> laravel::Result<User> {
+async fn find_or_create_verified_user(session: &Session, email: &str, now: ZonedDateTime) -> laravel::Result<User> {
     match User::first_where(User::email.eq(email)).await? {
         Some(user) if user.email_verified_at.is_some() => Ok(user),
         Some(mut user) => {
@@ -175,13 +187,30 @@ async fn find_or_create_verified_user(email: &str, now: ZonedDateTime) -> larave
 
             Ok(user)
         }
-        None => Ok(create!(User {
-            name: "",
-            email,
-            email_verified_at: now,
-            password: random(64),
-        })
-        .await?),
+        None => {
+            let (acquisition_source, acquisition_medium, acquisition_campaign, acquisition_referrer_host) =
+                match analytics::session_attribution(session) {
+                    Some(visit) => (
+                        Some(visit.source),
+                        Some(visit.medium),
+                        Some(visit.campaign),
+                        Some(visit.referrer_host),
+                    ),
+                    None => (None, None, None, None),
+                };
+
+            Ok(create!(User {
+                name: "",
+                email,
+                email_verified_at: now,
+                password: random(64),
+                acquisition_source,
+                acquisition_medium,
+                acquisition_campaign,
+                acquisition_referrer_host,
+            })
+            .await?)
+        }
     }
 }
 

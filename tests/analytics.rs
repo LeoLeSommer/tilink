@@ -1,5 +1,5 @@
 use app::analytics;
-use app::models::{LinkClickDay, Page, PageViewDay, User};
+use app::models::{LinkClickDay, Page, PageViewDay, SiteVisitDay, User};
 use app::pages::document::{GridCard, PageDocument, Widget};
 use laravel::model::create;
 use laravel::testing::prelude::*;
@@ -168,6 +168,80 @@ async fn outbound_redirects_reject_unknown_and_invalid_links(app: Application) -
 }
 
 #[laravel::test(app = no_geoip_app)]
+async fn guest_landing_visits_are_aggregated_by_campaign_and_referrer(app: Application) -> laravel::Result<()> {
+    app.get("/?utm_source=instagram&utm_medium=social&utm_campaign=launch")
+        .header("referer", "https://www.instagram.com/posts/1")
+        .await
+        .assert_ok();
+    app.get("/?utm_source=instagram&utm_medium=social&utm_campaign=launch")
+        .header("referer", "https://www.instagram.com/posts/2")
+        .await
+        .assert_ok();
+
+    let rows = SiteVisitDay::query().get().await?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].day, laravel::time::today());
+    assert_eq!(rows[0].source, "instagram");
+    assert_eq!(rows[0].medium, "social");
+    assert_eq!(rows[0].campaign, "launch");
+    assert_eq!(rows[0].referrer_host, "instagram.com");
+    assert_eq!(rows[0].count, 2);
+
+    Ok(())
+}
+
+#[laravel::test(app = no_geoip_app)]
+async fn signed_in_landing_visits_are_not_counted(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/?utm_source=instagram&utm_medium=social&utm_campaign=launch")
+        .acting_as(&user)
+        .await
+        .assert_ok();
+    app.get("/").acting_as(&user).await.assert_ok();
+
+    app.assert_database_empty("site_visit_days").await;
+
+    Ok(())
+}
+
+#[laravel::test(app = no_geoip_app)]
+async fn plain_landing_visits_record_empty_campaign_fields(app: Application) -> laravel::Result<()> {
+    app.get("/").await.assert_ok();
+    app.get("/").await.assert_ok();
+
+    let rows = SiteVisitDay::query().get().await?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].day, laravel::time::today());
+    assert_eq!(rows[0].source, "");
+    assert_eq!(rows[0].medium, "");
+    assert_eq!(rows[0].campaign, "");
+    assert_eq!(rows[0].referrer_host, "");
+    assert_eq!(rows[0].count, 2);
+
+    Ok(())
+}
+
+#[laravel::test(app = no_geoip_app)]
+async fn landing_visit_campaign_values_are_trimmed_and_truncated(app: Application) -> laravel::Result<()> {
+    let long_campaign = "c".repeat(120);
+    app.get(format!(
+        "/?utm_source=%20instagram%20&utm_medium=%20social%20&utm_campaign=%20{long_campaign}%20"
+    ))
+    .await
+    .assert_ok();
+
+    let rows = SiteVisitDay::query().get().await?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].source, "instagram");
+    assert_eq!(rows[0].medium, "social");
+    assert_eq!(rows[0].campaign, "c".repeat(96));
+    assert_eq!(rows[0].count, 1);
+
+    Ok(())
+}
+
+#[laravel::test(app = no_geoip_app)]
 async fn analytics_prune_deletes_rows_older_than_365_days(app: Application) -> laravel::Result<()> {
     let page = seed_page("hello", None, PageDocument::default()).await?;
     let today = laravel::time::today();
@@ -204,6 +278,24 @@ async fn analytics_prune_deletes_rows_older_than_365_days(app: Application) -> l
         count: 1,
     })
     .await?;
+    create!(SiteVisitDay {
+        day: old,
+        source: "old".to_owned(),
+        medium: "".to_owned(),
+        campaign: "".to_owned(),
+        referrer_host: "".to_owned(),
+        count: 4,
+    })
+    .await?;
+    create!(SiteVisitDay {
+        day: cutoff,
+        source: "recent".to_owned(),
+        medium: "".to_owned(),
+        campaign: "".to_owned(),
+        referrer_host: "".to_owned(),
+        count: 2,
+    })
+    .await?;
 
     app.command("analytics:prune").await.assert_successful();
 
@@ -216,6 +308,11 @@ async fn analytics_prune_deletes_rows_older_than_365_days(app: Application) -> l
     assert_eq!(clicks.len(), 1);
     assert_eq!(clicks[0].card_id, "card-2");
     assert_eq!(clicks[0].day, cutoff);
+
+    let visits = SiteVisitDay::query().get().await?;
+    assert_eq!(visits.len(), 1);
+    assert_eq!(visits[0].source, "recent");
+    assert_eq!(visits[0].day, cutoff);
 
     Ok(())
 }

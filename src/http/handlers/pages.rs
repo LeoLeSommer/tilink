@@ -24,6 +24,12 @@ pub struct UpdatePage {
 pub async fn home(request: Request) -> laravel::Result<Response> {
     let locale = locale::from_request(&request);
     let user: Option<User> = request.user().await?;
+    if user.is_none() {
+        let visit = analytics::Attribution::from_request(&request);
+        if let Err(error) = analytics::record_site_visit(laravel::time::today(), &visit).await {
+            tracing::warn!(%error, "failed to record site visit");
+        }
+    }
     let (dashboard_href, has_page) = match user {
         Some(user) => {
             let page = PageRecord::first_where(PageRecord::owner_id.eq(user.id as i64)).await?;

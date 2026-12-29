@@ -66,6 +66,12 @@ pub struct Analytics {
 }
 
 #[derive(Debug, Clone, Section)]
+pub struct Admin {
+    #[env("ADMIN_EMAILS", separator = ",", default = vec![])]
+    pub emails: Vec<String>,
+}
+
+#[derive(Debug, Clone, Section)]
 pub struct Legal {
     #[env("LEGAL_NAME", default = "")]
     pub name: String,
