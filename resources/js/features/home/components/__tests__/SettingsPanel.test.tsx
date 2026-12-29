@@ -178,7 +178,7 @@ describe("SettingsPanel", () => {
     expect(premiumFooter).toContain("Active");
   });
 
-  it("lists the three legal links in the account footer in both locales", () => {
+  it("lists the legal, FAQ and contact links in the account footer in both locales", () => {
     const markup = render("en");
     const footer = markup.slice(
       markup.indexOf("<footer"),
@@ -192,6 +192,10 @@ describe("SettingsPanel", () => {
     expect(footer).toContain(">Terms<");
     expect(footer).toContain('href="/legal/privacy"');
     expect(footer).toContain(">Privacy<");
+    expect(footer).toContain('href="/faq"');
+    expect(footer).toContain("Help / FAQ");
+    expect(footer).toContain('href="/contact"');
+    expect(footer).toContain(">Contact<");
 
     const frenchMarkup = render("fr");
     const frenchFooter = frenchMarkup.slice(
@@ -202,9 +206,15 @@ describe("SettingsPanel", () => {
     expect(frenchFooter).toContain("Mentions légales");
     expect(frenchFooter).toContain("CGU/CGV");
     expect(frenchFooter).toContain("Confidentialité");
+    expect(frenchFooter).toContain('href="/faq"');
+    expect(frenchFooter).toContain("Aide / FAQ");
+    expect(frenchFooter).toContain('href="/contact"');
+    expect(frenchFooter).toContain(">Contact<");
 
     const scroll = scrollContainer(markup);
     expect(scroll).not.toContain('href="/legal/notice"');
+    expect(scroll).not.toContain('href="/faq"');
+    expect(scroll).not.toContain('href="/contact"');
   });
 
   it("renders the continuous hue slider for tintable themes", () => {

@@ -52,6 +52,12 @@ export default function LandingFooter({
             {t(link.labelKey)}
           </Link>
         ))}
+        <Link className="landing-footer-legal-link" href="/faq">
+          {t("support.links.faq")}
+        </Link>
+        <Link className="landing-footer-legal-link" href="/contact">
+          {t("support.links.contact")}
+        </Link>
       </nav>
     </footer>
   );

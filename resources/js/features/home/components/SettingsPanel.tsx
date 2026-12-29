@@ -619,6 +619,18 @@ export default function SettingsPanel({
                     {t(link.labelKey)}
                   </Link>
                 ))}
+                <Link
+                  className="inline-flex min-h-6 items-center rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                  href="/faq"
+                >
+                  {t("support.links.help")}
+                </Link>
+                <Link
+                  className="inline-flex min-h-6 items-center rounded-sm text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                  href="/contact"
+                >
+                  {t("support.links.contact")}
+                </Link>
               </nav>
             </footer>
           ) : null}

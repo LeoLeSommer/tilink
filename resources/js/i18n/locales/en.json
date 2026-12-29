@@ -698,6 +698,111 @@
     "madeWith": "Made with Tilink",
     "createYours": "Create yours"
   },
+  "support": {
+    "backHome": "Back to home",
+    "links": {
+      "faq": "FAQ",
+      "help": "Help / FAQ",
+      "contact": "Contact"
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contact the Tilink team by email: replies within two working days.",
+      "intro": "A question about your page, your account or your Premium subscription? Email us directly.",
+      "emailHeading": "Email the support team",
+      "responseTime": "We reply within two working days.",
+      "faqLink": "Read the FAQ"
+    }
+  },
+  "faq": {
+    "title": "FAQ",
+    "description": "Answers to common questions about Tilink: page creation, widgets, themes, Premium and privacy.",
+    "intro": "Everything you need to know to create and run your page on Tilink.",
+    "sections": [
+      {
+        "heading": "Creating my page",
+        "items": [
+          {
+            "id": "create",
+            "question": "How do I create my Tilink page with email or Google?",
+            "answer": "Go to the sign-in page and enter your email address: you receive a 6-digit code and a sign-in link, both valid for 15 minutes. Type the code (or open the link) to sign in, including for your first account. If the “Continue with Google” button is shown on the sign-in page, you can use it too. After your first sign-in, you choose your page address and land directly on your page."
+          },
+          {
+            "id": "address",
+            "question": "How is my page address chosen? Can I change it?",
+            "answer": "Your public address is chosen once after your first sign-in (for example /my-band). It uses lowercase unaccented letters, digits and single hyphens only, up to 64 characters; addresses already taken or reserved are rejected. Once created, you cannot change the address from settings: email us at {{supportEmail}} with the address you would like."
+          },
+          {
+            "id": "share",
+            "question": "How do I share my page?",
+            "answer": "Your page is public at its address: anyone with the link can view it without an account. Once signed in, open the “Settings” panel: its footer shows your full page URL and a “Copy page link” button. Paste that link into your social media bio, newsletters or messages. Your edits are saved automatically."
+          }
+        ]
+      },
+      {
+        "heading": "Content and widgets",
+        "items": [
+          {
+            "id": "catalog",
+            "question": "Which widgets can I add to my page?",
+            "answer": "In “Add a widget” (in “Edit” mode), you can choose from the widgets on offer. For example, Text, Link and Image let you write an introduction, share links and display visuals; other widgets embed photos, videos or music players. The list grows over time: open the widget picker to see every type currently available. You can place up to 64 cards on your page."
+          },
+          {
+            "id": "limits",
+            "question": "What limits apply to galleries and video?",
+            "answer": "On the free plan, each gallery holds up to 8 photos and the Video widget (from your device's media library) is Premium-only; embedding YouTube videos by link stays free. With Premium, a gallery holds up to 24 photos and the Video widget is unlocked. If your Premium subscription ends, only the first 8 photos of each gallery and no uploaded videos are shown publicly, but your saved media and settings are not erased."
+          },
+          {
+            "id": "themes",
+            "question": "Which themes and wallpapers are free or Premium?",
+            "answer": "In the “Settings” panel, click “Change theme” to browse the gallery: free themes apply directly, while themes with a “Premium” badge require Premium to be used on your public page. You can still preview a Premium theme for free (preview only, not shown publicly). Depending on the theme, you can adjust light or dark mode and colour tints. When a theme offers a custom wallpaper, you can preview an image for free too, but displaying it publicly requires Premium."
+          }
+        ]
+      },
+      {
+        "heading": "Premium",
+        "items": [
+          {
+            "id": "price",
+            "question": "How much does Premium cost and what does it include?",
+            "answer": "Premium costs €6 per month or €54 per year (€4.50 per month equivalent). It unlocks all Premium themes, custom wallpapers, the Video widget, galleries up to 24 photos and visitor statistics, and removes the “Made with Tilink” badge from your page."
+          },
+          {
+            "id": "trial",
+            "question": "How does the free trial work and how do I cancel?",
+            "answer": "The free trial lasts 14 days; a payment card is required at sign-up and, unless you cancel before the trial ends, the subscription then renews automatically at the chosen plan. To cancel, sign in, open the Premium page and click “Manage my subscription”: you are taken to the Stripe billing portal where you can cancel anytime. Cancelling stops future renewals and takes effect at the end of the current paid period."
+          },
+          {
+            "id": "stats",
+            "question": "Where do I see my page statistics?",
+            "answer": "Statistics are a Premium feature for the page owner: they live in the “Settings” panel, in the “Statistics” section. You get total views, views per day, top referrers, top countries and most-clicked links, over periods of 7, 30 or 90 days. Without Premium, the section appears with a Premium badge and links to the Premium page."
+          },
+          {
+            "id": "badge",
+            "question": "How do I remove the “Made with Tilink” badge?",
+            "answer": "The “Made with Tilink” badge appears at the bottom of your public page while its owner does not have an active Premium subscription. No manual setting is needed: it disappears automatically for every visitor as soon as Premium is active (including during the free trial), and comes back if the subscription ends."
+          }
+        ]
+      },
+      {
+        "heading": "Privacy and data",
+        "items": [
+          {
+            "id": "delete",
+            "question": "Can I delete my page or my account?",
+            "answer": "You can delete each widget individually in edit mode (“Delete widget”). However, settings do not currently offer self-service deletion of the whole page or account: email {{supportEmail}} from your account email address to request deletion of your page or account. For any request about your personal data (access, rectification, erasure, portability), the privacy policy also details your rights and how to exercise them."
+          },
+          {
+            "id": "report",
+            "question": "How do I report a page or inappropriate content?",
+            "answer": "There is no report button on public pages: email {{supportEmail}} (or go through the Contact page) with the exact address of the page concerned, the content at issue and the reason for your report. Pages that breach the terms of use can be suspended or removed by the publisher."
+          }
+        ]
+      }
+    ],
+    "contactCta": "Contact support",
+    "privacyLink": "Privacy policy"
+  },
   "meta": {
     "defaultDescription": "A personalized grid of widgets."
   }
