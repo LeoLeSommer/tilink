@@ -1,5 +1,5 @@
 /* Theme: nocturne
- * Mode: free · Palette: fixed dual-mode · Ambience: ink-only floating notation + card swashes
+ * Mode: free · Palette: fixed dual-mode · Ambience: ink-only floating notation + profile flourishes
  * Sections: 1 tokens · 2 backdrop · 3 accent palette · 4 surfaces · 5 profile · 6 decorations · 7 scene & motes · 8 motion */
 
 /* 1. Tokens */
@@ -369,35 +369,7 @@
   letter-spacing: -0.012em;
 }
 
-/* 6. Decorations: corner card swash above opaque body, profile deco behind content */
-[data-theme="nocturne"] .theme-nocturne-card-deco {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-  color: color-mix(in srgb, var(--card-accent) 85%, var(--foreground) 15%);
-  opacity: 0.34;
-  mix-blend-mode: multiply;
-}
-
-[data-mode="dark"][data-theme="nocturne"] .theme-nocturne-card-deco {
-  color: color-mix(in srgb, var(--card-accent) 88%, #f4dca8 12%);
-  opacity: 0.38;
-  mix-blend-mode: normal;
-}
-
-[data-theme="nocturne"] .theme-nocturne-card-deco svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-
+/* 6. Decorations: profile deco behind content */
 [data-theme="nocturne"] .theme-nocturne-profile-deco {
   position: absolute;
   inset: 0;

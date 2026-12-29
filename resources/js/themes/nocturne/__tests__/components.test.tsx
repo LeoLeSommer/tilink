@@ -1,6 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 
-import NocturneCardDecoration from "@/themes/nocturne/CardDecoration";
 import NocturnePreview from "@/themes/nocturne/Preview";
 import NocturneProfileDecoration from "@/themes/nocturne/ProfileDecoration";
 import NocturneScene from "@/themes/nocturne/scene/NocturneScene";
@@ -21,11 +20,11 @@ function sceneProps(mode: "light" | "dark", compact = false) {
 }
 
 describe("nocturne theme ui and SSR components", () => {
-  it("exposes Scene, Preview, ProfileDecoration and CardDecoration without Foreground", () => {
+  it("exposes Scene, Preview and ProfileDecoration without widget CardDecoration or Foreground", () => {
     expect(typeof ui.Scene).toBe("function");
     expect(typeof ui.Preview).toBe("function");
     expect(typeof ui.ProfileDecoration).toBe("function");
-    expect(typeof ui.CardDecoration).toBe("function");
+    expect("CardDecoration" in ui).toBe(false);
     expect("Foreground" in ui).toBe(false);
   });
 
@@ -36,23 +35,6 @@ describe("nocturne theme ui and SSR components", () => {
     expect(
       renderToStaticMarkup(<NocturneScene {...sceneProps("dark", true)} />),
     ).toBe("");
-  });
-
-  it("renders the empty measured card decoration wrapper on SSR", () => {
-    for (const accentIndex of [0, 1, 5, 6]) {
-      const markup = renderToStaticMarkup(
-        <NocturneCardDecoration
-          accentIndex={accentIndex}
-          colors={lightColors}
-          mode="light"
-          themeId="nocturne"
-        />,
-      );
-
-      expect(markup).toBe(
-        '<span aria-hidden="true" class="theme-nocturne-card-deco"></span>',
-      );
-    }
   });
 
   it("renders profile corner sprays and bottom-left wing aria-hidden on SSR", () => {

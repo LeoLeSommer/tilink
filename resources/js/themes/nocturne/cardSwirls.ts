@@ -1,8 +1,8 @@
 import { BRAVURA, type BravuraGlyphName } from "./glyphs";
 
-// Discreet, curved, animated musical motifs for Nocturne card and profile decorations.
-// Short curved staff phrases (quadratic/cubic Bezier), tilted noteheads, tiny Bravura
-// clefs (SIL OFL 1.1), beamed pairs, slur accents and dots, gently floating via CSS
+// Discreet, curved, animated musical motifs for the Nocturne profile card and
+// static picker preview. Short curved staff phrases, tiny Bravura clefs
+// (SIL OFL 1.1), beamed pairs, slur accents and dots, gently floating via CSS
 // transform classes (theme-nocturne-card-float / theme-nocturne-card-drift).
 // Pure, deterministic, DOM-free.
 
@@ -389,90 +389,6 @@ function makeCurve(
   };
 }
 
-function trimCfgForSwash(cfg: PhraseCfg, st: number): PhraseCfg {
-  const notes = (cfg.notes ?? []).slice(0, 3);
-  const beamed =
-    cfg.beamed && cfg.beamed[0] < notes.length && cfg.beamed[1] < notes.length
-      ? cfg.beamed
-      : null;
-  const slur: PhraseCfg["slur"] = cfg.slur
-    ? [0.24, 0.84, -st * 1.75, st * 0.65]
-    : null;
-
-  return { ...cfg, notes, beamed, slur };
-}
-
-// Square card middle-band phrase (kept for pure generator parity and tests only;
-// production CardDecoration renders cornerSwash bottom-right instead).
-export function squareCard(w: number, h: number, variant: number): string {
-  const idx = ((variant % 6) + 6) % 6;
-  const st = clamp(h * 0.019, 2.45, 3.1);
-  const cy = h * 0.452;
-  const x0 = w * 0.12;
-  const x1 = w * 0.88;
-  const p0 = { x: x0, y: cy + (idx % 2 === 0 ? 1.8 : 0.4) };
-  const p1 = { x: x1, y: cy + (idx % 3 === 1 ? 2.2 : -0.8) };
-  const amp = st * 1.18;
-  const kind =
-    idx === 1 || idx === 4 ? "sWave" : idx === 2 ? "arcDown" : "arcUp";
-  const curve = makeCurve(kind, p0, p1, amp);
-  const cfg = trimCfgForSwash(variantCfg(idx, st), st);
-  const inner = phraseInner(curve, cfg, st);
-  const dur = 8.2 + (idx % 3) * 1.1;
-  const delay = -1.4 * (idx + 1);
-
-  return (
-    `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" aria-hidden="true">` +
-    floatOpen(dur, delay) +
-    driftOpen(1.6 + (idx % 2), 1.0, 0.8, 11.5 - (idx % 3), -2.2) +
-    inner +
-    `</g></g></svg>`
-  );
-}
-
-export function isCompactCard(w: number, h: number): boolean {
-  return Math.min(w, h) < 140;
-}
-
-// Production card swash: compact curved phrase tucked bottom-right, clear of the
-// inner filet (x1 = w - 16, y1 = h - 13, ink >= 3px inside the filet).
-export function cornerSwash(
-  w: number,
-  h: number,
-  variant: number,
-  compactZone: boolean = isCompactCard(w, h),
-): string {
-  const idx = ((variant % 6) + 6) % 6;
-  const swW = compactZone ? Math.min(104, w * 0.34) : Math.min(150, w * 0.46);
-  const swH = compactZone ? 29 : 35;
-  const bx1 = w - 16;
-  const bx0 = bx1 - swW;
-  const by1 = h - 13;
-  const by0 = by1 - swH;
-  const st = compactZone ? 2.55 : clamp(h * 0.0188, 2.7, 3.05);
-  const p0 = { x: bx0, y: by1 - swH * 0.28 };
-  const p1 = { x: bx1, y: by0 + swH * 0.4 };
-  const amp = swH * 0.3;
-  const kind: "arcUp" | "sWave" = compactZone
-    ? "arcUp"
-    : idx % 2 === 0
-      ? "sWave"
-      : "arcUp";
-  const curve = makeCurve(kind, p0, p1, amp);
-  const cfg = trimCfgForSwash(variantCfg(idx, st), st);
-  const inner = phraseInner(curve, cfg, st);
-  const dur = 8.6 + (idx % 4) * 1.25;
-  const delay = -1.9 * (idx + 1.3);
-
-  return (
-    `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" aria-hidden="true">` +
-    floatOpen(dur, delay) +
-    driftOpen(1.8, 1.2, 0.9, 10.5 - (idx % 2) * 1.4, -3.1) +
-    inner +
-    `</g></g></svg>`
-  );
-}
-
 export function profileWingInner(w: number, h: number): string {
   const swW = Math.min(156, w * 0.46);
   const swH = 34;
@@ -503,25 +419,6 @@ export function profileWing(w: number, h: number): string {
     profileWingInner(w, h) +
     `</g></g></svg>`
   );
-}
-
-export type CardSwirlKind = "square" | "wide" | "music";
-
-export function cardSvg(
-  kind: CardSwirlKind,
-  w: number,
-  h: number,
-  variant: number,
-): string {
-  if (kind === "square") {
-    return squareCard(w, h, variant);
-  }
-
-  if (kind === "music") {
-    return "";
-  }
-
-  return cornerSwash(w, h, variant, false);
 }
 
 export type CurvedStaffMotifOptions = {

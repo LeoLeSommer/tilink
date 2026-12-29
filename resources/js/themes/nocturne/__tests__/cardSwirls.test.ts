@@ -2,12 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  cardSvg,
-  cornerSwash,
   curvedStaffMotif,
   profileSpraySvg,
   profileWing,
-  squareCard,
 } from "@/themes/nocturne/cardSwirls";
 
 // Extract card-space coordinates only: Bravura outline path data lives inside
@@ -103,96 +100,6 @@ function cardSpacePoints(svg: string): [number, number][] {
 }
 
 describe("nocturne cardSwirls", () => {
-  it("is deterministic and keyed by accentIndex % 6", () => {
-    for (const variant of [0, 1, 2, 3, 4, 5]) {
-      expect(cornerSwash(180, 180, variant)).toBe(
-        cornerSwash(180, 180, variant),
-      );
-      expect(cornerSwash(180, 180, variant)).toBe(
-        cornerSwash(180, 180, variant + 6),
-      );
-      expect(cornerSwash(180, 180, variant)).not.toBe(
-        cornerSwash(180, 180, (variant + 1) % 6),
-      );
-    }
-
-    for (const kind of ["square", "wide", "music"] as const) {
-      const a = cardSvg(kind, 240, 160, 2);
-      const b = cardSvg(kind, 240, 160, 2);
-
-      expect(a).toBe(b);
-    }
-
-    expect(cardSvg("music", 240, 160, 0)).toBe("");
-    expect(squareCard(172, 172, 0)).toContain("<svg");
-  });
-
-  it("carries float and drift wrapping groups with duration/delay and drift custom props", () => {
-    const svg = cornerSwash(320, 160, 0);
-
-    expect(svg).toContain(
-      'class="theme-nocturne-anim theme-nocturne-card-float"',
-    );
-    expect(svg).toContain(
-      'class="theme-nocturne-anim theme-nocturne-card-drift"',
-    );
-    expect(svg).toMatch(
-      /class="[^"]*theme-nocturne-card-float" style="animation-duration:[\d.]+s;animation-delay:-?[\d.]+s"/,
-    );
-    expect(svg).toMatch(
-      /--dx:-?[\d.]+px;--dy:-?[\d.]+px;--dr:-?[\d.]+deg;animation-duration:[\d.]+s;animation-delay:-?[\d.]+s/,
-    );
-    expect(svg).toContain('viewBox="0 0 320 160"');
-    expect(svg).not.toMatch(/NaN|Infinity|undefined/);
-  });
-
-  it.each([
-    [80, 80],
-    [88, 88],
-    [172, 172],
-    [300, 120],
-    [356, 172],
-    [450, 450],
-  ])(
-    "keeps corner swash (%i x %i) motifs within card bounds and filet clearance",
-    (w, h) => {
-      for (let variant = 0; variant < 6; variant++) {
-        const svg = cornerSwash(w, h, variant);
-        const pts = cardSpacePoints(svg);
-
-        expect(pts.length).toBeGreaterThan(10);
-
-        for (const [x, y] of pts) {
-          expect(x, `variant ${variant} x >= 10`).toBeGreaterThanOrEqual(10);
-          expect(x, `variant ${variant} x <= w - 10`).toBeLessThanOrEqual(
-            w - 10,
-          );
-          expect(y, `variant ${variant} y >= 10`).toBeGreaterThanOrEqual(10);
-          expect(y, `variant ${variant} y <= h - 10`).toBeLessThanOrEqual(
-            h - 10,
-          );
-        }
-      }
-    },
-  );
-
-  it.each([
-    [172, 172],
-    [356, 172],
-    [300, 120],
-  ])("keeps square/wide phrases (%i x %i) within the card box", (w, h) => {
-    for (let variant = 0; variant < 6; variant++) {
-      const svg = squareCard(w, h, variant);
-
-      for (const [x, y] of cardSpacePoints(svg)) {
-        expect(x).toBeGreaterThanOrEqual(0);
-        expect(x).toBeLessThanOrEqual(w);
-        expect(y).toBeGreaterThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(h);
-      }
-    }
-  });
-
   it("builds deterministic profile sprays and bottom-left wing clear of edges", () => {
     const left = profileSpraySvg("left");
     const right = profileSpraySvg("right");
