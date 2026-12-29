@@ -108,6 +108,26 @@ describe("FaqContent", () => {
     }
   });
 
+  it("uses non-breaking spaces before French double punctuation and inside guillemets", () => {
+    const strings = [
+      fr.faq.title,
+      fr.faq.description,
+      fr.faq.intro,
+      fr.faq.contactCta,
+      fr.faq.privacyLink,
+      ...fr.faq.sections.flatMap((section) => [
+        section.heading,
+        ...section.items.flatMap((item) => [item.question, item.answer]),
+      ]),
+    ];
+
+    for (const value of strings) {
+      for (const spaced of [" ?", " :", " ;", " !", "« ", " »"]) {
+        expect(value).not.toContain(spaced);
+      }
+    }
+  });
+
   it("renders plain Q/A headings and paragraphs without accordions in both locales", () => {
     for (const locale of ["fr", "en"] as const) {
       const catalog = locale === "fr" ? fr : en;

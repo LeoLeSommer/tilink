@@ -730,7 +730,7 @@
           {
             "id": "address",
             "question": "Comment l'adresse de ma page est-elle choisie ? Puis-je la modifier ?",
-            "answer": "L'adresse publique se choisit une seule fois après ta première connexion (par exemple /mon-groupe). Elle contient uniquement des lettres minuscules sans accent, des chiffres et des tirets simples, sur 64 caractères maximum ; les adresses déjà prises ou réservées sont refusées. Après création, impossible de changer l'adresse depuis les réglages : écris-nous à {{supportEmail}} en indiquant l'adresse souhaitée."
+            "answer": "L'adresse publique se choisit une seule fois après ta première connexion (par exemple /mon-groupe). Elle contient uniquement des lettres minuscules sans accent, des chiffres et des tirets simples, sur 64 caractères maximum ; les adresses déjà prises ou réservées sont refusées. Après création, impossible de changer l'adresse depuis les réglages : écris-nous à {{supportEmail}} en indiquant l'adresse souhaitée."
           },
           {
             "id": "share",
@@ -745,12 +745,12 @@
           {
             "id": "catalog",
             "question": "Quels widgets puis-je ajouter sur ma page ?",
-            "answer": "Dans « Ajouter un widget » (en mode « Modifier »), tu peux choisir parmi les widgets proposés. Par exemple, Texte, Lien et Image servent à écrire une présentation, partager des liens et afficher des visuels ; d'autres widgets intègrent des photos, des vidéos ou des lecteurs de musique. La liste évolue au fil du temps : consulte le sélecteur de widgets pour voir tous les types disponibles. Tu peux placer jusqu'à 64 cartes sur ta page."
+            "answer": "Dans « Ajouter un widget » (en mode « Modifier »), tu peux choisir parmi les widgets proposés. Par exemple, Texte, Lien et Image servent à écrire une présentation, partager des liens et afficher des visuels ; d'autres widgets intègrent des photos, des vidéos ou des lecteurs de musique. La liste évolue au fil du temps : consulte le sélecteur de widgets pour voir tous les types disponibles. Tu peux placer jusqu'à 64 cartes sur ta page."
           },
           {
             "id": "limits",
             "question": "Quelles sont les limites de la galerie et de la vidéo ?",
-            "answer": "En offre gratuite, chaque galerie accepte jusqu'à 8 photos et le widget Vidéo (vidéo de ta médiathèque) est réservé à Premium ; l'intégration YouTube par lien reste gratuite. Avec Premium, une galerie va jusqu'à 24 photos et le widget Vidéo est débloqué. Si ton abonnement Premium prend fin, seules les 8 premières photos d'une galerie et aucune vidéo importée ne s'affichent publiquement, mais tes médias et réglages enregistrés ne sont pas effacés."
+            "answer": "En offre gratuite, chaque galerie accepte jusqu'à 8 photos et le widget Vidéo (vidéo de ta médiathèque) est réservé à Premium ; l'intégration YouTube par lien reste gratuite. Avec Premium, une galerie va jusqu'à 24 photos et le widget Vidéo est débloqué. Si ton abonnement Premium prend fin, seules les 8 premières photos d'une galerie et aucune vidéo importée ne s'affichent publiquement, mais tes médias et réglages enregistrés ne sont pas effacés."
           },
           {
             "id": "themes",
@@ -770,7 +770,7 @@
           {
             "id": "trial",
             "question": "Comment fonctionne l'essai gratuit et comment résilier ?",
-            "answer": "L'essai gratuit dure 14 jours ; une carte bancaire est demandée à l'inscription et, sauf résiliation avant la fin de l'essai, l'abonnement est ensuite renouvelé automatiquement au tarif choisi. Pour résilier, connecte-toi puis ouvre la page Premium et clique sur « Gérer mon abonnement » : tu accèdes au portail de facturation Stripe où tu peux annuler à tout moment. La résiliation coupe les prochains renouvellements et prend effet à la fin de la période déjà payée."
+            "answer": "L'essai gratuit dure 14 jours ; une carte bancaire est demandée à l'inscription et, sauf résiliation avant la fin de l'essai, l'abonnement est ensuite renouvelé automatiquement au tarif choisi. Pour résilier, connecte-toi puis ouvre la page Premium et clique sur « Gérer mon abonnement » : tu accèdes au portail de facturation Stripe où tu peux annuler à tout moment. La résiliation coupe les prochains renouvellements et prend effet à la fin de la période déjà payée."
           },
           {
             "id": "stats",
