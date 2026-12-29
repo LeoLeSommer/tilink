@@ -172,8 +172,17 @@ function beamPairSvg(
     x: pB.x + Math.cos(angB) * (size * 0.86) - Math.sin(angB) * -stemLen,
     y: pB.y + Math.sin(angB) * (size * 0.86) + Math.cos(angB) * -stemLen,
   };
-  const bt = 1.15;
-  const beam = `<polygon points="${f2(tipA.x - 0.4)},${f2(tipA.y - 0.2)} ${f2(tipB.x - 0.4)},${f2(tipB.y - 0.2)} ${f2(tipB.x - 0.4)},${f2(tipB.y + bt)} ${f2(tipA.x - 0.4)},${f2(tipA.y + bt)}" fill="currentColor"/>`;
+  const halfStem = 0.41;
+  const leftA = {
+    x: tipA.x - Math.cos(angA) * halfStem,
+    y: tipA.y - Math.sin(angA) * halfStem - 0.2,
+  };
+  const rightB = {
+    x: tipB.x + Math.cos(angB) * halfStem,
+    y: tipB.y + Math.sin(angB) * halfStem - 0.2,
+  };
+  const bt = Math.max(1.0, size * 0.68);
+  const beam = `<polygon points="${f2(leftA.x)},${f2(leftA.y)} ${f2(rightB.x)},${f2(rightB.y)} ${f2(rightB.x)},${f2(rightB.y + bt)} ${f2(leftA.x)},${f2(leftA.y + bt)}" fill="currentColor"/>`;
 
   return a + b + beam;
 }
@@ -390,22 +399,25 @@ function makeCurve(
 }
 
 export function profileWingInner(w: number, h: number): string {
-  const swW = Math.min(156, w * 0.46);
-  const swH = 34;
-  const bx0 = 17;
+  const s = Math.min(w, h) / 360;
+  const swW = 320 * s;
+  const swH = 56 * s;
+  const bx0 = -12 * s;
   const bx1 = bx0 + swW;
-  const by1 = h - 18;
+  const by1 = h + 20 * s;
   const by0 = by1 - swH;
-  const st = 2.7;
+  const st = 5.8 * s;
   const p0 = { x: bx0, y: by0 + swH * 0.5 };
   const p1 = { x: bx1, y: by1 - swH * 0.14 };
-  const curve = makeCurve("arcUp", p0, p1, 6.5);
+  const curve = makeCurve("arcUp", p0, p1, 12 * s);
   const cfg: PhraseCfg = {
     ...variantCfg(0, st),
+    noteSize: st * 0.72,
+    stemLen: st * 3.35,
     notes: [0.3, 0.5, 0.72],
     beamed: [1, 2],
-    slur: [0.26, 0.82, -st * 1.8, st * 0.68],
-    dots: [[0.9, st * 1.05, 0.95]],
+    slur: null,
+    dots: [[0.9, st * 1.05, st * 0.35]],
   };
 
   return phraseInner(curve, cfg, st);

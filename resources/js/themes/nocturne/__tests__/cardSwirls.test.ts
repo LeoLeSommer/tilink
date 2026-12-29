@@ -100,7 +100,7 @@ function cardSpacePoints(svg: string): [number, number][] {
 }
 
 describe("nocturne cardSwirls", () => {
-  it("builds deterministic profile sprays and bottom-left wing clear of edges", () => {
+  it("builds deterministic profile sprays clear of edges and a wing bleeding off the bottom-left", () => {
     const left = profileSpraySvg("left");
     const right = profileSpraySvg("right");
     const wing = profileWing(360, 360);
@@ -115,7 +115,6 @@ describe("nocturne cardSwirls", () => {
     const motifRight = profileSpraySvg("right");
 
     for (const [inner, minX, maxX] of [
-      [wing, 8, 352],
       [motifLeft, 10, 350],
       [motifRight, 10, 350],
     ] as const) {
@@ -125,6 +124,19 @@ describe("nocturne cardSwirls", () => {
         expect(y).toBeGreaterThanOrEqual(8);
         expect(y).toBeLessThanOrEqual(352);
       }
+    }
+
+    const wingPoints = cardSpacePoints(wing);
+
+    expect(wingPoints.length).toBeGreaterThan(0);
+    expect(Math.min(...wingPoints.map(([x]) => x))).toBeLessThan(0);
+    expect(Math.max(...wingPoints.map(([, y]) => y))).toBeGreaterThan(352);
+
+    for (const [x, y] of wingPoints) {
+      expect(x).toBeGreaterThanOrEqual(-40);
+      expect(x).toBeLessThanOrEqual(360);
+      expect(y).toBeGreaterThanOrEqual(300);
+      expect(y).toBeLessThanOrEqual(400);
     }
 
     const motif = curvedStaffMotif({
