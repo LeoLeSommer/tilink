@@ -10,6 +10,7 @@ import {
   subscribeToPlayback,
 } from "@/features/home/helpers/audioPlayback";
 import type { WidgetBodyProps } from "@/features/home/widgets/definition";
+import MusicCover from "@/features/home/widgets/music/MusicCover";
 import { formatTime } from "@/features/home/widgets/music/time";
 import type { MusicWidgetData } from "@/features/home/widgets/music/types";
 import { Button } from "@/shared/components/ui/button";
@@ -17,43 +18,6 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import useMediaUrl from "@/shared/hooks/useMediaUrl";
 
 export type MusicWidgetProps = WidgetBodyProps<MusicWidgetData>;
-
-function MusicCover({
-  uri,
-  className,
-  iconClassName,
-}: {
-  uri?: string;
-  className?: string;
-  iconClassName?: string;
-}) {
-  const { url, loading } = useMediaUrl(uri);
-  const [errorUrl, setErrorUrl] = useState<string | null>(null);
-  const showImage = !loading && url !== "" && errorUrl !== url;
-
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden bg-gradient-to-br from-primary/15 to-muted",
-        className,
-      )}
-    >
-      {showImage ? (
-        <img
-          alt=""
-          className="h-full w-full object-cover"
-          draggable={false}
-          onError={() => setErrorUrl(url)}
-          src={url}
-        />
-      ) : (
-        <span className="flex h-full w-full items-center justify-center">
-          <Music aria-hidden className={iconClassName} strokeWidth={1.8} />
-        </span>
-      )}
-    </div>
-  );
-}
 
 export default function MusicWidget({
   cardId,

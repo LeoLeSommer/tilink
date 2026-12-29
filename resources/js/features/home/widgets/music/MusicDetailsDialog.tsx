@@ -1,10 +1,11 @@
 "use client";
 
-import { ImagePlus, Music, Pencil, Upload, X } from "lucide-react";
+import { ImagePlus, Pencil, Upload, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MUSIC_TEXT_MAX_LENGTH } from "@/features/home/widgets/music/model";
+import MusicCover from "@/features/home/widgets/music/MusicCover";
 import { pickMusicCoverAsync } from "@/features/home/widgets/music/picker";
 import type { MusicWidgetData } from "@/features/home/widgets/music/types";
 import { Button } from "@/shared/components/ui/button";
@@ -19,40 +20,11 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import useMediaUrl from "@/shared/hooks/useMediaUrl";
 
 export type MusicDetailsDialogProps = {
   widget: MusicWidgetData;
   onChange: (widget: MusicWidgetData) => void;
 };
-
-function CoverPreview({ uri }: { uri: string | undefined }) {
-  const { url, loading } = useMediaUrl(uri);
-  const [errorUrl, setErrorUrl] = useState<string | null>(null);
-  const showImage = !loading && url !== "" && errorUrl !== url;
-
-  if (showImage) {
-    return (
-      <img
-        alt=""
-        className="h-full w-full object-cover"
-        draggable={false}
-        onError={() => setErrorUrl(url)}
-        src={url}
-      />
-    );
-  }
-
-  return (
-    <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 to-muted">
-      <Music
-        aria-hidden
-        className="size-7 text-muted-foreground"
-        strokeWidth={1.8}
-      />
-    </span>
-  );
-}
 
 export function MusicDetailsForm({
   widget,
@@ -137,7 +109,11 @@ export function MusicDetailsForm({
         </Label>
         <div className="flex items-center gap-3">
           <div className="size-20 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
-            <CoverPreview uri={cover} />
+            <MusicCover
+              className="h-full w-full"
+              iconClassName="size-7 text-muted-foreground"
+              uri={cover}
+            />
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <Button
