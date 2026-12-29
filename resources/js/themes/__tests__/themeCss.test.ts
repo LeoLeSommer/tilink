@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { BEACH_ACCENTS } from "@/themes/beach/palette";
+import { NOCTURNE_ACCENTS } from "@/themes/nocturne/palette";
 import { POOL_ACCENTS } from "@/themes/pool/palette";
 import { SAKURA_ACCENTS } from "@/themes/sakura/palette";
 import { contrastRatio } from "@/themes/themeColor";
@@ -369,6 +370,40 @@ describe("theme CSS", () => {
         accent.toLowerCase(),
       );
     });
+  });
+
+  it("matches the nocturne light and dark token blocks", () => {
+    const css = themeCss("nocturne");
+
+    for (const mode of MODES) {
+      const selector =
+        mode === "dark"
+          ? '[data-mode="dark"][data-theme="nocturne"]'
+          : '[data-theme="nocturne"]';
+
+      expectBlock(
+        css,
+        selector,
+        resolveThemeColors("nocturne", undefined, mode),
+      );
+    }
+  });
+
+  it("matches the nocturne accent palette in both modes", () => {
+    const css = themeCss("nocturne");
+
+    for (const mode of MODES) {
+      NOCTURNE_ACCENTS[mode].forEach((accent, index) => {
+        const selector =
+          mode === "dark"
+            ? `[data-mode="dark"][data-theme="nocturne"] [data-accent="${index}"]`
+            : `[data-theme="nocturne"] [data-accent="${index}"]`;
+
+        expect(readBlock(css, selector)["--card-accent"]).toBe(
+          accent.toLowerCase(),
+        );
+      });
+    }
   });
 
   it.each(THEME_IDS)("does not scope theme CSS on :root for %s", (themeId) => {

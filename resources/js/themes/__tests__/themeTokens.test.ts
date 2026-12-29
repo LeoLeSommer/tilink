@@ -189,6 +189,7 @@ describe("theme tokens", () => {
     expect(getTheme("pool").tint).toBeNull();
     expect(getTheme("beach").tint).toBeNull();
     expect(getTheme("sakura").tint).toBeNull();
+    expect(getTheme("nocturne").tint).toBeNull();
 
     expect(getTheme("basic").mode).toBeNull();
     expect(getTheme("dots").mode).toBeNull();
@@ -209,6 +210,7 @@ describe("theme tokens", () => {
     expect(getTheme("aquarelle").wallpaper).toBe(false);
     expect(getTheme("pool").wallpaper).toBe(false);
     expect(getTheme("beach").wallpaper).toBe(false);
+    expect(getTheme("nocturne").wallpaper).toBe(false);
     expect(getTheme("cloud").wallpaper).toBe(false);
     expect(getTheme("cloud").premium).toBe(true);
     expect(getTheme("sakura").wallpaper).toBe(false);
@@ -231,6 +233,31 @@ describe("theme tokens", () => {
     expect(getTheme("sakura").tint).toBeNull();
     expect(getTheme("sakura").mode).toBe("light");
     expect(getTheme("sakura").wallpaper).toBe(false);
+  });
+
+  it("registers nocturne as a premium dual-mode fixed-palette theme", () => {
+    const nocturne = getTheme("nocturne");
+
+    expect(isThemeId("nocturne")).toBe(true);
+    expect(nocturne.premium).toBe(true);
+    expect(nocturne.accents).toBe(6);
+    expect(nocturne.tint).toBeNull();
+    expect(nocturne.mode).toBeNull();
+    expect(nocturne.wallpaper).toBe(false);
+    expect(
+      "palettes" in nocturne ? Object.keys(nocturne.palettes).sort() : [],
+    ).toEqual(["dark", "light"]);
+
+    const light = resolveThemeColors("nocturne", undefined, "light");
+    const dark = resolveThemeColors("nocturne", undefined, "dark");
+
+    expect(light.primary).toBe("#8E2F44");
+    expect(dark.primary).toBe("#D4AE6A");
+    expect(light.background).toBe("#F3EDE2");
+    expect(dark.background).toBe("#15121B");
+    expect(light).not.toEqual(dark);
+    expect(resolveThemeColors("nocturne", "ocean", "dark")).toEqual(dark);
+    expect(resolveThemeMode("nocturne", "dark")).toBe("dark");
   });
 
   it("registers aquarelle as a premium tintable theme", () => {
@@ -321,6 +348,7 @@ describe("theme tokens", () => {
     expect(getTheme("pool").accents).toBe(6);
     expect(getTheme("beach").accents).toBe(6);
     expect(getTheme("sakura").accents).toBe(6);
+    expect(getTheme("nocturne").accents).toBe(6);
   });
 
   it("resolves the mode from the theme when it is fixed", () => {
@@ -336,6 +364,8 @@ describe("theme tokens", () => {
     expect(resolveThemeMode("pool", "dark")).toBe("dark");
     expect(resolveThemeMode("beach", "light")).toBe("light");
     expect(resolveThemeMode("beach", "dark")).toBe("dark");
+    expect(resolveThemeMode("nocturne", "light")).toBe("light");
+    expect(resolveThemeMode("nocturne", "dark")).toBe("dark");
     expect(resolveThemeMode("cloud", "dark")).toBe("light");
     expect(resolveThemeMode("sakura", "dark")).toBe("light");
   });

@@ -10,7 +10,8 @@
     "pool",
     "cloud",
     "beach",
-    "sakura"
+    "sakura",
+    "nocturne"
   ],
   "premiumThemes": [
     "stripes",
@@ -21,7 +22,8 @@
     "pool",
     "cloud",
     "beach",
-    "sakura"
+    "sakura",
+    "nocturne"
   ],
   "tints": ["sage", "ocean", "plum", "terracotta", "amber", "rose"],
   "defaultTheme": "basic",

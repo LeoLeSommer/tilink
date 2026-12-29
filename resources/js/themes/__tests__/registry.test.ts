@@ -33,6 +33,8 @@ describe("theme registry", () => {
     expect(fixedModes.pool).toBeUndefined();
     expect(defaultTints.beach).toBeUndefined();
     expect(fixedModes.beach).toBeUndefined();
+    expect(defaultTints.nocturne).toBeUndefined();
+    expect(fixedModes.nocturne).toBeUndefined();
   });
 
   it("matches the premium themes of the client", () => {
@@ -42,6 +44,7 @@ describe("theme registry", () => {
     expect(registry.premiumThemes).toContain("pool");
     expect(registry.premiumThemes).toContain("beach");
     expect(registry.premiumThemes).toContain("sakura");
+    expect(registry.premiumThemes).toContain("nocturne");
     expect(
       THEMES.filter((theme) => !theme.premium).map((theme) => theme.id),
     ).toEqual(["basic", "dots"]);

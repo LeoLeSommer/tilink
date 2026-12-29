@@ -1,6 +1,7 @@
 import { BEACH_DARK, BEACH_LIGHT } from "@/themes/beach/palette";
 import { CLOUD_NEUTRALS, CLOUD_PRIMARY } from "@/themes/cloud/palette";
 import { HIPPIE_NEUTRALS } from "@/themes/hippie/palette";
+import { NOCTURNE_DARK, NOCTURNE_LIGHT } from "@/themes/nocturne/palette";
 import { POOL_DARK, POOL_LIGHT, type PoolPalette } from "@/themes/pool/palette";
 import { POP_PUNK_NEUTRALS } from "@/themes/pop-punk/palette";
 import { SAKURA_NEUTRALS, SAKURA_PRIMARY } from "@/themes/sakura/palette";
@@ -227,6 +228,17 @@ export const THEMES = [
     tint: null,
     primary: SAKURA_PRIMARY,
     neutrals: SAKURA_NEUTRALS,
+    accents: 6,
+    wallpaper: false,
+    premium: true,
+  },
+  {
+    id: "nocturne",
+    mode: null,
+    labelKey: "theme.nocturne",
+    taglineKey: "theme.nocturneTagline",
+    tint: null,
+    palettes: { light: NOCTURNE_LIGHT, dark: NOCTURNE_DARK },
     accents: 6,
     wallpaper: false,
     premium: true,
