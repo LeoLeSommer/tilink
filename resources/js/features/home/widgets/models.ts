@@ -5,6 +5,7 @@ import type { WidgetModel } from "@/features/home/widgets/definition";
 import { galleryModel } from "@/features/home/widgets/gallery/model";
 import { imageModel } from "@/features/home/widgets/image/model";
 import { linkModel } from "@/features/home/widgets/link/model";
+import { musicModel } from "@/features/home/widgets/music/model";
 import { spotifyModel } from "@/features/home/widgets/spotify/model";
 import { textModel } from "@/features/home/widgets/text/model";
 import type {
@@ -28,6 +29,7 @@ export const WIDGET_MODELS: WidgetModelMap = {
   spotify: spotifyModel,
   deezer: deezerModel,
   apple_music: appleMusicModel,
+  music: musicModel,
 };
 
 export const WIDGET_MODEL_ORDER: readonly WidgetType[] = [
@@ -41,6 +43,7 @@ export const WIDGET_MODEL_ORDER: readonly WidgetType[] = [
   "spotify",
   "deezer",
   "apple_music",
+  "music",
 ];
 
 export function getWidgetModel<T extends HomeWidget>(

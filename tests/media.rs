@@ -37,6 +37,39 @@ fn mp4_bytes() -> Vec<u8> {
     bytes
 }
 
+fn mp3_bytes(kilobytes: usize) -> Vec<u8> {
+    let mut bytes = b"ID3".to_vec();
+    bytes.resize(kilobytes * 1024, 0);
+    bytes
+}
+
+fn m4a_bytes() -> Vec<u8> {
+    let mut bytes = vec![0, 0, 0, 0x18];
+    bytes.extend_from_slice(b"ftypM4A ");
+    bytes.extend_from_slice(&[0; 16]);
+    bytes
+}
+
+fn ogg_bytes() -> Vec<u8> {
+    let mut bytes = b"OggS".to_vec();
+    bytes.extend_from_slice(&[0; 32]);
+    bytes
+}
+
+fn wav_bytes() -> Vec<u8> {
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend_from_slice(&[0; 4]);
+    bytes.extend_from_slice(b"WAVE");
+    bytes.extend_from_slice(&[0; 16]);
+    bytes
+}
+
+fn flac_bytes() -> Vec<u8> {
+    let mut bytes = b"fLaC".to_vec();
+    bytes.extend_from_slice(&[0; 16]);
+    bytes
+}
+
 async fn seed_page(slug: &str, owner_id: Option<i64>) -> laravel::Result<Page> {
     create!(Page {
         slug,
@@ -213,6 +246,78 @@ async fn uploads_over_the_fifty_megabyte_ceiling_are_rejected(app: Application) 
         .await
         .assert_redirect()
         .assert_invalid(&["file"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn free_owners_can_upload_audio_files(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    for (name, extension, bytes) in [
+        ("track.mp3", "mp3", mp3_bytes(4)),
+        ("track.m4a", "m4a", m4a_bytes()),
+        ("track.ogg", "ogg", ogg_bytes()),
+    ] {
+        let response = app
+            .post("/hello/media")
+            .acting_as(&owner)
+            .attach("file", Attachment::from_data(bytes, name))
+            .await;
+        response.assert_ok().assert_json_path_where::<String>("key", |key| {
+            key.starts_with("pages/") && key.ends_with(&format!(".{extension}"))
+        });
+
+        let body = response.json();
+        let key = body["key"].as_str().expect("the response includes a key").to_owned();
+        disk.assert_exists(&key).await;
+    }
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn audio_uploads_over_twenty_megabytes_are_rejected(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("s3")?;
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    let response = app
+        .post("/hello/media")
+        .acting_as(&owner)
+        .attach("file", Attachment::from_data(mp3_bytes(20 * 1024), "track.mp3"))
+        .await;
+    response.assert_ok();
+
+    let body = response.json();
+    let key = body["key"].as_str().expect("the response includes a key").to_owned();
+    disk.assert_exists(&key).await;
+
+    app.post("/hello/media")
+        .acting_as(&owner)
+        .attach("file", Attachment::from_data(mp3_bytes(20 * 1024 + 1), "big.mp3"))
+        .await
+        .assert_status(422)
+        .assert_json(json!({ "error": "file_too_large" }));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn unsupported_audio_formats_are_rejected(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    seed_page("hello", Some(owner.id as i64)).await?;
+
+    for (name, bytes) in [("sound.wav", wav_bytes()), ("sound.flac", flac_bytes())] {
+        app.post("/hello/media")
+            .acting_as(&owner)
+            .attach("file", Attachment::from_data(bytes, name))
+            .await
+            .assert_status(422)
+            .assert_json(json!({ "error": "unsupported_type" }));
+    }
 
     Ok(())
 }
