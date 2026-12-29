@@ -2,7 +2,7 @@
 
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { cn } from "cn";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -164,10 +164,14 @@ export default function ReportContent({
                 </select>
                 {reasonError ? (
                   <p
-                    className="text-sm font-medium text-destructive"
+                    className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
                     id="report-reason-error"
                   >
-                    {reasonError}
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0"
+                    />
+                    <span>{reasonError}</span>
                   </p>
                 ) : null}
               </div>
@@ -198,10 +202,14 @@ export default function ReportContent({
                 </p>
                 {detailsError ? (
                   <p
-                    className="text-sm font-medium text-destructive"
+                    className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
                     id="report-details-error"
                   >
-                    {detailsError}
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0"
+                    />
+                    <span>{detailsError}</span>
                   </p>
                 ) : null}
               </div>
@@ -232,10 +240,14 @@ export default function ReportContent({
                 </p>
                 {emailError ? (
                   <p
-                    className="text-sm font-medium text-destructive"
+                    className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
                     id="report-email-error"
                   >
-                    {emailError}
+                    <CircleAlert
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0"
+                    />
+                    <span>{emailError}</span>
                   </p>
                 ) : null}
               </div>
