@@ -15,6 +15,7 @@ pub struct Subscription {
     pub current_period_end: Option<Timestamp>,
     #[default]
     pub cancel_at_period_end: bool,
+    pub activated_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

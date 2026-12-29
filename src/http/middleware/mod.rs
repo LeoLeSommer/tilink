@@ -1,8 +1,10 @@
+mod capture_attribution;
 mod handle_inertia_requests;
 
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
+pub use capture_attribution::CaptureAttribution;
 pub use handle_inertia_requests::HandleInertiaRequests;
 
 #[middleware]

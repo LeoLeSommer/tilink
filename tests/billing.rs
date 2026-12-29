@@ -4,7 +4,7 @@ use laravel::http::Method;
 use laravel::http::client;
 use laravel::model::create;
 use laravel::testing::prelude::*;
-use laravel::time::Timestamp;
+use laravel::time::{Timestamp, ToSpan};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
@@ -449,6 +449,120 @@ async fn webhook_upserts_subscriptions_through_the_lifecycle(app: Application) -
         .expect("the subscription row exists");
     assert_eq!(row.status, "canceled");
     app.assert_database_count("subscriptions", 1).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = billing_app)]
+async fn webhook_sets_activated_at_once_and_never_moves_it(app: Application) -> laravel::Result<()> {
+    app.freeze_second();
+    let user = User::factory().create().await?;
+    let user_id = user.id.to_string();
+    let period_end = laravel::now().timestamp().as_second() + 86_400;
+
+    let trialing = subscription_event(
+        "customer.subscription.created",
+        "sub_activation",
+        Some(&user_id),
+        "trialing",
+        "monthly",
+        period_end,
+        false,
+    );
+    let now = laravel::now().timestamp().as_second();
+    post_webhook(&app, &trialing, Some(sign(WEBHOOK_SECRET, now, &trialing)))
+        .await
+        .assert_ok();
+
+    let row = Subscription::first_where(Subscription::stripe_subscription_id.eq("sub_activation"))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.activated_at.map(Timestamp::as_second), None);
+
+    app.travel(1.hours());
+    let active = subscription_event(
+        "customer.subscription.updated",
+        "sub_activation",
+        Some(&user_id),
+        "active",
+        "monthly",
+        period_end + 3_600,
+        false,
+    );
+    let activated_second = laravel::now().timestamp().as_second();
+    post_webhook(&app, &active, Some(sign(WEBHOOK_SECRET, activated_second, &active)))
+        .await
+        .assert_ok();
+
+    let row = Subscription::first_where(Subscription::stripe_subscription_id.eq("sub_activation"))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(activated_second));
+
+    app.travel(2.hours());
+    let active_again = subscription_event(
+        "customer.subscription.updated",
+        "sub_activation",
+        Some(&user_id),
+        "active",
+        "annual",
+        period_end + 86_400,
+        true,
+    );
+    let later_second = laravel::now().timestamp().as_second();
+    post_webhook(
+        &app,
+        &active_again,
+        Some(sign(WEBHOOK_SECRET, later_second, &active_again)),
+    )
+    .await
+    .assert_ok();
+
+    let row = Subscription::first_where(Subscription::stripe_subscription_id.eq("sub_activation"))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(activated_second));
+
+    app.travel(1.hours());
+    let deleted = subscription_event(
+        "customer.subscription.deleted",
+        "sub_activation",
+        Some(&user_id),
+        "active",
+        "annual",
+        period_end + 86_400,
+        false,
+    );
+    let canceled_second = laravel::now().timestamp().as_second();
+    post_webhook(&app, &deleted, Some(sign(WEBHOOK_SECRET, canceled_second, &deleted)))
+        .await
+        .assert_ok();
+
+    let row = Subscription::first_where(Subscription::stripe_subscription_id.eq("sub_activation"))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.status, "canceled");
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(activated_second));
+
+    let direct_user = User::factory().create().await?;
+    let direct_active = subscription_event(
+        "customer.subscription.created",
+        "sub_direct_active",
+        Some(&direct_user.id.to_string()),
+        "active",
+        "monthly",
+        period_end + 86_400,
+        false,
+    );
+    let now = laravel::now().timestamp().as_second();
+    post_webhook(&app, &direct_active, Some(sign(WEBHOOK_SECRET, now, &direct_active)))
+        .await
+        .assert_ok();
+
+    let row = Subscription::first_where(Subscription::stripe_subscription_id.eq("sub_direct_active"))
+        .await?
+        .expect("the direct active subscription row exists");
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(now));
 
     Ok(())
 }

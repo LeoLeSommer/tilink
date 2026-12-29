@@ -19,6 +19,10 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub provider: Option<Provider>,
     pub provider_id: Option<String>,
+    pub acquisition_source: Option<String>,
+    pub acquisition_medium: Option<String>,
+    pub acquisition_campaign: Option<String>,
+    pub acquisition_referrer_host: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

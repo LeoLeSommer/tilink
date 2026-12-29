@@ -1,7 +1,7 @@
 use laravel::config::Section;
 use laravel::http::IntoResponse;
 use laravel::http::client;
-use laravel::model::row;
+use laravel::model::{row, update};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::Deserialize;
@@ -158,6 +158,7 @@ pub async fn webhook(stripe: Section<Stripe>, request: Request) -> laravel::Resu
         .and_then(|seconds| Timestamp::from_second(seconds).ok());
     let cancel_at_period_end = object["cancel_at_period_end"].as_bool().unwrap_or(false);
     let stripe_customer_id = object["customer"].as_str().map(str::to_owned);
+    let is_active = status == "active";
 
     let rows = row!([Subscription {
         user_id,
@@ -182,6 +183,16 @@ pub async fn webhook(stripe: Section<Stripe>, request: Request) -> laravel::Resu
         ),
     )
     .await?;
+
+    if is_active {
+        let unactivated = Subscription::query()
+            .filter(Subscription::stripe_subscription_id.eq(subscription_id))
+            .filter(Subscription::activated_at.is_null());
+        update!(unactivated {
+            activated_at: laravel::now()
+        })
+        .await?;
+    }
 
     Ok(received())
 }
