@@ -239,6 +239,8 @@
     "beachTagline": "Waves lapping at the sand",
     "sakura": "Sakura",
     "sakuraTagline": "Cherry petals drifting across a summer sky",
+    "nocturne": "Nocturne",
+    "nocturneTagline": "Floating handwritten music in candlelight",
     "tintLabel": "Dominant color",
     "tintHueLabel": "Custom hue",
     "tintHueValue": "{{value}}°",

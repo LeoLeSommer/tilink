@@ -188,6 +188,22 @@ describe("page theme boundaries", () => {
     expect(dark).not.toContain("data-tint=");
   });
 
+  it("passes the stored mode and drops data-tint for the dual-mode nocturne theme", () => {
+    const light = renderShow(documentWithTheme("nocturne", "light"));
+
+    expect(light).toMatch(
+      /class="page-theme"[^>]*data-mode="light"[^>]*data-theme="nocturne"/,
+    );
+
+    const dark = renderShow(documentWithTheme("nocturne", "dark"));
+
+    expect(dark).toMatch(
+      /class="page-theme"[^>]*data-mode="dark"[^>]*data-theme="nocturne"/,
+    );
+    expect(light).not.toContain("data-tint=");
+    expect(dark).not.toContain("data-tint=");
+  });
+
   it("passes the stored mode through for the tintable aquarelle theme", () => {
     const light = renderShow(documentWithTheme("aquarelle", "light"));
 
