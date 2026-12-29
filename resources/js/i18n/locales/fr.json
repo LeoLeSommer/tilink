@@ -716,8 +716,8 @@
   },
   "faq": {
     "title": "Foire aux questions",
-    "description": "Réponses aux questions des musiciens et artistes sur Tilink : création de page, widgets, Premium et confidentialité.",
-    "intro": "Tout ce qu'il faut savoir pour créer et faire vivre ta page de musicien sur Tilink.",
+    "description": "Réponses aux questions fréquentes sur Tilink : création de page, widgets, thèmes, Premium et confidentialité.",
+    "intro": "Tout ce qu'il faut savoir pour créer et faire vivre ta page sur Tilink.",
     "sections": [
       {
         "heading": "Créer ma page",
@@ -730,12 +730,12 @@
           {
             "id": "address",
             "question": "Comment l'adresse de ma page est-elle choisie ? Puis-je la modifier ?",
-            "answer": "L'adresse publique se choisit une seule fois après ta première connexion (par exemple /mon-groupe). Elle contient uniquement des lettres minuscules sans accent, des chiffres et des tirets simples, sur 64 caractères maximum ; les adresses déjà prises ou réservées (comme /faq ou /contact) sont refusées. Après création, impossible de changer l'adresse depuis les réglages : écris-nous à {{supportEmail}} en indiquant l'adresse souhaitée."
+            "answer": "L'adresse publique se choisit une seule fois après ta première connexion (par exemple /mon-groupe). Elle contient uniquement des lettres minuscules sans accent, des chiffres et des tirets simples, sur 64 caractères maximum ; les adresses déjà prises ou réservées sont refusées. Après création, impossible de changer l'adresse depuis les réglages : écris-nous à {{supportEmail}} en indiquant l'adresse souhaitée."
           },
           {
             "id": "share",
-            "question": "Comment partager ma page avec mes fans ?",
-            "answer": "Ta page est publique à son adresse (/mon-groupe) : toute personne qui possède le lien peut la consulter sans compte. Connecté à ton compte, ouvre le panneau « Paramètres » : son pied de page affiche l'URL complète de ta page et un bouton « Copier le lien de la page ». Colle ce lien dans la bio de tes réseaux sociaux, tes newsletters ou tes messages. Tes modifications sont enregistrées automatiquement."
+            "question": "Comment partager ma page ?",
+            "answer": "Ta page est publique à son adresse : toute personne qui possède le lien peut la consulter sans compte. Connecté à ton compte, ouvre le panneau « Paramètres » : son pied de page affiche l'URL complète de ta page et un bouton « Copier le lien de la page ». Colle ce lien dans la bio de tes réseaux sociaux, tes newsletters ou tes messages. Tes modifications sont enregistrées automatiquement."
           }
         ]
       },
@@ -745,7 +745,7 @@
           {
             "id": "catalog",
             "question": "Quels widgets puis-je ajouter sur ma page ?",
-            "answer": "Dix types de widgets sont disponibles dans « Ajouter un widget » (en mode « Modifier ») : Texte, Lien, Image, Galerie, Vidéo, YouTube, Bandcamp, Spotify, Deezer et Apple Music. Les widgets Texte, Lien et Image servent pour ta bio, tes liens de billetterie ou de réseaux sociaux et tes visuels ; les autres intègrent tes photos, tes vidéos ou ta musique (y compris les lecteurs Spotify, Bandcamp, Deezer et Apple Music, disponibles gratuitement). Tu peux placer jusqu'à 64 cartes sur ta page."
+            "answer": "Dans « Ajouter un widget » (en mode « Modifier »), tu peux choisir parmi les widgets proposés. Par exemple, Texte, Lien et Image servent à écrire une présentation, partager des liens et afficher des visuels ; d'autres widgets intègrent des photos, des vidéos ou des lecteurs de musique. La liste évolue au fil du temps : consulte le sélecteur de widgets pour voir tous les types disponibles. Tu peux placer jusqu'à 64 cartes sur ta page."
           },
           {
             "id": "limits",
@@ -755,7 +755,7 @@
           {
             "id": "themes",
             "question": "Quels thèmes et fonds d'écran sont gratuits ou Premium ?",
-            "answer": "2 thèmes sont gratuits (Basic et Dots), avec le choix du mode clair ou sombre et des teintes de couleur. Les 9 autres thèmes du catalogue (11 au total) sont réservés à Premium. Le fond d'écran personnalisé proposé sur le thème Basic peut être prévisualisé gratuitement, mais son utilisation sur ta page publique nécessite Premium : sans Premium, le visiteur voit le thème par défaut sans fond d'écran."
+            "answer": "Dans le panneau « Paramètres », clique sur « Changer de thème » pour parcourir la galerie : les thèmes gratuits s'appliquent directement, tandis que ceux portant le badge « Premium » nécessitent Premium pour être utilisés sur ta page publique. Tu peux tout de même prévisualiser gratuitement un thème Premium (aperçu non enregistré sur ta page publique). Selon le thème, tu peux ajuster le mode clair ou sombre et les teintes de couleur. Quand un thème propose un fond d'écran personnalisé, son image peut aussi être prévisualisée gratuitement, mais son affichage public nécessite Premium."
           }
         ]
       },

@@ -27,18 +27,7 @@ import { THEMES } from "@/themes/themeTokens";
 
 const SUPPORT_EMAIL = "aide@example.com";
 
-const EXPECTED_WIDGET_TYPES = [
-  "text",
-  "link",
-  "image",
-  "gallery",
-  "video",
-  "youtube",
-  "bandcamp",
-  "spotify",
-  "deezer",
-  "apple_music",
-];
+const EXAMPLE_WIDGET_TYPES = ["text", "link", "image"];
 
 const ABSENT_FEATURE_PATTERN =
   /\b(shop|shops|shopping|boutique|boutiques|e-commerce|store|stores|merch|panier)\b/i;
@@ -151,21 +140,37 @@ describe("FaqContent", () => {
     }
   });
 
-  it("only mentions widgets that exist in the widget registry", () => {
-    expect(WIDGET_CATALOG.map((definition) => definition.type)).toEqual(
-      EXPECTED_WIDGET_TYPES,
-    );
+  it("gives widget examples from the registry without listing every widget", () => {
+    for (const type of EXAMPLE_WIDGET_TYPES) {
+      expect(
+        WIDGET_CATALOG.some((definition) => definition.type === type),
+      ).toBe(true);
+    }
 
     for (const locale of ["fr", "en"] as const) {
       const catalog = locale === "fr" ? fr : en;
       const i18n = createI18n(locale);
       const catalogAnswer = answerById(catalog, "catalog");
 
-      for (const definition of WIDGET_CATALOG) {
+      expect(catalogAnswer).toContain(
+        i18n.t("home.widgets.common.addWidget") as string,
+      );
+      expect(catalogAnswer).toContain(i18n.t("home.enterEditMode") as string);
+      expect(catalogAnswer).toContain(
+        locale === "fr" ? "Par exemple" : "For example",
+      );
+
+      for (const type of EXAMPLE_WIDGET_TYPES) {
+        const definition = WIDGET_CATALOG.find((entry) => entry.type === type)!;
         expect(catalogAnswer).toContain(
           i18n.t(definition.add.labelKey) as string,
         );
       }
+
+      const mentionedCount = WIDGET_CATALOG.filter((definition) =>
+        catalogAnswer.includes(i18n.t(definition.add.labelKey) as string),
+      ).length;
+      expect(mentionedCount).toBeLessThan(WIDGET_CATALOG.length);
 
       for (const item of items(catalog)) {
         expect(item.answer).not.toMatch(ABSENT_FEATURE_PATTERN);
@@ -174,24 +179,13 @@ describe("FaqContent", () => {
     }
   });
 
-  it("keeps limits, theme counts, prices and stats ranges aligned with code and settings", () => {
+  it("keeps limits, prices and stats ranges aligned with code and settings", () => {
     for (const locale of ["fr", "en"] as const) {
       const catalog = locale === "fr" ? fr : en;
-      const i18n = createI18n(locale);
 
       const limits = answerById(catalog, "limits");
       expect(limits).toContain(String(GALLERY_FREE_IMAGES));
       expect(limits).toContain(String(GALLERY_MAX_IMAGES));
-
-      const themes = answerById(catalog, "themes");
-      const freeThemes = THEMES.filter((theme) => !theme.premium);
-      const premiumThemes = THEMES.filter((theme) => theme.premium);
-      for (const theme of freeThemes) {
-        expect(themes).toContain(i18n.t(theme.labelKey) as string);
-      }
-      expect(themes).toContain(String(freeThemes.length));
-      expect(themes).toContain(String(premiumThemes.length));
-      expect(themes).toContain(String(THEMES.length));
 
       const price = answerById(catalog, "price");
       const monthlyAmount = catalog.premium.price.monthly.match(/\d+/)?.[0];
@@ -207,6 +201,27 @@ describe("FaqContent", () => {
       }
       expect(stats).toContain(catalog.stats.title);
     }
+  });
+
+  it("explains free vs Premium themes without naming themes or counts", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const catalog = locale === "fr" ? fr : en;
+      const i18n = createI18n(locale);
+      const themes = answerById(catalog, "themes");
+
+      expect(themes).toContain(i18n.t("settings.changeTheme") as string);
+      expect(themes).toContain(i18n.t("theme.premiumBadge") as string);
+      expect(themes).not.toMatch(/\d/);
+
+      for (const theme of THEMES) {
+        const label = i18n.t(theme.labelKey) as string;
+        const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        expect(themes).not.toMatch(new RegExp(`\\b${escaped}\\b`, "i"));
+      }
+    }
+
+    expect(fr.faq.intro).not.toMatch(/musicien/i);
+    expect(en.faq.intro).not.toMatch(/musician/i);
   });
 
   it("routes non-self-service questions and reporting to the contact email", () => {
