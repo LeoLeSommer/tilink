@@ -805,5 +805,52 @@
   },
   "meta": {
     "defaultDescription": "A personalized grid of widgets."
+  },
+  "admin": {
+    "title": "Admin",
+    "metaTitle": "Conversion funnel",
+    "backHome": "Back to home",
+    "tabs": {
+      "label": "Admin sections",
+      "funnel": "Funnel"
+    },
+    "range": {
+      "label": "Date range",
+      "days7": "7 days",
+      "days30": "30 days",
+      "days90": "90 days"
+    },
+    "funnel": {
+      "title": "Conversion funnel",
+      "description": "Progression of new accounts, from first visit to Premium activation.",
+      "stepColumn": "Step",
+      "countColumn": "Count",
+      "ratioColumn": "Conversion",
+      "ratioMobileLabel": "Conversion",
+      "steps": {
+        "visit": "Visits",
+        "login": "Sign-ups",
+        "slug": "Slug chosen",
+        "edited": "Page edited",
+        "trial": "Trial started",
+        "premium": "Premium activated"
+      }
+    },
+    "sources": {
+      "title": "Acquisition sources",
+      "description": "Breakdown by session attribution UTM source.",
+      "sourceColumn": "Source",
+      "visitsColumn": "Visits",
+      "signupsColumn": "Sign-ups",
+      "trialsColumn": "Trials",
+      "premiumsColumn": "Premium",
+      "direct": "Direct / organic",
+      "emptyAll": "No source recorded for this period",
+      "emptyList": "No per-source visits, sign-ups or conversions for this period"
+    },
+    "empty": {
+      "title": "No data for this period",
+      "description": "Visits, sign-ups and subscriptions will appear here once recorded."
+    }
   }
 }

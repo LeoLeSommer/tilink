@@ -805,5 +805,52 @@
   },
   "meta": {
     "defaultDescription": "Une grille personnalisée de widgets."
+  },
+  "admin": {
+    "title": "Admin",
+    "metaTitle": "Entonnoir de conversion",
+    "backHome": "Retour à l’accueil",
+    "tabs": {
+      "label": "Sections d’administration",
+      "funnel": "Funnel"
+    },
+    "range": {
+      "label": "Période d’analyse",
+      "days7": "7 jours",
+      "days30": "30 jours",
+      "days90": "90 jours"
+    },
+    "funnel": {
+      "title": "Entonnoir de conversion",
+      "description": "Progression des nouveaux comptes, de la première visite jusqu’à l’activation Premium.",
+      "stepColumn": "Étape",
+      "countColumn": "Nombre",
+      "ratioColumn": "Conversion",
+      "ratioMobileLabel": "Conversion",
+      "steps": {
+        "visit": "Visites",
+        "login": "Inscriptions",
+        "slug": "Slug choisi",
+        "edited": "Page éditée",
+        "trial": "Essai démarré",
+        "premium": "Premium activé"
+      }
+    },
+    "sources": {
+      "title": "Sources d’acquisition",
+      "description": "Répartition par source UTM d’attribution de session.",
+      "sourceColumn": "Source",
+      "visitsColumn": "Visites",
+      "signupsColumn": "Inscriptions",
+      "trialsColumn": "Essais",
+      "premiumsColumn": "Premium",
+      "direct": "Direct / organique",
+      "emptyAll": "Aucune source enregistrée pour cette période",
+      "emptyList": "Aucune visite, inscription ou conversion par source sur cette période"
+    },
+    "empty": {
+      "title": "Aucune donnée pour cette période",
+      "description": "Les visites, inscriptions et abonnements apparaîtront ici dès qu’ils seront enregistrés."
+    }
   }
 }
