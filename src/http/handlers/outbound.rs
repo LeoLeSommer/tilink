@@ -16,6 +16,11 @@ pub async fn show(Params((raw_slug, card_id)): Params<(String, String)>) -> lara
     let page = PageRecord::first_where(PageRecord::slug.eq(&slug))
         .await?
         .or_abort(404)?;
+
+    if page.suspended_at.is_some() {
+        return Err(laravel::abort(451));
+    }
+
     let Some(url) = page.content.link_url(&card_id).map(str::to_owned) else {
         return Err(laravel::abort(404));
     };

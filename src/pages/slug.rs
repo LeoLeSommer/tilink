@@ -12,6 +12,7 @@ pub const RESERVED_SLUGS: &[&str] = &[
     "media",
     "premium",
     "register",
+    "report",
     "robots.txt",
     "sitemap.xml",
     "storage",
@@ -66,6 +67,7 @@ mod tests {
         assert_eq!(normalize("storage"), None);
         assert_eq!(normalize("contact"), None);
         assert_eq!(normalize("faq"), None);
+        assert_eq!(normalize("report"), None);
     }
 
     #[test]

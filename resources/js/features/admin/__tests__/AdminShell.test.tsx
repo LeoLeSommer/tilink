@@ -11,12 +11,14 @@ vi.mock("@inertiajs/react", () => ({
   ),
 }));
 
-import AdminShell from "@/features/admin/components/AdminShell";
+import AdminShell, {
+  type AdminTab,
+} from "@/features/admin/components/AdminShell";
 import type { SupportedLanguage } from "@/i18n";
 
-function render(locale: SupportedLanguage): string {
+function render(locale: SupportedLanguage, activeTab?: AdminTab): string {
   return renderToStaticMarkup(
-    <AdminShell locale={locale}>
+    <AdminShell activeTab={activeTab} locale={locale}>
       <p>Dashboard body</p>
     </AdminShell>,
   );
@@ -24,12 +26,13 @@ function render(locale: SupportedLanguage): string {
 
 describe("AdminShell", () => {
   it.each(["fr", "en"] as const)(
-    "renders the Admin heading, active Funnel tab and back link in %s",
+    "renders the Admin heading, active Funnel tab by default and back link in %s",
     (locale) => {
       const markup = render(locale);
 
       expect(markup).toContain('href="/"');
       expect(markup).toContain('href="/admin/funnel"');
+      expect(markup).toContain('href="/admin/reports"');
       expect(markup).toContain('aria-current="page"');
       expect(markup).toContain(">Admin</h1>");
       expect(markup).toContain(">Funnel</a>");
@@ -38,11 +41,25 @@ describe("AdminShell", () => {
 
       if (locale === "fr") {
         expect(markup).toContain("Retour à l’accueil");
+        expect(markup).toContain(">Signalements</a>");
       } else {
         expect(markup).toContain("Back to home");
+        expect(markup).toContain(">Reports</a>");
       }
     },
   );
+
+  it("marks the Signalements tab as the active page on the reports queue", () => {
+    const markup = render("fr", "reports");
+    const reportsAnchor =
+      markup.match(/<a[^>]*href="\/admin\/reports"[^>]*>/)?.[0] ?? "";
+    const funnelAnchor =
+      markup.match(/<a[^>]*href="\/admin\/funnel"[^>]*>/)?.[0] ?? "";
+
+    expect(reportsAnchor).toContain('aria-current="page"');
+    expect(reportsAnchor).toContain("font-semibold");
+    expect(funnelAnchor).not.toContain("aria-current");
+  });
 
   it("keeps tab and back link hit areas at least 32px tall with visible active styling", () => {
     const markup = render("en");

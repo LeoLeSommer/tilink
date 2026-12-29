@@ -694,6 +694,7 @@
   },
   "error": {
     "notFound": "Page not found",
+    "suspended": "Page unavailable",
     "backHome": "Back to home"
   },
   "footer": {
@@ -715,6 +716,39 @@
       "responseTime": "We reply within two working days.",
       "faqLink": "Read the FAQ"
     }
+  },
+  "report": {
+    "metaTitle": "Report a page",
+    "metaDescription": "Report inappropriate content on a Tilink page.",
+    "linkLabel": "Report this page",
+    "backToPage": "Back to the page",
+    "title": "Report this page",
+    "intro": "Tell us what is wrong with {{page}}. We review every report and may suspend the page if it breaks our rules.",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Choose a reason",
+    "reasons": {
+      "illegal": "Illegal content",
+      "impersonation": "Impersonation",
+      "harassment": "Harassment or threats",
+      "spam": "Spam or scam",
+      "other": "Other"
+    },
+    "detailsLabel": "What is wrong?",
+    "detailsPlaceholder": "Describe the content at issue and why it should be reviewed.",
+    "detailsHint": "At least 10 characters.",
+    "emailLabel": "Your email (optional)",
+    "emailHint": "Only used if we need to follow up on your report.",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Send report",
+    "submitting": "Sending…",
+    "errors": {
+      "reason": "Choose a reason for your report.",
+      "details": "Describe the problem in 10 to 2,000 characters.",
+      "email": "Enter a valid email address."
+    },
+    "sentTitle": "Report received",
+    "sentMessage": "Thank you. We will review this page and take action if it breaks our rules.",
+    "backHome": "Back to home"
   },
   "faq": {
     "title": "FAQ",
@@ -797,7 +831,7 @@
           {
             "id": "report",
             "question": "How do I report a page or inappropriate content?",
-            "answer": "There is no report button on public pages: email {{supportEmail}} (or go through the Contact page) with the exact address of the page concerned, the content at issue and the reason for your report. Pages that breach the terms of use can be suspended or removed by the publisher."
+            "answer": "On every public page, the “Report this page” link at the bottom of the page lets you choose a reason, describe the problem and optionally leave your email. You can also email {{supportEmail}} (or use the Contact page). Pages that breach the terms of use can be suspended or removed by the publisher."
           }
         ]
       }
@@ -814,7 +848,8 @@
     "backHome": "Back to home",
     "tabs": {
       "label": "Admin sections",
-      "funnel": "Funnel"
+      "funnel": "Funnel",
+      "reports": "Reports"
     },
     "range": {
       "label": "Date range",
@@ -849,6 +884,20 @@
       "direct": "Direct / organic",
       "emptyAll": "No source recorded for this period",
       "emptyList": "No per-source visits, sign-ups or conversions for this period"
+    },
+    "reports": {
+      "metaTitle": "Reports",
+      "title": "Reports",
+      "description": "Open page reports, newest first. Suspending a page hides it for every visitor and closes all its open reports.",
+      "emptyTitle": "No open reports",
+      "emptyDescription": "Reports filed from public pages will appear here.",
+      "suspended": "Suspended",
+      "suspend": "Suspend page",
+      "suspendPending": "Suspending…",
+      "dismiss": "Dismiss",
+      "dismissPending": "Dismissing…",
+      "reporterEmail": "Reporter email",
+      "reportedAt": "Reported on"
     },
     "empty": {
       "title": "No data for this period",

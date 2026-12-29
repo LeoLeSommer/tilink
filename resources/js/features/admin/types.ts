@@ -29,3 +29,25 @@ export type FunnelContentProps = {
   steps: FunnelStep[];
   sources: FunnelSource[];
 };
+
+export type ReportReason =
+  | "illegal"
+  | "impersonation"
+  | "harassment"
+  | "spam"
+  | "other";
+
+export type AbuseReportRow = {
+  id: number;
+  pageSlug: string;
+  pageSuspended: boolean;
+  reason: ReportReason;
+  details: string;
+  reporterEmail: string | null;
+  createdAt: string;
+};
+
+export type ReportsContentProps = {
+  locale: SupportedLanguage;
+  reports: AbuseReportRow[];
+};

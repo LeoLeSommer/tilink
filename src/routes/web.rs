@@ -2,7 +2,8 @@ use laravel::http::middleware::{LimitUploads, PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin, billing, legal, magic_links, media, onboarding, outbound, pages, premium, sessions, social, stats, support,
+    admin, billing, legal, magic_links, media, onboarding, outbound, pages, premium, reports, sessions, social, stats,
+    support,
 };
 
 pub fn routes(route: &mut Router) {
@@ -35,7 +36,14 @@ pub fn routes(route: &mut Router) {
     route.get("/legal/privacy", legal::privacy);
     route.get("/contact", support::contact);
     route.get("/faq", support::faq);
+    route.get("/report/{slug}", reports::show);
+    route
+        .post("/report/{slug}", reports::store)
+        .middleware(Throttle::per_minute(10));
     route.get("/admin/funnel", admin::funnel);
+    route.get("/admin/reports", admin::reports);
+    route.post("/admin/reports/{id}/suspend", admin::suspend_report);
+    route.post("/admin/reports/{id}/dismiss", admin::dismiss_report);
     route.get("/{slug}", pages::show);
     route.patch("/{slug}", pages::update);
     route

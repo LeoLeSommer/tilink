@@ -14,7 +14,12 @@ interface Props {
 
 function ErrorContent({ error }: { error: Props["error"] }) {
   const { t } = useTranslation();
-  const title = error.status === 404 ? t("error.notFound") : error.message;
+  const title =
+    error.status === 404
+      ? t("error.notFound")
+      : error.status === 451
+        ? t("error.suspended")
+        : error.message;
 
   return (
     <div className="flex min-h-screen items-center justify-center px-6 text-foreground">

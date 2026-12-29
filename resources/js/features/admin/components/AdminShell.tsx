@@ -8,19 +8,27 @@ import { buttonVariants } from "@/shared/components/ui/button";
 import I18nProvider from "@/shared/components/I18nProvider";
 import type { SupportedLanguage } from "@/i18n";
 
+export type AdminTab = "funnel" | "reports";
+
 export type AdminShellProps = {
+  activeTab?: AdminTab;
   locale: SupportedLanguage;
   children: ReactNode;
 };
 
 const ADMIN_TABS = [
   { key: "funnel", href: "/admin/funnel", labelKey: "admin.tabs.funnel" },
+  { key: "reports", href: "/admin/reports", labelKey: "admin.tabs.reports" },
 ] as const;
 
-export default function AdminShell({ locale, children }: AdminShellProps) {
+export default function AdminShell({
+  activeTab = "funnel",
+  locale,
+  children,
+}: AdminShellProps) {
   return (
     <I18nProvider locale={locale}>
-      <AdminShellFrame activeTab="funnel">{children}</AdminShellFrame>
+      <AdminShellFrame activeTab={activeTab}>{children}</AdminShellFrame>
     </I18nProvider>
   );
 }
@@ -29,7 +37,7 @@ function AdminShellFrame({
   activeTab,
   children,
 }: {
-  activeTab: string;
+  activeTab: AdminTab;
   children: ReactNode;
 }) {
   const { t } = useTranslation();

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import HomeGrid from "@/features/home/components/HomeGrid";
-import MadeWithBadge from "@/shared/components/MadeWithBadge";
+import PublicPageFooter from "@/features/report/components/PublicPageFooter";
 import Providers from "@/shared/components/Providers";
 import ThemeProvider from "@/shared/components/theme/ThemeProvider";
 import ThemeScene from "@/shared/components/theme/ThemeScene";
@@ -49,7 +49,7 @@ export default function Show({
           />
           <ThemeScene />
         </ThemeProvider>
-        {branded ? <MadeWithBadge inert={chromeInert} /> : null}
+        <PublicPageFooter branded={branded} inert={chromeInert} slug={slug} />
         <SaveIndicator />
       </Providers>
     </PageDocumentProvider>
