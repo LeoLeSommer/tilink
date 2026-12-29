@@ -887,8 +887,8 @@
     },
     "reports": {
       "metaTitle": "Reports",
-      "title": "Reports",
-      "description": "Open page reports, newest first. Suspending a page hides it for every visitor and closes all its open reports.",
+      "title": "Open reports",
+      "description": "Each report targets a public page. Suspending a page hides it from every visitor and closes all its open reports.",
       "emptyTitle": "No open reports",
       "emptyDescription": "Reports filed from public pages will appear here.",
       "suspended": "Suspended",

@@ -92,7 +92,7 @@ describe("ReportContent", () => {
     expect(markup).toContain('href="/hello"');
     expect(markup).not.toContain('aria-invalid="true"');
     expect(markup).not.toContain("text-destructive");
-    expect(markup).toContain("min-h-[32rem]");
+    expect(markup).toContain("min-h-[39.25rem]");
   });
 
   it("falls back to the slug in the intro when the page has no name", () => {
@@ -154,7 +154,7 @@ describe("ReportContent", () => {
     expect(markup).toContain("Merci.");
     expect(markup).toContain('href="/"');
     expect(markup).toContain("Retour à l&#x27;accueil");
-    expect(markup).toContain("min-h-[32rem]");
+    expect(markup).toContain("min-h-[39.25rem]");
     expect(markup).toContain("<svg");
     expect(markup).not.toContain("<form");
     expect(markup).not.toContain('name="reason"');

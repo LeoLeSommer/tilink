@@ -887,8 +887,8 @@
     },
     "reports": {
       "metaTitle": "Signalements",
-      "title": "Signalements",
-      "description": "Signalements de pages ouverts, du plus récent au plus ancien. Suspendre une page la masque à tous les visiteurs et classe tous ses signalements ouverts.",
+      "title": "Signalements ouverts",
+      "description": "Chaque signalement concerne une page publique. Suspendre une page la masque à tous les visiteurs et classe tous ses signalements ouverts.",
       "emptyTitle": "Aucun signalement en attente",
       "emptyDescription": "Les signalements envoyés depuis les pages publiques apparaîtront ici.",
       "suspended": "Suspendue",

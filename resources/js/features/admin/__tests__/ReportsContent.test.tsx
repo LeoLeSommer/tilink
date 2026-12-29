@@ -63,6 +63,7 @@ describe("ReportsContent", () => {
     const markup = renderReports("fr", REPORTS);
 
     expect(markup).toContain("Signalements");
+    expect(markup).toContain("Signalements ouverts");
     expect(markup).toContain('href="/boutique"');
     expect(markup).toContain("/boutique");
     expect(markup).toContain('href="/hello"');
@@ -81,15 +82,16 @@ describe("ReportsContent", () => {
     expect(markup).toContain("Classer sans suite");
     expect(markup).toContain("Suspendre la page");
     expect(markup).toContain('name="_token"');
-    expect(markup).toContain("bg-destructive/10");
-    expect(markup).toContain("h-10 w-full sm:h-9 sm:w-auto");
+    expect(markup).toContain("bg-destructive");
+    expect(markup).toContain("h-10 w-full");
+    expect(markup).toContain("sm:h-9 sm:w-auto");
     expect(markup).toContain("flex flex-col gap-2 sm:flex-row");
   });
 
   it("renders the English labels and an accessible time element", () => {
     const markup = renderReports("en", REPORTS);
 
-    expect(markup).toContain("Reports");
+    expect(markup).toContain("Open reports");
     expect(markup).toContain("Spam or scam");
     expect(markup).toContain("Suspended");
     expect(markup).toContain("Reporter email");

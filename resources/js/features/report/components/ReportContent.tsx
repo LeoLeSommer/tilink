@@ -96,7 +96,7 @@ export default function ReportContent({
 
       <section className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
         {sent ? (
-          <div className="flex min-h-[32rem] flex-col items-center justify-center gap-5 text-center">
+          <div className="flex min-h-[39.25rem] flex-col items-center justify-center gap-5 text-center">
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Check aria-hidden="true" className="size-6" />
             </span>
@@ -119,7 +119,7 @@ export default function ReportContent({
             </Link>
           </div>
         ) : (
-          <div className="flex min-h-[32rem] flex-col gap-6">
+          <div className="flex min-h-[39.25rem] flex-col gap-6">
             <header className="flex flex-col gap-2">
               <h1 className="font-display text-2xl font-bold tracking-tight text-balance text-foreground sm:text-3xl">
                 {t("report.title")}
@@ -164,7 +164,7 @@ export default function ReportContent({
                 </select>
                 {reasonError ? (
                   <p
-                    className="text-sm text-destructive"
+                    className="text-sm font-medium text-destructive"
                     id="report-reason-error"
                   >
                     {reasonError}
@@ -198,7 +198,7 @@ export default function ReportContent({
                 </p>
                 {detailsError ? (
                   <p
-                    className="text-sm text-destructive"
+                    className="text-sm font-medium text-destructive"
                     id="report-details-error"
                   >
                     {detailsError}
@@ -232,7 +232,7 @@ export default function ReportContent({
                 </p>
                 {emailError ? (
                   <p
-                    className="text-sm text-destructive"
+                    className="text-sm font-medium text-destructive"
                     id="report-email-error"
                   >
                     {emailError}

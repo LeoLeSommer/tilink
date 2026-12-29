@@ -178,10 +178,9 @@ function ReportCard({
         >
           <input name="_token" type="hidden" value={csrfToken} />
           <Button
-            className="h-10 w-full sm:h-9 sm:w-auto"
+            className="h-10 w-full bg-destructive text-background hover:bg-destructive/90 sm:h-9 sm:w-auto"
             disabled={busy}
             type="submit"
-            variant="destructive"
           >
             {isSuspending
               ? t("admin.reports.suspendPending")
