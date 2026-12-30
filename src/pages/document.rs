@@ -156,6 +156,15 @@ pub enum Widget {
     Gallery {
         images: Vec<String>,
     },
+    Music {
+        uri: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        artist: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cover: Option<String>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -394,12 +403,18 @@ impl PageDocument {
     /// Trim optional image descriptions so blank values are stored as absent.
     pub fn normalize(&mut self) {
         for widget in self.widgets.values_mut() {
-            if let Widget::Image { alt, .. } = widget {
-                *alt = alt
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|value| !value.is_empty())
-                    .map(str::to_owned);
+            match widget {
+                Widget::Image { alt, .. } => {
+                    *alt = trim_optional(alt.as_deref());
+                }
+                Widget::Music {
+                    title, artist, cover, ..
+                } => {
+                    *title = trim_optional(title.as_deref());
+                    *artist = trim_optional(artist.as_deref());
+                    *cover = trim_optional(cover.as_deref());
+                }
+                _ => {}
             }
         }
     }
@@ -648,8 +663,38 @@ impl Widget {
                     validate_uri(uri, false, &path(&format!("images.{index}")), errors);
                 }
             }
+            Self::Music {
+                uri,
+                title,
+                artist,
+                cover,
+            } => {
+                validate_uri(uri, true, &path("uri"), errors);
+
+                if title.as_deref().is_some_and(|title| title.chars().count() > MAX_NAME) {
+                    errors.push(format!("{}: too long", path("title")));
+                }
+
+                if artist
+                    .as_deref()
+                    .is_some_and(|artist| artist.chars().count() > MAX_NAME)
+                {
+                    errors.push(format!("{}: too long", path("artist")));
+                }
+
+                if let Some(cover) = cover {
+                    validate_uri(cover, false, &path("cover"), errors);
+                }
+            }
         }
     }
+}
+
+fn trim_optional(value: Option<&str>) -> Option<String> {
+    value
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
 }
 
 fn seed_cards(rows: &[(&str, &str, i32, i32)]) -> Vec<GridCard> {
@@ -1430,5 +1475,142 @@ mod tests {
             errors.iter().any(|error| error == "widgets.card-9.alt: too long"),
             "{errors:?}"
         );
+    }
+
+    fn music_widget(title: Option<&str>, artist: Option<&str>, cover: Option<&str>) -> Widget {
+        Widget::Music {
+            uri: "media:pages/1/track.mp3".to_owned(),
+            title: title.map(str::to_owned),
+            artist: artist.map(str::to_owned),
+            cover: cover.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn music_widgets_round_trip_with_camel_case_keys_and_omitted_optional_fields() {
+        let bare = Widget::Music {
+            uri: "media:pages/1/track.mp3".to_owned(),
+            title: None,
+            artist: None,
+            cover: None,
+        };
+        let json = serde_json::to_string(&bare).expect("the widget serializes");
+        assert!(json.contains("\"type\":\"music\""));
+        assert!(json.contains("\"uri\":\"media:pages/1/track.mp3\""));
+        assert!(!json.contains("\"title\""));
+        assert!(!json.contains("\"artist\""));
+        assert!(!json.contains("\"cover\""));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the widget deserializes");
+        assert_eq!(round_trip, bare);
+
+        let described = music_widget(Some("Night Drive"), Some("Nova"), Some("media:pages/1/cover.jpg"));
+        let json = serde_json::to_string(&described).expect("the widget serializes");
+        assert!(json.contains("\"title\":\"Night Drive\""));
+        assert!(json.contains("\"artist\":\"Nova\""));
+        assert!(json.contains("\"cover\":\"media:pages/1/cover.jpg\""));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the widget deserializes");
+        assert_eq!(round_trip, described);
+
+        let minimal: Widget = serde_json::from_str(r#"{"type":"music","uri":"media:pages/1/track.mp3"}"#)
+            .expect("optional fields default to None");
+        assert_eq!(minimal, bare);
+    }
+
+    #[test]
+    fn music_widgets_are_free_and_accept_empty_uris() {
+        let mut document = free_document();
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Music {
+                uri: String::new(),
+                title: None,
+                artist: None,
+                cover: None,
+            },
+        );
+        assert!(document.validate(false, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            music_widget(Some("Night Drive"), Some("Nova"), Some("media:pages/1/cover.png")),
+        );
+        assert!(document.validate(false, None).is_ok());
+    }
+
+    #[test]
+    fn music_widgets_reject_over_long_text_and_invalid_covers() {
+        let mut document = free_document();
+        let max_title = "é".repeat(MAX_NAME);
+        document.widgets.insert(
+            "card-1".to_owned(),
+            music_widget(Some(&max_title), Some(&max_title), None),
+        );
+        assert!(document.validate(false, None).is_ok());
+
+        let too_long = "é".repeat(MAX_NAME + 1);
+        document
+            .widgets
+            .insert("card-1".to_owned(), music_widget(Some(&too_long), None, None));
+        let errors = document.validate(false, None).expect_err("a long title is rejected");
+        assert!(errors.iter().any(|error| error == "widgets.card-1.title: too long"));
+
+        document
+            .widgets
+            .insert("card-1".to_owned(), music_widget(None, Some(&too_long), None));
+        let errors = document.validate(false, None).expect_err("a long artist is rejected");
+        assert!(errors.iter().any(|error| error == "widgets.card-1.artist: too long"));
+
+        for cover in ["", "javascript:alert(1)", "media:../secret.jpg"] {
+            document
+                .widgets
+                .insert("card-1".to_owned(), music_widget(None, None, Some(cover)));
+            let errors = document
+                .validate(false, None)
+                .expect_err("an invalid cover is rejected");
+            assert!(
+                errors.iter().any(|error| error.starts_with("widgets.card-1.cover")),
+                "{cover} must be rejected: {errors:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn music_text_fields_are_trimmed_and_blank_values_become_absent() {
+        let mut document = free_document();
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Music {
+                uri: "media:pages/1/track.mp3".to_owned(),
+                title: Some("  Night Drive  ".to_owned()),
+                artist: Some("   ".to_owned()),
+                cover: Some(" media:pages/1/cover.png ".to_owned()),
+            },
+        );
+        document.normalize();
+
+        let widget = document.widgets.get("card-1").expect("the music widget stays");
+        assert_eq!(
+            widget,
+            &Widget::Music {
+                uri: "media:pages/1/track.mp3".to_owned(),
+                title: Some("Night Drive".to_owned()),
+                artist: None,
+                cover: Some("media:pages/1/cover.png".to_owned()),
+            }
+        );
+        let serialized = serde_json::to_value(widget).expect("the widget serializes");
+        assert!(serialized.get("artist").is_none());
+        assert_eq!(serialized["title"], "Night Drive");
+        assert_eq!(serialized["cover"], "media:pages/1/cover.png");
+    }
+
+    #[test]
+    fn the_plan_fallback_leaves_music_widgets_untouched() {
+        let mut document = free_document();
+        let widget = music_widget(Some("Night Drive"), Some("Nova"), Some("media:pages/1/cover.png"));
+        document.widgets.insert("card-1".to_owned(), widget.clone());
+
+        let rendered = document.for_plan(false);
+        assert_eq!(rendered.widgets.get("card-1"), Some(&widget));
     }
 }

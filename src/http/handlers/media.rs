@@ -8,6 +8,16 @@ use crate::models::{Page, User};
 use crate::pages::slug;
 
 const MAX_IMAGE_BYTES: u64 = 10 * 1024 * 1024;
+const MAX_AUDIO_BYTES: u64 = 20 * 1024 * 1024;
+// Upload detection sniffs M4A and Ogg Opus bytes as audio/m4a and audio/opus.
+const AUDIO_CONTENT_TYPES: [&str; 6] = [
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/x-m4a",
+    "audio/m4a",
+    "audio/ogg",
+    "audio/opus",
+];
 
 #[laravel::input]
 #[validate(anyone)]
@@ -39,14 +49,19 @@ pub async fn store(Params(raw_slug): Params<String>, request: Request) -> larave
     let content_type = form.file.content_type().unwrap_or_default();
     let is_image = content_type.starts_with("image/");
     let is_video = matches!(content_type, "video/mp4" | "video/webm" | "video/quicktime");
+    let is_audio = AUDIO_CONTENT_TYPES.contains(&content_type);
 
-    if !is_image && !is_video {
+    if !is_image && !is_video && !is_audio {
         return Ok(Json(json!({ "error": "unsupported_type" })).with_status(422));
     }
 
     if is_video {
         if !user.premium().await? {
             return Ok(Json(json!({ "error": "premium_required" })).with_status(403));
+        }
+    } else if is_audio {
+        if form.file.size() > MAX_AUDIO_BYTES {
+            return Ok(Json(json!({ "error": "file_too_large" })).with_status(422));
         }
     } else if form.file.size() > MAX_IMAGE_BYTES {
         return Ok(Json(json!({ "error": "file_too_large" })).with_status(422));
