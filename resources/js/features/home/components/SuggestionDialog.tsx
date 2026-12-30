@@ -18,7 +18,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
 const MESSAGE_MAX_LENGTH = 2000;
-const BODY_MIN_HEIGHT = "min-h-[18rem]";
+const SUCCESS_MIN_HEIGHT = "min-h-[23rem]";
 
 export type SuggestionField = "message" | "email";
 
@@ -33,26 +33,32 @@ export type SuggestionDialogProps = {
 
 export function SuggestionSuccess({
   closeButtonRef,
+  minHeight,
   onClose,
 }: {
   closeButtonRef?: Ref<HTMLButtonElement>;
+  minHeight?: number | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
 
   return (
     <>
-      <DialogHeader className="pr-8">
-        <DialogTitle>{t("suggestions.successTitle")}</DialogTitle>
-        <DialogDescription>{t("suggestions.successMessage")}</DialogDescription>
-      </DialogHeader>
-
       <div
-        className={`flex ${BODY_MIN_HEIGHT} flex-col items-center justify-center gap-3 text-center`}
+        className={`flex ${SUCCESS_MIN_HEIGHT} flex-col items-center justify-center gap-3 text-center`}
+        style={minHeight ? { minHeight } : undefined}
       >
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Check aria-hidden="true" className="size-6" />
         </span>
+        <div className="flex flex-col gap-1.5">
+          <DialogTitle className="text-base font-medium">
+            {t("suggestions.successTitle")}
+          </DialogTitle>
+          <DialogDescription>
+            {t("suggestions.successMessage")}
+          </DialogDescription>
+        </div>
       </div>
 
       <DialogFooter>
@@ -69,32 +75,19 @@ export default function SuggestionDialog({
   onClose,
 }: SuggestionDialogProps) {
   const { t } = useTranslation();
-  const { data, setData, post, processing, errors, reset, clearErrors } =
-    useForm({
-      message: "",
-      email: "",
-    });
+  const { data, setData, post, processing, errors, clearErrors } = useForm({
+    message: "",
+    email: "",
+  });
   const [sent, setSent] = useState(false);
+  const [successMinHeight, setSuccessMinHeight] = useState<number | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const successCloseRef = useRef<HTMLButtonElement>(null);
   const wasVisibleRef = useRef(visible);
   const messageError = errors.message ? t(suggestionErrorKey("message")) : null;
   const emailError = errors.email ? t(suggestionErrorKey("email")) : null;
-  const firstInvalid = messageError ? "message" : emailError ? "email" : null;
-  const previousInvalidRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (firstInvalid && firstInvalid !== previousInvalidRef.current) {
-      if (firstInvalid === "message") {
-        messageRef.current?.focus();
-      } else {
-        emailRef.current?.focus();
-      }
-    }
-
-    previousInvalidRef.current = firstInvalid;
-  }, [firstInvalid]);
 
   useEffect(() => {
     if (sent) {
@@ -105,16 +98,18 @@ export default function SuggestionDialog({
   useEffect(() => {
     if (wasVisibleRef.current && !visible) {
       setSent(false);
-      reset();
+      setSuccessMinHeight(null);
+      setData({ message: "", email: "" });
       clearErrors();
     }
 
     wasVisibleRef.current = visible;
-  }, [clearErrors, reset, visible]);
+  }, [clearErrors, setData, visible]);
 
   const handleClose = () => {
     setSent(false);
-    reset();
+    setSuccessMinHeight(null);
+    setData({ message: "", email: "" });
     clearErrors();
     onClose();
   };
@@ -125,7 +120,15 @@ export default function SuggestionDialog({
       preserveScroll: true,
       preserveState: true,
       onSuccess: () => {
+        setSuccessMinHeight(contentRef.current?.offsetHeight ?? null);
         setSent(true);
+      },
+      onError: (formErrors) => {
+        if (formErrors.message) {
+          messageRef.current?.focus();
+        } else if (formErrors.email) {
+          emailRef.current?.focus();
+        }
       },
     });
   };
@@ -147,116 +150,121 @@ export default function SuggestionDialog({
       }}
     >
       <DialogContent
-        className="motion-reduce:animate-none sm:max-w-md"
+        className="sm:max-w-md"
         initialFocus={messageRef}
         showCloseButton={false}
       >
-        <Button
-          aria-label={t("suggestions.close")}
-          className="absolute top-2 right-2"
-          onClick={handleClose}
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-        >
-          <X aria-hidden="true" />
-        </Button>
+        {sent ? null : (
+          <Button
+            aria-label={t("suggestions.close")}
+            className="absolute top-2 right-2"
+            onClick={handleClose}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        )}
 
         {sent ? (
           <SuggestionSuccess
             closeButtonRef={successCloseRef}
+            minHeight={successMinHeight}
             onClose={handleClose}
           />
         ) : (
           <>
-            <DialogHeader className="pr-8">
-              <DialogTitle>{t("suggestions.title")}</DialogTitle>
-              <DialogDescription>
-                {t("suggestions.description")}
-              </DialogDescription>
-            </DialogHeader>
+            <div className="flex flex-col gap-4" ref={contentRef}>
+              <DialogHeader className="pr-8">
+                <DialogTitle>{t("suggestions.title")}</DialogTitle>
+                <DialogDescription>
+                  {t("suggestions.description")}
+                </DialogDescription>
+              </DialogHeader>
 
-            <form
-              className={`flex ${BODY_MIN_HEIGHT} flex-col gap-4`}
-              id="suggestion-form"
-              noValidate
-              onSubmit={handleSubmit}
-            >
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="suggestion-message">
-                  {t("suggestions.messageLabel")}
-                </Label>
-                <textarea
-                  aria-describedby={messageDescribedBy}
-                  aria-invalid={messageError ? true : undefined}
-                  className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-base leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30"
-                  disabled={processing}
-                  id="suggestion-message"
-                  maxLength={MESSAGE_MAX_LENGTH}
-                  name="message"
-                  onChange={(event) => setData("message", event.target.value)}
-                  placeholder={t("suggestions.messagePlaceholder")}
-                  ref={messageRef}
-                  rows={5}
-                  value={data.message}
-                />
-                <p
-                  className="text-xs leading-relaxed text-muted-foreground"
-                  id="suggestion-message-hint"
-                >
-                  {t("suggestions.messageHint")}
-                </p>
-                {messageError ? (
+              <form
+                className="flex flex-col gap-4"
+                id="suggestion-form"
+                noValidate
+                onSubmit={handleSubmit}
+              >
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="suggestion-message">
+                    {t("suggestions.messageLabel")}
+                  </Label>
+                  <textarea
+                    aria-describedby={messageDescribedBy}
+                    aria-invalid={messageError ? true : undefined}
+                    className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-base leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30"
+                    disabled={processing}
+                    id="suggestion-message"
+                    maxLength={MESSAGE_MAX_LENGTH}
+                    name="message"
+                    onChange={(event) => setData("message", event.target.value)}
+                    placeholder={t("suggestions.messagePlaceholder")}
+                    ref={messageRef}
+                    rows={5}
+                    value={data.message}
+                  />
                   <p
-                    className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
-                    id="suggestion-message-error"
+                    className="text-xs leading-relaxed text-muted-foreground"
+                    id="suggestion-message-hint"
                   >
-                    <CircleAlert
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0"
-                    />
-                    <span>{messageError}</span>
+                    {t("suggestions.messageHint")}
                   </p>
-                ) : null}
-              </div>
+                  {messageError ? (
+                    <p
+                      className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
+                      id="suggestion-message-error"
+                    >
+                      <CircleAlert
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0"
+                      />
+                      <span>{messageError}</span>
+                    </p>
+                  ) : null}
+                </div>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="suggestion-email">
-                  {t("suggestions.emailLabel")}
-                </Label>
-                <Input
-                  aria-describedby={emailDescribedBy}
-                  aria-invalid={emailError ? true : undefined}
-                  autoComplete="email"
-                  className="h-10 rounded-lg bg-transparent text-base md:text-sm"
-                  disabled={processing}
-                  id="suggestion-email"
-                  name="email"
-                  onChange={(event) => setData("email", event.target.value)}
-                  ref={emailRef}
-                  type="email"
-                  value={data.email}
-                />
-                <p
-                  className="text-xs leading-relaxed text-muted-foreground"
-                  id="suggestion-email-hint"
-                >
-                  {t("suggestions.emailHint")}
-                </p>
-                {emailError ? (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="suggestion-email">
+                    {t("suggestions.emailLabel")}
+                  </Label>
+                  <Input
+                    aria-describedby={emailDescribedBy}
+                    aria-invalid={emailError ? true : undefined}
+                    autoComplete="email"
+                    className="h-10 rounded-lg bg-transparent text-base md:text-sm"
+                    disabled={processing}
+                    id="suggestion-email"
+                    name="email"
+                    onChange={(event) => setData("email", event.target.value)}
+                    ref={emailRef}
+                    type="email"
+                    value={data.email}
+                  />
                   <p
-                    className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
-                    id="suggestion-email-error"
+                    className="text-xs leading-relaxed text-muted-foreground"
+                    id="suggestion-email-hint"
                   >
-                    <CircleAlert
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0"
-                    />
-                    <span>{emailError}</span>
+                    {t("suggestions.emailHint")}
                   </p>
-                ) : null}
-              </div>
-            </form>
+                  {emailError ? (
+                    <p
+                      className="flex items-start gap-1.5 text-sm font-semibold text-destructive"
+                      id="suggestion-email-error"
+                    >
+                      <CircleAlert
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0"
+                      />
+                      <span>{emailError}</span>
+                    </p>
+                  ) : null}
+                </div>
+              </form>
+            </div>
 
             <DialogFooter>
               <Button

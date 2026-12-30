@@ -968,7 +968,7 @@
   "suggestions": {
     "trigger": "Suggérer une amélioration",
     "title": "Suggérer une amélioration",
-    "description": "Dites-nous ce qui pourrait rendre Tilink meilleur. Nous lisons chaque idée.",
+    "description": "Dites-nous ce qui rendrait Tilink meilleur.",
     "messageLabel": "Votre idée",
     "messagePlaceholder": "Qu'aimeriez-vous améliorer ou ajouter\u00a0?",
     "messageHint": "De 10 à 2\u00a0000 caractères.",
@@ -979,7 +979,7 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "successTitle": "Suggestion envoyée",
-    "successMessage": "Merci\u00a0! Nous lisons chaque idée pour améliorer Tilink.",
+    "successMessage": "Merci\u00a0! Nous lisons chaque idée pour Tilink.",
     "errors": {
       "message": "Décrivez votre idée en 10 à 2\u00a0000 caractères.",
       "email": "Saisissez une adresse e-mail valide."

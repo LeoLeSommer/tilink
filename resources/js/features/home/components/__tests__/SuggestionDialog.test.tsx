@@ -75,7 +75,6 @@ describe("SuggestionDialog", () => {
     expect(markup).toContain("10 to 2,000 characters.");
     expect(markup).toContain("Send suggestion");
     expect(markup).toContain("Cancel");
-    expect(markup).toContain("min-h-[18rem]");
     expect(markup).not.toContain('aria-invalid="true"');
     expect(markup).not.toContain("text-destructive");
   });
@@ -122,13 +121,13 @@ describe("SuggestionDialog", () => {
 
     expect(markup).toContain("Suggestion envoyée");
     expect(markup).toContain(
-      "Merci\u00a0! Nous lisons chaque idée pour améliorer Tilink.",
+      "Merci\u00a0! Nous lisons chaque idée pour Tilink.",
     );
     expect(markup).toContain("<svg");
     expect(markup).toContain("Fermer");
     expect(markup.match(/<button\b/g) ?? []).toHaveLength(1);
     expect(markup).not.toContain("<form");
     expect(markup).not.toContain("<textarea");
-    expect(markup).toContain("min-h-[18rem]");
+    expect(markup).toContain("min-h-[23rem]");
   });
 });
