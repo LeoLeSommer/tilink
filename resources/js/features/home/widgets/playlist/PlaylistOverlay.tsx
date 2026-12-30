@@ -8,8 +8,10 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
   type DragStartEvent,
+  type ScreenReaderInstructions,
 } from "@dnd-kit/core";
 import {
   defaultAnimateLayoutChanges,
@@ -21,8 +23,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@inertiajs/react";
 import { cn } from "cn";
-import { GripVertical, Lock, Plus, Trash2 } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { GripVertical, ImagePlus, Lock, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { WidgetOverlayProps } from "@/features/home/widgets/definition";
@@ -59,6 +61,12 @@ import useReducedMotion from "@/shared/hooks/useReducedMotion";
 
 const SORT_DURATION_MS = 220;
 const MOUSE_ACTIVATION_DISTANCE = 6;
+const ARROW_CODES = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+]);
 
 type SortablePlaylistRowProps = {
   id: string;
@@ -136,7 +144,7 @@ function SortablePlaylistRow({
 
       <button
         aria-label={`${t("home.widgets.playlist.pickCover")} — ${title}`}
-        className="size-10 shrink-0 overflow-hidden rounded-lg border border-border bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50"
+        className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-border bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50"
         disabled={locked}
         onClick={onPickCover}
         type="button"
@@ -146,6 +154,12 @@ function SortablePlaylistRow({
           iconClassName="size-4 text-muted-foreground"
           uri={track.cover}
         />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-0 bottom-0 flex size-4 items-center justify-center rounded-tl-md bg-card/90 text-foreground"
+        >
+          <ImagePlus className="size-3" />
+        </span>
       </button>
 
       <div className="col-span-4 col-start-1 row-start-2 min-w-0 sm:col-span-1 sm:col-start-3 sm:row-start-1">
@@ -249,8 +263,80 @@ export default function PlaylistOverlay({
   const reducedMotion = useReducedMotion();
   const itemKeys = playlistTrackKeys(tracks);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const bridgingRef = useRef(false);
   const activeIndex = activeKey === null ? -1 : itemKeys.indexOf(activeKey);
   const activeTrack = activeIndex >= 0 ? (tracks[activeIndex] ?? null) : null;
+
+  useEffect(() => {
+    if (activeKey === null) {
+      return;
+    }
+
+    // Base UI's Dialog popup stops arrow-key propagation for its composite
+    // widgets, which hides them from dnd-kit's document-level KeyboardSensor.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (bridgingRef.current || !ARROW_CODES.has(event.code)) {
+        return;
+      }
+
+      event.preventDefault();
+      bridgingRef.current = true;
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          code: event.code,
+          key: event.key,
+        }),
+      );
+      bridgingRef.current = false;
+    };
+
+    document.addEventListener("keydown", handleKeyDown, true);
+
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
+  }, [activeKey]);
+
+  const nameFor = (id: string | number) => {
+    const index = itemKeys.indexOf(String(id));
+    const track = index >= 0 ? tracks[index] : undefined;
+
+    return track?.title?.trim() || t("home.widgets.playlist.untitled");
+  };
+  const positionFor = (id: string | number) => {
+    const index = itemKeys.indexOf(String(id));
+
+    return index >= 0 ? index + 1 : 1;
+  };
+  const accessibility: {
+    announcements: Announcements;
+    screenReaderInstructions: ScreenReaderInstructions;
+  } = {
+    screenReaderInstructions: {
+      draggable: t("home.widgets.playlist.moveInstructions"),
+    },
+    announcements: {
+      onDragStart: ({ active }) =>
+        t("home.widgets.playlist.dragPickedUp", {
+          name: nameFor(active.id),
+        }),
+      onDragOver: ({ active, over }) =>
+        over
+          ? t("home.widgets.playlist.dragMovedTo", {
+              name: nameFor(active.id),
+              position: positionFor(over.id),
+            })
+          : undefined,
+      onDragEnd: ({ active, over }) =>
+        over
+          ? t("home.widgets.playlist.dragDroppedAt", {
+              name: nameFor(active.id),
+              position: positionFor(over.id),
+            })
+          : t("home.widgets.playlist.dragCancelled"),
+      onDragCancel: () => t("home.widgets.playlist.dragCancelled"),
+    },
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -365,6 +451,7 @@ export default function PlaylistOverlay({
 
   return (
     <DndContext
+      accessibility={accessibility}
       collisionDetection={closestCenter}
       onDragCancel={handleDragCancel}
       onDragEnd={handleDragEnd}

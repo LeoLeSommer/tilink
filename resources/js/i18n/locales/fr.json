@@ -232,9 +232,16 @@
         "errorAnnouncement": "Impossible de lire {{name}}",
         "untitled": "Sans titre",
         "visitorEmpty": "Aucun morceau pour le moment",
+        "moveInstructions": "Pour réordonner un morceau, appuyez sur Espace pour le saisir, utilisez les flèches pour le déplacer, appuyez sur Espace pour le déposer ou sur Échap pour annuler.",
+        "dragPickedUp": "{{name}} saisi. Utilisez les flèches pour déplacer, Espace pour déposer, Échap pour annuler.",
+        "dragMovedTo": "{{name}} déplacé en position {{position}}.",
+        "dragDroppedAt": "{{name}} déposé en position {{position}}.",
+        "dragCancelled": "Déplacement annulé.",
         "freeCapNote": "L’offre gratuite est limitée à 3 morceaux.",
         "done": "Terminé",
-        "trackCount": "{{count}} morceaux"
+        "trackCount": "{{count}} morceaux",
+        "trackCount_one": "{{count}} morceau",
+        "trackCount_other": "{{count}} morceaux"
       }
     },
     "imageCropHint": "Pincez pour zoomer, faites glisser pour recadrer",

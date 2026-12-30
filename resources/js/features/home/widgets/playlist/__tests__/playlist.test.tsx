@@ -177,7 +177,7 @@ describe("playlistModel", () => {
   it("allows the four list sizes and defaults to 4x2", () => {
     expect(playlistModel.sizes).toEqual(["2x2", "2x4", "4x2", "4x4"]);
     expect(playlistModel.defaultSize).toBe("4x2");
-    expect(playlistModel.toolbarWidth).toBe(252);
+    expect(playlistModel.toolbarWidth).toBe(296);
     expect(playlistModel.add).toEqual({
       labelKey: "home.widgets.playlist.addLabel",
       hintKey: "home.widgets.playlist.addHint",
@@ -571,6 +571,16 @@ describe("PlaylistOverlay", () => {
 
     expect(markup).toContain("0 tracks");
     expect(markup).toContain("Pick tracks from your library");
+  });
+
+  it("uses the singular track count for a single track", () => {
+    const markup = renderOverlay(
+      { type: "playlist", tracks: tracks(1) },
+      false,
+    );
+
+    expect(markup).toContain("1 track");
+    expect(markup).not.toContain("1 tracks");
   });
 
   it("disables every row control for a downgraded locked playlist", () => {

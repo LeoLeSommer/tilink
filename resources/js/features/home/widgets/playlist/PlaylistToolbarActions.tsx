@@ -22,7 +22,11 @@ export default function PlaylistToolbarActions({
   return (
     <>
       <Separator className="mx-1 h-6" orientation="vertical" />
-      <div className="flex flex-1 items-center justify-end gap-1">
+      <div
+        className={`flex flex-1 items-center gap-1 ${
+          locked ? "justify-between" : "justify-end"
+        }`}
+      >
         {locked ? (
           <Link
             className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"

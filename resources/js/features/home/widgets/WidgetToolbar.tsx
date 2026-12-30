@@ -57,6 +57,7 @@ export default function WidgetToolbar({
         widget.images.length > GALLERY_FREE_IMAGES) ||
       (widget.type === "playlist" &&
         widget.tracks.length > FREE_PLAYLIST_TRACKS));
+  const hideSizes = locked && widget.type === "playlist";
   const [isUrlEditorOpen, setIsUrlEditorOpen] = useState(
     definition.autoOpenUrlEditor?.(widget, card.size) ?? false,
   );
@@ -76,37 +77,39 @@ export default function WidgetToolbar({
         />
       ) : (
         <>
-          <ToggleGroup
-            className="shrink-0"
-            disabled={locked}
-            onValueChange={(values) => {
-              const [next] = values;
+          {hideSizes ? null : (
+            <ToggleGroup
+              className="shrink-0"
+              disabled={locked}
+              onValueChange={(values) => {
+                const [next] = values;
 
-              if (next) {
-                onResize(next as CardSize);
-              }
-            }}
-            size="sm"
-            value={[card.size]}
-            variant="outline"
-          >
-            {definition.sizes.map((size) => {
-              const sizeLabel = size.replace("x", " × ");
+                if (next) {
+                  onResize(next as CardSize);
+                }
+              }}
+              size="sm"
+              value={[card.size]}
+              variant="outline"
+            >
+              {definition.sizes.map((size) => {
+                const sizeLabel = size.replace("x", " × ");
 
-              return (
-                <ToggleGroupItem
-                  key={size}
-                  aria-label={t("home.widgets.common.setWidgetSize", {
-                    size: sizeLabel,
-                  })}
-                  className="h-8 w-10 px-0 text-xs"
-                  value={size}
-                >
-                  {size.replace("x", "×")}
-                </ToggleGroupItem>
-              );
-            })}
-          </ToggleGroup>
+                return (
+                  <ToggleGroupItem
+                    key={size}
+                    aria-label={t("home.widgets.common.setWidgetSize", {
+                      size: sizeLabel,
+                    })}
+                    className="h-8 w-10 px-0 text-xs"
+                    value={size}
+                  >
+                    {size.replace("x", "×")}
+                  </ToggleGroupItem>
+                );
+              })}
+            </ToggleGroup>
+          )}
 
           {ToolbarActions ? (
             <ToolbarActions

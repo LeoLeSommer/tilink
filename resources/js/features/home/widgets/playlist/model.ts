@@ -42,7 +42,7 @@ export const playlistModel: WidgetModel<PlaylistWidgetData> = {
   type: "playlist",
   sizes: PLAYLIST_CARD_SIZES,
   defaultSize: "4x2",
-  toolbarWidth: 252,
+  toolbarWidth: 296,
   add: {
     labelKey: "home.widgets.playlist.addLabel",
     hintKey: "home.widgets.playlist.addHint",

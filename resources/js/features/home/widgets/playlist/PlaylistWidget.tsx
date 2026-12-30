@@ -265,7 +265,7 @@ export default function PlaylistWidget({
                   className={cn(
                     "relative flex min-h-11 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl px-2 py-1.5 pb-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                     active && "bg-accent/60",
-                    failed && "cursor-not-allowed opacity-60",
+                    failed && "cursor-not-allowed",
                   )}
                   disabled={failed}
                   onClick={() => handleRowClick(index)}
@@ -278,6 +278,7 @@ export default function PlaylistWidget({
                       isPlaying
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-foreground/80",
+                      failed && "text-destructive",
                     )}
                   >
                     {failed ? (

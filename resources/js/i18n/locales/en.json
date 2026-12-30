@@ -232,9 +232,16 @@
         "errorAnnouncement": "Cannot play {{name}}",
         "untitled": "Untitled",
         "visitorEmpty": "No tracks yet",
+        "moveInstructions": "To reorder a track, press Space to pick it up, use the arrow keys to move it, press Space to drop it, or press Escape to cancel.",
+        "dragPickedUp": "Picked up {{name}}. Use the arrow keys to move, Space to drop, Escape to cancel.",
+        "dragMovedTo": "{{name}} moved to position {{position}}.",
+        "dragDroppedAt": "{{name}} dropped at position {{position}}.",
+        "dragCancelled": "Move cancelled.",
         "freeCapNote": "The free plan is limited to 3 tracks.",
         "done": "Done",
-        "trackCount": "{{count}} tracks"
+        "trackCount": "{{count}} tracks",
+        "trackCount_one": "{{count}} track",
+        "trackCount_other": "{{count}} tracks"
       }
     },
     "imageCropHint": "Pinch to zoom, drag to crop",
