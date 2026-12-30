@@ -494,7 +494,7 @@ export default function PlaylistOverlay({
             </span>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1 pb-1">
             {tracks.length === 0 ? (
               <p className="flex min-h-24 items-center justify-center px-3 text-center text-xs text-muted-foreground">
                 {t("home.widgets.playlist.emptyHint")}

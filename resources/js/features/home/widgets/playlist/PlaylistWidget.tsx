@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { CircleAlert, ListMusic, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -46,6 +46,9 @@ export default function PlaylistWidget({
   const activeTrack = tracks[safeIndex];
   const activeUri = activeTrack?.uri ?? "";
   const { url: activeUrl } = useMediaUrl(activeUri);
+  const syncDuration = useCallback((audio: HTMLAudioElement) => {
+    setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+  }, []);
 
   useEffect(() => {
     if (count === 0) {
@@ -64,7 +67,15 @@ export default function PlaylistWidget({
   useEffect(() => {
     setCurrentTime(0);
     setDuration(0);
-  }, [activeUri]);
+
+    const audio = audioRef.current;
+
+    // The SSR <audio> can finish loading metadata before hydration attaches
+    // the media listeners, so seed the duration from the element itself.
+    if (audio && audio.readyState >= 1) {
+      syncDuration(audio);
+    }
+  }, [activeUri, syncDuration]);
 
   useEffect(() => {
     if (!editing) {
@@ -94,9 +105,10 @@ export default function PlaylistWidget({
     }
 
     pendingPlayRef.current = false;
+    syncDuration(audio);
     audio.currentTime = 0;
     void audio.play().catch(() => {});
-  }, [activeIndex, activeUrl, editing]);
+  }, [activeIndex, activeUrl, editing, syncDuration]);
 
   if (count === 0 || !activeTrack) {
     const emptyBody = (
@@ -162,6 +174,7 @@ export default function PlaylistWidget({
     if (index === safeIndex) {
       if (audio.paused || audio.ended) {
         audio.currentTime = 0;
+        syncDuration(audio);
         void audio.play().catch(() => {});
       } else {
         audio.pause();
@@ -208,10 +221,6 @@ export default function PlaylistWidget({
         name: labelFor(activeTrack),
       }),
     );
-  };
-
-  const syncDuration = (audio: HTMLAudioElement) => {
-    setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
   };
 
   return (

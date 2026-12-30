@@ -564,6 +564,7 @@ describe("PlaylistOverlay", () => {
     expect(markup).toContain("lucide-trash-2");
     expect(markup).toContain("lucide-plus");
     expect(markup).toContain("from-primary/15");
+    expect(markup).toContain("min-h-0 flex-1 overflow-y-auto pr-1 pb-1");
   });
 
   it("shows the owner hint when the playlist is empty", () => {
