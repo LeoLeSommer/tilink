@@ -964,5 +964,25 @@
       "title": "No data for this period",
       "description": "Visits, sign-ups and subscriptions will appear here once recorded."
     }
+  },
+  "suggestions": {
+    "trigger": "Suggest an improvement",
+    "title": "Suggest an improvement",
+    "description": "Tell us what could make Tilink better. We read every idea.",
+    "messageLabel": "Your idea",
+    "messagePlaceholder": "What would you like to improve or add?",
+    "messageHint": "10 to 2,000 characters.",
+    "emailLabel": "Your email (optional)",
+    "emailHint": "Only used if we need to follow up on your idea.",
+    "submit": "Send suggestion",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "successTitle": "Suggestion sent",
+    "successMessage": "Thanks! We read every idea to improve Tilink.",
+    "errors": {
+      "message": "Describe your idea in 10 to 2,000 characters.",
+      "email": "Enter a valid email address."
+    }
   }
 }

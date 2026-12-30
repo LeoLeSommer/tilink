@@ -1,0 +1,14 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>New Tilink suggestion</h1>
+    <p>A signed-in user sent an improvement idea from the page editor.</p>
+
+    {% call mail.panel() %}
+        {{ message }}
+    {% endcall %}
+
+    <p><strong>Account email:</strong> {{ account_email }}</p>
+    <p><strong>Reply address:</strong> {{ reply_email }}</p>
+{% endblock %}

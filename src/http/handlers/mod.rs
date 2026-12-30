@@ -12,4 +12,5 @@ pub mod reports;
 pub mod sessions;
 pub mod social;
 pub mod stats;
+pub mod suggestions;
 pub mod support;

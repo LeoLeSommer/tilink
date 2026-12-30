@@ -18,6 +18,15 @@ vi.mock("@inertiajs/react", () => ({
   }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
     <a href={href} {...props} />
   ),
+  useForm: (initial: Record<string, string>) => ({
+    data: initial,
+    setData: vi.fn(),
+    post: vi.fn(),
+    processing: false,
+    errors: {},
+    reset: vi.fn(),
+    clearErrors: vi.fn(),
+  }),
   usePage: () => ({ props: { auth: { user: pageState.user } } }),
   router: { post: vi.fn(), visit: vi.fn(), reload: vi.fn() },
 }));

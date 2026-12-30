@@ -3,7 +3,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     admin, billing, legal, magic_links, media, onboarding, outbound, pages, premium, reports, sessions, social, stats,
-    support,
+    suggestions, support,
 };
 
 pub fn routes(route: &mut Router) {
@@ -22,6 +22,9 @@ pub fn routes(route: &mut Router) {
     route.middleware(laravel::auth::Authenticate).group(|route| {
         route.get("/onboarding/slug", onboarding::create);
         route.post("/onboarding/slug", onboarding::store);
+        route
+            .post("/suggestions", suggestions::store)
+            .middleware(Throttle::per_minute(5));
     });
     route.get("/premium", premium::show);
     route.post("/premium/checkout", billing::checkout);

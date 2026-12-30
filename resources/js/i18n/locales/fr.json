@@ -964,5 +964,25 @@
       "title": "Aucune donnée pour cette période",
       "description": "Les visites, inscriptions et abonnements apparaîtront ici dès qu’ils seront enregistrés."
     }
+  },
+  "suggestions": {
+    "trigger": "Suggérer une amélioration",
+    "title": "Suggérer une amélioration",
+    "description": "Dites-nous ce qui pourrait rendre Tilink meilleur. Nous lisons chaque idée.",
+    "messageLabel": "Votre idée",
+    "messagePlaceholder": "Qu'aimeriez-vous améliorer ou ajouter\u00a0?",
+    "messageHint": "De 10 à 2\u00a0000 caractères.",
+    "emailLabel": "Votre email (optionnel)",
+    "emailHint": "Utilisé uniquement si nous devons revenir vers vous au sujet de votre idée.",
+    "submit": "Envoyer la suggestion",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "successTitle": "Suggestion envoyée",
+    "successMessage": "Merci\u00a0! Nous lisons chaque idée pour améliorer Tilink.",
+    "errors": {
+      "message": "Décrivez votre idée en 10 à 2\u00a0000 caractères.",
+      "email": "Saisissez une adresse e-mail valide."
+    }
   }
 }
