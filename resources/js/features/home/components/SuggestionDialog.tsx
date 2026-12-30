@@ -94,7 +94,9 @@ export default function SuggestionDialog({
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const successCloseRef = useRef<HTMLButtonElement>(null);
+  const visibleRef = useRef(visible);
   const wasVisibleRef = useRef(visible);
+  visibleRef.current = visible;
   const messageError = errors.message ? t(suggestionErrorKey("message")) : null;
   const emailError = errors.email ? t(suggestionErrorKey("email")) : null;
 
@@ -143,6 +145,12 @@ export default function SuggestionDialog({
       preserveScroll: true,
       preserveState: true,
       onSuccess: () => {
+        if (!visibleRef.current) {
+          setData({ message: "", email: "" });
+          clearErrors();
+          return;
+        }
+
         setSuccessMinHeight(contentRef.current?.offsetHeight ?? null);
         setSuccessFooterMinHeight(formFooterRef.current?.offsetHeight ?? null);
         setSent(true);
@@ -214,7 +222,7 @@ export default function SuggestionDialog({
                   <textarea
                     aria-describedby={messageDescribedBy}
                     aria-invalid={messageError ? true : undefined}
-                    className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-base leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30"
+                    className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 text-base leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
                     disabled={processing}
                     id="suggestion-message"
                     maxLength={MESSAGE_MAX_LENGTH}
