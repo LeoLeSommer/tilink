@@ -207,6 +207,34 @@
         "error": "Ce morceau ne peut pas être lu",
         "untitled": "Sans titre",
         "visitorEmpty": "Aucune musique pour le moment"
+      },
+      "playlist": {
+        "addLabel": "Playlist",
+        "addHint": "Une liste de morceaux",
+        "empty": "Ajouter une playlist",
+        "emptyHint": "Choisissez des morceaux dans votre bibliothèque",
+        "addTracks": "Ajouter des morceaux",
+        "editPlaylist": "Modifier la playlist",
+        "editorTitle": "Morceaux de la playlist",
+        "editorDescription": "Ajoutez, supprimez et réordonnez les morceaux",
+        "removeTrack": "Supprimer le morceau",
+        "dragTrack": "Glisser pour réordonner",
+        "titleLabel": "Titre",
+        "titlePlaceholder": "Titre (facultatif)",
+        "artistLabel": "Artiste",
+        "artistPlaceholder": "Artiste (facultatif)",
+        "coverLabel": "Pochette",
+        "pickCover": "Choisir une pochette",
+        "removeCover": "Retirer la pochette",
+        "play": "Lire {{name}}",
+        "pause": "Mettre en pause {{name}}",
+        "error": "Ce morceau ne peut pas être lu",
+        "errorAnnouncement": "Impossible de lire {{name}}",
+        "untitled": "Sans titre",
+        "visitorEmpty": "Aucun morceau pour le moment",
+        "freeCapNote": "L’offre gratuite est limitée à 3 morceaux.",
+        "done": "Terminé",
+        "trackCount": "{{count}} morceaux"
       }
     },
     "imageCropHint": "Pincez pour zoomer, faites glisser pour recadrer",
@@ -447,7 +475,7 @@
   "premium": {
     "title": "Premium",
     "badge": "Tilink Premium",
-    "pitch": "Débloque des thèmes exclusifs, des fonds d'écran, la vidéo, une galerie plus grande et les statistiques de ton profil.",
+    "pitch": "Débloque des thèmes exclusifs, des fonds d'écran, la vidéo, la playlist, une galerie plus grande et les statistiques de ton profil.",
     "offers": {
       "monthly": "Mensuel",
       "annual": "Annuel",
@@ -475,6 +503,7 @@
       "wallpapers": "Fonds d'écran",
       "video": "Vidéo uploadée",
       "gallery": "Galerie jusqu'à 24 photos",
+      "playlist": "Playlist jusqu’à 20 morceaux",
       "stats": "Statistiques (vues, clics, provenance, pays)",
       "badge": "Badge « Fait avec Tilink » retiré"
     },

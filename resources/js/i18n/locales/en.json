@@ -207,6 +207,34 @@
         "error": "This track cannot be played",
         "untitled": "Untitled",
         "visitorEmpty": "No music yet"
+      },
+      "playlist": {
+        "addLabel": "Playlist",
+        "addHint": "A list of tracks",
+        "empty": "Add a playlist",
+        "emptyHint": "Pick tracks from your library",
+        "addTracks": "Add tracks",
+        "editPlaylist": "Edit playlist",
+        "editorTitle": "Playlist tracks",
+        "editorDescription": "Add, remove and reorder tracks",
+        "removeTrack": "Remove track",
+        "dragTrack": "Drag to reorder",
+        "titleLabel": "Title",
+        "titlePlaceholder": "Title (optional)",
+        "artistLabel": "Artist",
+        "artistPlaceholder": "Artist (optional)",
+        "coverLabel": "Cover",
+        "pickCover": "Choose a cover",
+        "removeCover": "Remove cover",
+        "play": "Play {{name}}",
+        "pause": "Pause {{name}}",
+        "error": "This track cannot be played",
+        "errorAnnouncement": "Cannot play {{name}}",
+        "untitled": "Untitled",
+        "visitorEmpty": "No tracks yet",
+        "freeCapNote": "The free plan is limited to 3 tracks.",
+        "done": "Done",
+        "trackCount": "{{count}} tracks"
       }
     },
     "imageCropHint": "Pinch to zoom, drag to crop",
@@ -447,7 +475,7 @@
   "premium": {
     "title": "Premium",
     "badge": "Tilink Premium",
-    "pitch": "Unlock exclusive themes, wallpapers, video, a larger gallery and visitor statistics for your Tilink page.",
+    "pitch": "Unlock exclusive themes, wallpapers, video, longer playlists, a larger gallery and visitor statistics for your Tilink page.",
     "offers": {
       "monthly": "Monthly",
       "annual": "Yearly",
@@ -475,6 +503,7 @@
       "wallpapers": "Wallpapers",
       "video": "Uploaded video",
       "gallery": "Gallery with up to 24 photos",
+      "playlist": "Playlist up to 20 tracks",
       "stats": "Statistics (views, clicks, referrers, countries)",
       "badge": "\"Made with Tilink\" badge removed"
     },

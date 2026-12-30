@@ -84,6 +84,10 @@ describe("PremiumContent", () => {
     expect(text).toContain("Fonds d'écran");
     expect(text).toContain("Vidéo uploadée");
     expect(text).toContain("Galerie jusqu'à 24 photos");
+    expect(text).toContain("Playlist jusqu’à 20 morceaux");
+    expect(text).toContain(
+      "Débloque des thèmes exclusifs, des fonds d'écran, la vidéo, la playlist, une galerie plus grande et les statistiques de ton profil.",
+    );
     expect(text).toContain("Statistiques (vues, clics, provenance, pays)");
     expect(text).toContain("Badge « Fait avec Tilink » retiré");
     expect(text).not.toContain("Gérer mon abonnement");
@@ -97,6 +101,9 @@ describe("PremiumContent", () => {
     expect(text).toContain("€54/year");
     expect(text).toContain("Start 14-day trial — €6/month");
     expect(text).toContain("14-day free trial, credit card required");
+    expect(text).toContain("Unlock exclusive themes");
+    expect(text).toContain("longer playlists");
+    expect(text).toContain("Playlist up to 20 tracks");
     expect(text).toContain("FONDATEUR");
     expect(markup).toContain('href="/login"');
   });

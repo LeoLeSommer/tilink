@@ -10,6 +10,7 @@ import type {
 } from "@/features/home/helpers/gridLayout";
 import { getWidgetDefinition } from "@/features/home/widgets/definitions";
 import { GALLERY_FREE_IMAGES } from "@/features/home/widgets/gallery/carousel";
+import { FREE_PLAYLIST_TRACKS } from "@/features/home/widgets/playlist/playlist";
 import type { HomeWidget } from "@/features/home/widgets/types";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
@@ -53,7 +54,9 @@ export default function WidgetToolbar({
     !premium &&
     (widget.type === "video" ||
       (widget.type === "gallery" &&
-        widget.images.length > GALLERY_FREE_IMAGES));
+        widget.images.length > GALLERY_FREE_IMAGES) ||
+      (widget.type === "playlist" &&
+        widget.tracks.length > FREE_PLAYLIST_TRACKS));
   const [isUrlEditorOpen, setIsUrlEditorOpen] = useState(
     definition.autoOpenUrlEditor?.(widget, card.size) ?? false,
   );
