@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Copy,
   LogOut,
+  MessageSquarePlus,
   Monitor,
   Moon,
   Palette,
@@ -21,6 +22,7 @@ import { useTranslation } from "react-i18next";
 
 import PremiumPreviewBanner from "@/features/home/components/PremiumPreviewBanner";
 import StatsPanel from "@/features/home/components/StatsPanel";
+import SuggestionDialog from "@/features/home/components/SuggestionDialog";
 import WallpaperPicker from "@/features/home/components/WallpaperPicker";
 import { GRID_BREAKPOINT } from "@/features/home/helpers/gridLayout";
 import ButtonGroup from "@/shared/components/ButtonGroup";
@@ -94,14 +96,17 @@ export default function SettingsPanel({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryMounted, setGalleryMounted] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [suggestionOpen, setSuggestionOpen] = useState(false);
   const copyTimer = useRef<number | null>(null);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const changeThemeRef = useRef<HTMLButtonElement>(null);
+  const suggestionTriggerRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(open);
   const wasGalleryOpenRef = useRef(galleryOpen);
+  const wasSuggestionOpenRef = useRef(suggestionOpen);
 
   useEffect(
     () => () => {
@@ -117,6 +122,7 @@ export default function SettingsPanel({
       preloadThemeUis();
     } else {
       setGalleryOpen(false);
+      setSuggestionOpen(false);
       clearPreview();
     }
   }, [clearPreview, open]);
@@ -155,7 +161,15 @@ export default function SettingsPanel({
   }, [editing, isCompact, open]);
 
   useEffect(() => {
-    if (!open || !isCompact) {
+    if (wasSuggestionOpenRef.current && !suggestionOpen) {
+      suggestionTriggerRef.current?.focus();
+    }
+
+    wasSuggestionOpenRef.current = suggestionOpen;
+  }, [suggestionOpen]);
+
+  useEffect(() => {
+    if (!open || !isCompact || suggestionOpen) {
       return;
     }
 
@@ -171,7 +185,7 @@ export default function SettingsPanel({
     document.addEventListener("keydown", handleKeyDown);
 
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isCompact, onClosePanel, open]);
+  }, [isCompact, onClosePanel, open, suggestionOpen]);
 
   useEffect(() => {
     if (!open) {
@@ -631,7 +645,23 @@ export default function SettingsPanel({
                 >
                   {t("support.links.contact")}
                 </Link>
+                <Button
+                  className="min-h-8 gap-1 px-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  onClick={() => setSuggestionOpen(true)}
+                  ref={suggestionTriggerRef}
+                  size="xs"
+                  type="button"
+                  variant="ghost"
+                >
+                  <MessageSquarePlus aria-hidden="true" className="size-3.5" />
+                  {t("suggestions.trigger")}
+                </Button>
               </nav>
+
+              <SuggestionDialog
+                onClose={() => setSuggestionOpen(false)}
+                visible={suggestionOpen}
+              />
             </footer>
           ) : null}
         </aside>

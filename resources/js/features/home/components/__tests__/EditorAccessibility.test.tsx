@@ -19,6 +19,15 @@ vi.mock("@inertiajs/react", () => ({
       {children}
     </a>
   ),
+  useForm: (initial: Record<string, string>) => ({
+    data: initial,
+    setData: vi.fn(),
+    post: vi.fn(),
+    processing: false,
+    errors: {},
+    reset: vi.fn(),
+    clearErrors: vi.fn(),
+  }),
   usePage: () => ({
     props: {
       auth: { user: pageState.user },

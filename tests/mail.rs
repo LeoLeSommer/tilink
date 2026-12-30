@@ -41,6 +41,31 @@ async fn the_sign_in_mail_leads_with_the_code_and_keeps_the_link(_app: Applicati
     Ok(())
 }
 
+#[laravel::test]
+async fn the_suggestion_notification_renders_the_message_and_both_addresses(_app: Application) -> laravel::Result<()> {
+    let email = mail::render(app::mail::SuggestionReceived {
+        message: "Add a dark mode <script>alert(1)</script>".into(),
+        account_email: "taylor@example.com".into(),
+        reply_email: "reply@example.com".into(),
+    })?;
+
+    assert_eq!(email.subject(), "New Tilink suggestion");
+
+    let html = email.html().expect("the mail has an HTML body");
+    assert!(html.contains("Add a dark mode"));
+    assert!(html.contains("taylor@example.com"));
+    assert!(html.contains("reply@example.com"));
+    assert!(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
+    assert!(!html.contains("<script>alert(1)</script>"));
+
+    let text = email.text().expect("the mail has a plain-text body");
+    assert!(text.contains("Add a dark mode"));
+    assert!(text.contains("taylor@example.com"));
+    assert!(text.contains("reply@example.com"));
+
+    Ok(())
+}
+
 #[laravel::test(app = app_with_brevo)]
 async fn brevo_sends_the_email_through_its_api(_app: Application) -> laravel::Result<()> {
     let http = client::fake().with(

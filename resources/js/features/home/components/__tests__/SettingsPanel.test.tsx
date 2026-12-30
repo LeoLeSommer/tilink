@@ -1,8 +1,15 @@
 import type { AnchorHTMLAttributes } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const pageState = vi.hoisted(() => ({ premium: false }));
+const pageState = vi.hoisted(() => ({
+  premium: false,
+  user: { id: 1, email: "owner@example.com", name: "Owner" } as {
+    id: number;
+    email: string;
+    name: string;
+  } | null,
+}));
 const viewportState = vi.hoisted(() => ({ width: 1024 }));
 
 vi.mock("@/shared/hooks/useViewportWidth", () => ({
@@ -16,10 +23,19 @@ vi.mock("@inertiajs/react", () => ({
   }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
     <a href={href} {...props} />
   ),
+  useForm: (initial: Record<string, string>) => ({
+    data: initial,
+    setData: vi.fn(),
+    post: vi.fn(),
+    processing: false,
+    errors: {},
+    reset: vi.fn(),
+    clearErrors: vi.fn(),
+  }),
   usePage: () => ({
     props: {
       auth: {
-        user: { id: 1, email: "owner@example.com", name: "Owner" },
+        user: pageState.user,
       },
       mediaBaseUrl: "",
       pageUrl: "https://tilink.test/hello",
@@ -43,6 +59,10 @@ const pageDocument: PageDocument = {
   layouts: { mobile: [], desktop: [] },
   widgets: {},
 };
+
+beforeEach(() => {
+  pageState.user = { id: 1, email: "owner@example.com", name: "Owner" };
+});
 
 function render(
   locale: "en" | "fr" = "en",
@@ -215,6 +235,37 @@ describe("SettingsPanel", () => {
     expect(scroll).not.toContain('href="/legal/notice"');
     expect(scroll).not.toContain('href="/faq"');
     expect(scroll).not.toContain('href="/contact"');
+  });
+
+  it("renders the suggestion trigger in the account footer only when signed in", () => {
+    const markup = render("en");
+    const footer = markup.slice(
+      markup.indexOf("<footer"),
+      markup.indexOf("</footer>"),
+    );
+
+    expect(footer).toContain("Suggest an improvement");
+    expect(footer).toContain("lucide-message-square-plus");
+    expect(footer).toContain("min-h-8");
+    const triggerIndex = footer.indexOf("Suggest an improvement");
+    const buttonOpen = footer.lastIndexOf("<button", triggerIndex);
+    expect(buttonOpen).toBeGreaterThan(-1);
+    const buttonTag = footer.slice(
+      buttonOpen,
+      footer.indexOf(">", buttonOpen) + 1,
+    );
+    expect(buttonTag).toContain('type="button"');
+
+    const frenchFooter = render("fr");
+    expect(frenchFooter).toContain("Suggérer une amélioration");
+
+    const scroll = scrollContainer(markup);
+    expect(scroll).not.toContain("Suggest an improvement");
+
+    pageState.user = null;
+    const signedOut = render("en");
+    expect(signedOut).not.toContain("<footer");
+    expect(signedOut).not.toContain("Suggest an improvement");
   });
 
   it("renders the continuous hue slider for tintable themes", () => {
