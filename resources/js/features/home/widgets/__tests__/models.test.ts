@@ -27,6 +27,7 @@ describe("WIDGET_MODELS", () => {
       "deezer",
       "apple_music",
       "music",
+      "playlist",
     ]);
   });
 

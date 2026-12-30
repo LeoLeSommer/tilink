@@ -14,6 +14,8 @@ const MAX_ALT: usize = 200;
 const MAX_URL: usize = 2_048;
 const MAX_GALLERY_IMAGES: usize = 24;
 const FREE_GALLERY_IMAGES: usize = 8;
+const PLAYLIST_MAX_TRACKS: usize = 20;
+const FREE_PLAYLIST_TRACKS: usize = 3;
 const CARD_SIZES: &[&str] = &["1x1", "2x2", "2x4", "4x2", "4x4"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, laravel::db::Json)]
@@ -165,6 +167,21 @@ pub enum Widget {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cover: Option<String>,
     },
+    Playlist {
+        tracks: Vec<PlaylistTrack>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaylistTrack {
+    pub uri: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -414,14 +431,21 @@ impl PageDocument {
                     *artist = trim_optional(artist.as_deref());
                     *cover = trim_optional(cover.as_deref());
                 }
+                Widget::Playlist { tracks } => {
+                    for track in tracks {
+                        track.title = trim_optional(track.title.as_deref());
+                        track.artist = trim_optional(track.artist.as_deref());
+                        track.cover = trim_optional(track.cover.as_deref());
+                    }
+                }
                 _ => {}
             }
         }
     }
 
     /// Read-time view for a non-Premium owner; never persisted. Video cards are
-    /// stripped from the widgets and from both layouts, and galleries keep their
-    /// first free-plan images.
+    /// stripped from the widgets and from both layouts, galleries keep their
+    /// first free-plan images and playlists keep their first free-plan tracks.
     pub fn for_plan(&self, premium: bool) -> Self {
         if premium {
             return self.clone();
@@ -439,10 +463,14 @@ impl PageDocument {
         document.widgets.retain(|card_id, _| !hidden.contains(card_id));
 
         for widget in document.widgets.values_mut() {
-            if let Widget::Gallery { images } = widget
-                && images.len() > FREE_GALLERY_IMAGES
-            {
-                images.truncate(FREE_GALLERY_IMAGES);
+            match widget {
+                Widget::Gallery { images } if images.len() > FREE_GALLERY_IMAGES => {
+                    images.truncate(FREE_GALLERY_IMAGES);
+                }
+                Widget::Playlist { tracks } if tracks.len() > FREE_PLAYLIST_TRACKS => {
+                    tracks.truncate(FREE_PLAYLIST_TRACKS);
+                }
+                _ => {}
             }
         }
 
@@ -684,6 +712,40 @@ impl Widget {
 
                 if let Some(cover) = cover {
                     validate_uri(cover, false, &path("cover"), errors);
+                }
+            }
+            Self::Playlist { tracks } => {
+                if !premium && !preserved && tracks.len() > FREE_PLAYLIST_TRACKS {
+                    errors.push(format!(
+                        "{}: free plan allows up to {FREE_PLAYLIST_TRACKS} tracks",
+                        path("tracks")
+                    ));
+                } else if tracks.len() > PLAYLIST_MAX_TRACKS {
+                    errors.push(format!("{}: too many tracks", path("tracks")));
+                }
+
+                for (index, track) in tracks.iter().enumerate() {
+                    validate_uri(&track.uri, false, &path(&format!("tracks.{index}.uri")), errors);
+
+                    if track
+                        .title
+                        .as_deref()
+                        .is_some_and(|title| title.chars().count() > MAX_NAME)
+                    {
+                        errors.push(format!("{}: too long", path(&format!("tracks.{index}.title"))));
+                    }
+
+                    if track
+                        .artist
+                        .as_deref()
+                        .is_some_and(|artist| artist.chars().count() > MAX_NAME)
+                    {
+                        errors.push(format!("{}: too long", path(&format!("tracks.{index}.artist"))));
+                    }
+
+                    if let Some(cover) = &track.cover {
+                        validate_uri(cover, false, &path(&format!("tracks.{index}.cover")), errors);
+                    }
                 }
             }
         }
@@ -1612,5 +1674,276 @@ mod tests {
 
         let rendered = document.for_plan(false);
         assert_eq!(rendered.widgets.get("card-1"), Some(&widget));
+    }
+
+    fn playlist_track(index: usize) -> PlaylistTrack {
+        PlaylistTrack {
+            uri: format!("media:pages/1/track-{index}.mp3"),
+            title: None,
+            artist: None,
+            cover: None,
+        }
+    }
+
+    fn playlist_tracks(count: usize) -> Vec<PlaylistTrack> {
+        (0..count).map(playlist_track).collect()
+    }
+
+    #[test]
+    fn playlist_widgets_round_trip_with_camel_case_keys_and_omitted_optional_fields() {
+        let bare = Widget::Playlist {
+            tracks: vec![PlaylistTrack {
+                uri: "media:pages/1/track.mp3".to_owned(),
+                title: None,
+                artist: None,
+                cover: None,
+            }],
+        };
+        let json = serde_json::to_string(&bare).expect("the widget serializes");
+        assert!(json.contains("\"type\":\"playlist\""));
+        assert!(json.contains("\"tracks\":[{"));
+        assert!(json.contains("\"uri\":\"media:pages/1/track.mp3\""));
+        assert!(!json.contains("\"title\""));
+        assert!(!json.contains("\"artist\""));
+        assert!(!json.contains("\"cover\""));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the widget deserializes");
+        assert_eq!(round_trip, bare);
+
+        let described = Widget::Playlist {
+            tracks: vec![PlaylistTrack {
+                uri: "media:pages/1/track.mp3".to_owned(),
+                title: Some("Night Drive".to_owned()),
+                artist: Some("Nova".to_owned()),
+                cover: Some("media:pages/1/cover.jpg".to_owned()),
+            }],
+        };
+        let json = serde_json::to_string(&described).expect("the widget serializes");
+        assert!(json.contains("\"title\":\"Night Drive\""));
+        assert!(json.contains("\"artist\":\"Nova\""));
+        assert!(json.contains("\"cover\":\"media:pages/1/cover.jpg\""));
+        let round_trip: Widget = serde_json::from_str(&json).expect("the widget deserializes");
+        assert_eq!(round_trip, described);
+
+        let minimal: Widget =
+            serde_json::from_str(r#"{"type":"playlist","tracks":[{"uri":"media:pages/1/track.mp3"}]}"#)
+                .expect("optional fields default to None");
+        assert_eq!(minimal, bare);
+    }
+
+    #[test]
+    fn playlist_widgets_accept_empty_tracks_and_cap_track_counts_by_plan() {
+        let mut document = free_document();
+        document
+            .widgets
+            .insert("card-1".to_owned(), Widget::Playlist { tracks: Vec::new() });
+        assert!(document.validate(false, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: playlist_tracks(3),
+            },
+        );
+        assert!(document.validate(false, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: playlist_tracks(4),
+            },
+        );
+        let errors = document
+            .validate(false, None)
+            .expect_err("free playlists allow 3 tracks");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.tracks: free plan allows up to 3 tracks")
+        );
+        assert!(document.validate(true, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: playlist_tracks(20),
+            },
+        );
+        assert!(document.validate(true, None).is_ok());
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: playlist_tracks(21),
+            },
+        );
+        let errors = document
+            .validate(true, None)
+            .expect_err("playlists allow at most 20 tracks");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.tracks: too many tracks")
+        );
+
+        let mut stored = playlist_tracks(20);
+        stored[0].title = Some("Stored".to_owned());
+        document
+            .widgets
+            .insert("card-1".to_owned(), Widget::Playlist { tracks: stored.clone() });
+        let previous = document.clone();
+        assert!(document.validate(false, Some(&previous)).is_ok());
+
+        stored[0].title = Some("Edited".to_owned());
+        document
+            .widgets
+            .insert("card-1".to_owned(), Widget::Playlist { tracks: stored });
+        let errors = document
+            .validate(false, Some(&previous))
+            .expect_err("a modified oversized free playlist must be rejected");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.tracks: free plan allows up to 3 tracks")
+        );
+    }
+
+    #[test]
+    fn playlist_widgets_reject_invalid_track_uris_and_over_long_text() {
+        let mut document = free_document();
+        let max_text = "é".repeat(MAX_NAME);
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: vec![PlaylistTrack {
+                    uri: "media:pages/1/track.mp3".to_owned(),
+                    title: Some(max_text.clone()),
+                    artist: Some(max_text.clone()),
+                    cover: Some("media:pages/1/cover.png".to_owned()),
+                }],
+            },
+        );
+        assert!(document.validate(false, None).is_ok());
+
+        let too_long = "é".repeat(MAX_NAME + 1);
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: vec![PlaylistTrack {
+                    uri: "media:pages/1/track.mp3".to_owned(),
+                    title: Some(too_long.clone()),
+                    artist: Some(too_long.clone()),
+                    cover: None,
+                }],
+            },
+        );
+        let errors = document.validate(false, None).expect_err("long track text is rejected");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.tracks.0.title: too long")
+        );
+        assert!(
+            errors
+                .iter()
+                .any(|error| error == "widgets.card-1.tracks.0.artist: too long")
+        );
+
+        for uri in ["", "javascript:alert(1)", "media:../secret.mp3"] {
+            document.widgets.insert(
+                "card-1".to_owned(),
+                Widget::Playlist {
+                    tracks: vec![PlaylistTrack {
+                        uri: uri.to_owned(),
+                        title: None,
+                        artist: None,
+                        cover: None,
+                    }],
+                },
+            );
+            let errors = document
+                .validate(false, None)
+                .expect_err("an invalid track uri is rejected");
+            assert!(
+                errors
+                    .iter()
+                    .any(|error| error.starts_with("widgets.card-1.tracks.0.uri")),
+                "{uri} must be rejected: {errors:?}"
+            );
+        }
+
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: vec![PlaylistTrack {
+                    uri: "media:pages/1/track.mp3".to_owned(),
+                    title: None,
+                    artist: None,
+                    cover: Some("media:../secret.jpg".to_owned()),
+                }],
+            },
+        );
+        let errors = document
+            .validate(false, None)
+            .expect_err("an invalid cover is rejected");
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.starts_with("widgets.card-1.tracks.0.cover"))
+        );
+    }
+
+    #[test]
+    fn playlist_text_fields_are_trimmed_and_blank_values_become_absent() {
+        let mut document = free_document();
+        document.widgets.insert(
+            "card-1".to_owned(),
+            Widget::Playlist {
+                tracks: vec![PlaylistTrack {
+                    uri: "media:pages/1/track.mp3".to_owned(),
+                    title: Some("  Night Drive  ".to_owned()),
+                    artist: Some("   ".to_owned()),
+                    cover: Some(" media:pages/1/cover.png ".to_owned()),
+                }],
+            },
+        );
+        document.normalize();
+
+        let widget = document.widgets.get("card-1").expect("the playlist widget stays");
+        assert_eq!(
+            widget,
+            &Widget::Playlist {
+                tracks: vec![PlaylistTrack {
+                    uri: "media:pages/1/track.mp3".to_owned(),
+                    title: Some("Night Drive".to_owned()),
+                    artist: None,
+                    cover: Some("media:pages/1/cover.png".to_owned()),
+                }],
+            }
+        );
+        let serialized = serde_json::to_value(widget).expect("the widget serializes");
+        assert!(serialized["tracks"][0].get("artist").is_none());
+        assert_eq!(serialized["tracks"][0]["title"], "Night Drive");
+    }
+
+    #[test]
+    fn the_plan_fallback_truncates_playlists_and_leaves_music_widgets_untouched() {
+        let mut document = free_document();
+        let tracks = playlist_tracks(5);
+        document
+            .widgets
+            .insert("card-1".to_owned(), Widget::Playlist { tracks: tracks.clone() });
+        let music = music_widget(Some("Night Drive"), Some("Nova"), Some("media:pages/1/cover.png"));
+        document.widgets.insert("card-2".to_owned(), music.clone());
+
+        let rendered = document.for_plan(false);
+        assert_eq!(
+            rendered.widgets.get("card-1"),
+            Some(&Widget::Playlist {
+                tracks: tracks[..3].to_vec(),
+            })
+        );
+        assert_eq!(rendered.widgets.get("card-2"), Some(&music));
+        assert_eq!(document.widgets.get("card-1"), Some(&Widget::Playlist { tracks }));
+        assert_eq!(document.for_plan(true), document);
     }
 }

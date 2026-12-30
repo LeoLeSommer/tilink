@@ -10,6 +10,7 @@ import type {
 } from "@/features/home/helpers/gridLayout";
 import { getWidgetDefinition } from "@/features/home/widgets/definitions";
 import { GALLERY_FREE_IMAGES } from "@/features/home/widgets/gallery/carousel";
+import { FREE_PLAYLIST_TRACKS } from "@/features/home/widgets/playlist/playlist";
 import type { HomeWidget } from "@/features/home/widgets/types";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
@@ -53,7 +54,10 @@ export default function WidgetToolbar({
     !premium &&
     (widget.type === "video" ||
       (widget.type === "gallery" &&
-        widget.images.length > GALLERY_FREE_IMAGES));
+        widget.images.length > GALLERY_FREE_IMAGES) ||
+      (widget.type === "playlist" &&
+        widget.tracks.length > FREE_PLAYLIST_TRACKS));
+  const hideSizes = locked && widget.type === "playlist";
   const [isUrlEditorOpen, setIsUrlEditorOpen] = useState(
     definition.autoOpenUrlEditor?.(widget, card.size) ?? false,
   );
@@ -73,37 +77,39 @@ export default function WidgetToolbar({
         />
       ) : (
         <>
-          <ToggleGroup
-            className="shrink-0"
-            disabled={locked}
-            onValueChange={(values) => {
-              const [next] = values;
+          {hideSizes ? null : (
+            <ToggleGroup
+              className="shrink-0"
+              disabled={locked}
+              onValueChange={(values) => {
+                const [next] = values;
 
-              if (next) {
-                onResize(next as CardSize);
-              }
-            }}
-            size="sm"
-            value={[card.size]}
-            variant="outline"
-          >
-            {definition.sizes.map((size) => {
-              const sizeLabel = size.replace("x", " × ");
+                if (next) {
+                  onResize(next as CardSize);
+                }
+              }}
+              size="sm"
+              value={[card.size]}
+              variant="outline"
+            >
+              {definition.sizes.map((size) => {
+                const sizeLabel = size.replace("x", " × ");
 
-              return (
-                <ToggleGroupItem
-                  key={size}
-                  aria-label={t("home.widgets.common.setWidgetSize", {
-                    size: sizeLabel,
-                  })}
-                  className="h-8 w-10 px-0 text-xs"
-                  value={size}
-                >
-                  {size.replace("x", "×")}
-                </ToggleGroupItem>
-              );
-            })}
-          </ToggleGroup>
+                return (
+                  <ToggleGroupItem
+                    key={size}
+                    aria-label={t("home.widgets.common.setWidgetSize", {
+                      size: sizeLabel,
+                    })}
+                    className="h-8 w-10 px-0 text-xs"
+                    value={size}
+                  >
+                    {size.replace("x", "×")}
+                  </ToggleGroupItem>
+                );
+              })}
+            </ToggleGroup>
+          )}
 
           {ToolbarActions ? (
             <ToolbarActions

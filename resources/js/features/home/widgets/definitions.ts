@@ -7,6 +7,7 @@ import { imageDefinition } from "@/features/home/widgets/image/definition";
 import { linkDefinition } from "@/features/home/widgets/link/definition";
 import { WIDGET_MODEL_ORDER } from "@/features/home/widgets/models";
 import { musicDefinition } from "@/features/home/widgets/music/definition";
+import { playlistDefinition } from "@/features/home/widgets/playlist/definition";
 import { spotifyDefinition } from "@/features/home/widgets/spotify/definition";
 import { textDefinition } from "@/features/home/widgets/text/definition";
 import type {
@@ -33,6 +34,7 @@ const WIDGET_DEFINITIONS: WidgetDefinitionMap = {
   deezer: deezerDefinition,
   apple_music: appleMusicDefinition,
   music: musicDefinition,
+  playlist: playlistDefinition,
 };
 
 export function getWidgetDefinition<T extends HomeWidget>(
@@ -72,6 +74,13 @@ export const WIDGET_GROUPS: readonly WidgetGroup[] = [
   {
     id: "music",
     labelKey: "home.widgets.groups.music",
-    types: ["bandcamp", "spotify", "deezer", "apple_music", "music"],
+    types: [
+      "bandcamp",
+      "spotify",
+      "deezer",
+      "apple_music",
+      "music",
+      "playlist",
+    ],
   },
 ];

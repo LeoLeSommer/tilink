@@ -1,5 +1,5 @@
 use app::models::{Page, Subscription, User};
-use app::pages::document::{GridCard, PageDocument, Widget};
+use app::pages::document::{GridCard, PageDocument, PlaylistTrack, Widget};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
@@ -995,6 +995,171 @@ async fn premium_owners_can_save_twenty_four_image_galleries(app: Application) -
         .json(json!({ "revision": page.revision, "content": content }))
         .await
         .assert_ok();
+
+    Ok(())
+}
+
+fn playlist_tracks(count: usize) -> Vec<PlaylistTrack> {
+    (0..count)
+        .map(|index| PlaylistTrack {
+            uri: format!("media:pages/1/track-{index}.mp3"),
+            title: Some(format!("Track {}", index + 1)),
+            artist: None,
+            cover: None,
+        })
+        .collect()
+}
+
+#[laravel::test]
+async fn free_playlists_are_capped_at_three_tracks_and_preserved_ones_are_accepted(
+    app: Application,
+) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let page = seed_page("hello", Some(owner.id as i64)).await?;
+
+    let mut content = page.content.clone();
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Playlist {
+            tracks: playlist_tracks(3),
+        },
+    );
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": page.revision, "content": content }))
+        .await
+        .assert_ok();
+
+    let updated = Page::find_or_fail(page.id).await?;
+    let mut content = updated.content.clone();
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Playlist {
+            tracks: playlist_tracks(4),
+        },
+    );
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": updated.revision, "content": content }))
+        .await
+        .assert_status(422)
+        .assert_json(json!({
+            "error": "invalid_document",
+            "errors": ["widgets.card-1.tracks: free plan allows up to 3 tracks"],
+        }));
+
+    let mut stored = PageDocument::default();
+    stored.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Playlist {
+            tracks: playlist_tracks(20),
+        },
+    );
+    let other = User::factory().create().await?;
+    let page = create!(Page {
+        slug: "playlist",
+        content: stored,
+        owner_id: Some(other.id as i64),
+    })
+    .await?;
+    let mut content = page.content.clone();
+    content.profile.name = "Taylor".to_owned();
+    app.patch("/playlist")
+        .acting_as(&other)
+        .json(json!({ "revision": page.revision, "content": content }))
+        .await
+        .assert_ok();
+
+    let updated = Page::find_or_fail(page.id).await?;
+    let mut content = updated.content.clone();
+    let mut modified = playlist_tracks(20);
+    modified[0].title = Some("Edited".to_owned());
+    content
+        .widgets
+        .insert("card-1".to_owned(), Widget::Playlist { tracks: modified });
+    app.patch("/playlist")
+        .acting_as(&other)
+        .json(json!({ "revision": updated.revision, "content": content }))
+        .await
+        .assert_status(422);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn premium_owners_can_save_twenty_track_playlists_and_twenty_one_is_rejected(
+    app: Application,
+) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    grant_premium(&owner).await?;
+    let page = seed_page("hello", Some(owner.id as i64)).await?;
+
+    let mut content = page.content.clone();
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Playlist {
+            tracks: playlist_tracks(20),
+        },
+    );
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": page.revision, "content": content }))
+        .await
+        .assert_ok();
+
+    let updated = Page::find_or_fail(page.id).await?;
+    let mut content = updated.content.clone();
+    content.widgets.insert(
+        "card-1".to_owned(),
+        Widget::Playlist {
+            tracks: playlist_tracks(21),
+        },
+    );
+    app.patch("/hello")
+        .acting_as(&owner)
+        .json(json!({ "revision": updated.revision, "content": content }))
+        .await
+        .assert_status(422)
+        .assert_json(json!({
+            "error": "invalid_document",
+            "errors": ["widgets.card-1.tracks: too many tracks"],
+        }));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn playlist_tracks_fall_back_to_the_free_cap_for_non_premium_owners(app: Application) -> laravel::Result<()> {
+    let tracks = playlist_tracks(20);
+    let owner = User::factory().create().await?;
+    let mut stored = PageDocument::default();
+    stored
+        .widgets
+        .insert("card-1".to_owned(), Widget::Playlist { tracks: tracks.clone() });
+    let page = create!(Page {
+        slug: "hello",
+        content: stored.clone(),
+        owner_id: Some(owner.id as i64),
+    })
+    .await?;
+
+    app.get("/hello")
+        .acting_as(&owner)
+        .await
+        .assert_inertia()
+        .component("Pages/Show")
+        .equals("content.widgets.card-1.tracks", json!(&tracks[..3]));
+
+    let unchanged = Page::find_or_fail(page.id).await?;
+    assert_eq!(unchanged.content, stored);
+
+    grant_premium(&owner).await?;
+    app.get("/hello")
+        .acting_as(&owner)
+        .await
+        .assert_inertia()
+        .component("Pages/Show")
+        .equals("content.widgets.card-1.tracks", json!(tracks));
 
     Ok(())
 }

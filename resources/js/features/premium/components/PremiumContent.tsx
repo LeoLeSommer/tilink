@@ -53,6 +53,7 @@ const BENEFITS = [
   "premium.benefits.wallpapers",
   "premium.benefits.video",
   "premium.benefits.gallery",
+  "premium.benefits.playlist",
   "premium.benefits.stats",
   "premium.benefits.badge",
 ] as const;
