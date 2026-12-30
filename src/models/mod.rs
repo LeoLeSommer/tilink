@@ -1,3 +1,4 @@
+mod abuse_report;
 mod link_click_day;
 mod magic_link_token;
 mod page;
@@ -6,6 +7,7 @@ mod site_visit_day;
 mod subscription;
 mod user;
 
+pub use abuse_report::AbuseReport;
 pub use link_click_day::LinkClickDay;
 pub use magic_link_token::MagicLinkToken;
 pub use page::Page;

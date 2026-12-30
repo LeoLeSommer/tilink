@@ -719,6 +719,7 @@
   },
   "error": {
     "notFound": "Page introuvable",
+    "suspended": "Page indisponible",
     "backHome": "Retour à l'accueil"
   },
   "footer": {
@@ -740,6 +741,39 @@
       "responseTime": "Nous répondons sous deux jours ouvrés.",
       "faqLink": "Consulter la FAQ"
     }
+  },
+  "report": {
+    "metaTitle": "Signaler une page",
+    "metaDescription": "Signaler un contenu inapproprié sur une page Tilink.",
+    "linkLabel": "Signaler cette page",
+    "backToPage": "Retour à la page",
+    "title": "Signaler cette page",
+    "intro": "Dites-nous ce qui ne va pas avec {{page}}. Nous examinons chaque signalement et pouvons suspendre la page si elle enfreint nos règles.",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Choisissez un motif",
+    "reasons": {
+      "illegal": "Contenu illégal",
+      "impersonation": "Usurpation d'identité",
+      "harassment": "Harcèlement ou menaces",
+      "spam": "Spam ou arnaque",
+      "other": "Autre"
+    },
+    "detailsLabel": "Qu'est-ce qui ne va pas\u00a0?",
+    "detailsPlaceholder": "Décrivez le contenu en cause et pourquoi il doit être examiné.",
+    "detailsHint": "Au moins 10 caractères.",
+    "emailLabel": "Votre e-mail (facultatif)",
+    "emailHint": "Utilisé uniquement si nous devons revenir vers vous au sujet de votre signalement.",
+    "emailPlaceholder": "vous@example.com",
+    "submit": "Envoyer le signalement",
+    "submitting": "Envoi…",
+    "errors": {
+      "reason": "Choisissez un motif pour votre signalement.",
+      "details": "Décrivez le problème en 10 à 2\u00a0000 caractères.",
+      "email": "Saisissez une adresse e-mail valide."
+    },
+    "sentTitle": "Signalement reçu",
+    "sentMessage": "Merci. Nous allons examiner cette page et agir si elle enfreint nos règles.",
+    "backHome": "Retour à l'accueil"
   },
   "faq": {
     "title": "Foire aux questions",
@@ -822,7 +856,7 @@
           {
             "id": "report",
             "question": "Comment signaler une page ou un contenu inapproprié ?",
-            "answer": "Il n'y a pas de bouton de signalement sur les pages publiques : écris à {{supportEmail}} (ou passe par la page Contact) en précisant l'adresse exacte de la page concernée, le contenu visé et la raison du signalement. Les pages qui enfreignent les conditions d'utilisation peuvent être suspendues ou supprimées par l'éditeur."
+            "answer": "Sur chaque page publique, le lien «\u00a0Signaler cette page\u00a0» en bas de la page te permet de choisir un motif, décrire le problème et laisser éventuellement ton e-mail. Tu peux aussi écrire à {{supportEmail}} (ou passer par la page Contact). Les pages qui enfreignent les conditions d'utilisation peuvent être suspendues ou supprimées par l'éditeur."
           }
         ]
       }
@@ -839,7 +873,8 @@
     "backHome": "Retour à l’accueil",
     "tabs": {
       "label": "Sections d’administration",
-      "funnel": "Funnel"
+      "funnel": "Funnel",
+      "reports": "Signalements"
     },
     "range": {
       "label": "Période d’analyse",
@@ -874,6 +909,20 @@
       "direct": "Direct / organique",
       "emptyAll": "Aucune source enregistrée pour cette période",
       "emptyList": "Aucune visite, inscription ou conversion par source sur cette période"
+    },
+    "reports": {
+      "metaTitle": "Signalements",
+      "title": "Signalements ouverts",
+      "description": "Chaque signalement concerne une page publique. Suspendre une page la masque à tous les visiteurs et classe tous ses signalements ouverts.",
+      "emptyTitle": "Aucun signalement en attente",
+      "emptyDescription": "Les signalements envoyés depuis les pages publiques apparaîtront ici.",
+      "suspended": "Suspendue",
+      "suspend": "Suspendre la page",
+      "suspendPending": "Suspension…",
+      "dismiss": "Classer sans suite",
+      "dismissPending": "Classement…",
+      "reporterEmail": "E-mail du signalant",
+      "reportedAt": "Signalé le"
     },
     "empty": {
       "title": "Aucune donnée pour cette période",

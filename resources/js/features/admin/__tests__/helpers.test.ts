@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatConversion,
   formatCount,
+  formatReportDate,
   hasAnyFunnelData,
 } from "@/features/admin/helpers";
 import type { FunnelSource, FunnelStep } from "@/features/admin/types";
@@ -61,5 +62,17 @@ describe("admin funnel helpers", () => {
         { source: "", visits: 0, signups: 0, trials: 1, premiums: 0 },
       ]),
     ).toBe(true);
+  });
+
+  it("formats report dates in UTC for both locales and keeps invalid values", () => {
+    const fr = formatReportDate("2026-12-15T12:00:00Z", "fr");
+    const en = formatReportDate("2026-12-15T12:00:00Z", "en");
+
+    expect(fr).toContain("15 décembre 2026");
+    expect(fr).toContain("12:00");
+    expect(fr).toContain("UTC");
+    expect(en).toContain("December 15, 2026");
+    expect(en).toContain("UTC");
+    expect(formatReportDate("not-a-date", "en")).toBe("not-a-date");
   });
 });

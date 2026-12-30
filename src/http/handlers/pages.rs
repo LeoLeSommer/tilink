@@ -98,6 +98,11 @@ pub async fn show(Params(raw_slug): Params<String>, request: Request) -> laravel
     let page = PageRecord::first_where(PageRecord::slug.eq(&slug))
         .await?
         .or_abort(404)?;
+
+    if page.suspended_at.is_some() {
+        return Err(laravel::abort(451));
+    }
+
     let viewer: Option<User> = request.user().await?;
     let is_owner = page
         .owner_id
@@ -186,6 +191,11 @@ pub async fn update(Params(raw_slug): Params<String>, request: Request) -> larav
     let page = PageRecord::first_where(PageRecord::slug.eq(&slug))
         .await?
         .or_abort(404)?;
+
+    if page.suspended_at.is_some() {
+        return Ok(Json(json!({ "error": "suspended" })).with_status(451));
+    }
+
     let Some(user): Option<User> = request.user().await? else {
         return Ok(Json(json!({ "error": "unauthenticated" })).with_status(401));
     };

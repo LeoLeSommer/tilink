@@ -34,4 +34,23 @@ describe("Error page", () => {
     expect(markup).toContain("Server Error");
     expect(markup.match(/<h1\b/g) ?? []).toHaveLength(1);
   });
+
+  it("localizes the suspended page status as 451", () => {
+    const en = renderToStaticMarkup(
+      <ErrorPage
+        error={{ status: 451, message: "Unavailable For Legal Reasons" }}
+      />,
+    );
+    const fr = renderToStaticMarkup(
+      <ErrorPage
+        error={{ status: 451, message: "Unavailable For Legal Reasons" }}
+        locale="fr"
+      />,
+    );
+
+    expect(en).toContain(">451<");
+    expect(en).toContain("Page unavailable");
+    expect(en).not.toContain("Unavailable For Legal Reasons");
+    expect(fr).toContain("Page indisponible");
+  });
 });
