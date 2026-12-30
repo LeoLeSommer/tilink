@@ -33,10 +33,12 @@ export type SuggestionDialogProps = {
 
 export function SuggestionSuccess({
   closeButtonRef,
+  footerMinHeight,
   minHeight,
   onClose,
 }: {
   closeButtonRef?: Ref<HTMLButtonElement>;
+  footerMinHeight?: number | null;
   minHeight?: number | null;
   onClose: () => void;
 }) {
@@ -61,7 +63,10 @@ export function SuggestionSuccess({
         </div>
       </div>
 
-      <DialogFooter>
+      <DialogFooter
+        className="justify-center sm:justify-end"
+        style={footerMinHeight ? { minHeight: footerMinHeight } : undefined}
+      >
         <Button onClick={onClose} ref={closeButtonRef} type="button">
           {t("suggestions.close")}
         </Button>
@@ -81,7 +86,11 @@ export default function SuggestionDialog({
   });
   const [sent, setSent] = useState(false);
   const [successMinHeight, setSuccessMinHeight] = useState<number | null>(null);
+  const [successFooterMinHeight, setSuccessFooterMinHeight] = useState<
+    number | null
+  >(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const formFooterRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const successCloseRef = useRef<HTMLButtonElement>(null);
@@ -96,9 +105,22 @@ export default function SuggestionDialog({
   }, [sent]);
 
   useEffect(() => {
+    if (processing) {
+      return;
+    }
+
+    if (errors.message) {
+      messageRef.current?.focus();
+    } else if (errors.email) {
+      emailRef.current?.focus();
+    }
+  }, [errors, processing]);
+
+  useEffect(() => {
     if (wasVisibleRef.current && !visible) {
       setSent(false);
       setSuccessMinHeight(null);
+      setSuccessFooterMinHeight(null);
       setData({ message: "", email: "" });
       clearErrors();
     }
@@ -109,6 +131,7 @@ export default function SuggestionDialog({
   const handleClose = () => {
     setSent(false);
     setSuccessMinHeight(null);
+    setSuccessFooterMinHeight(null);
     setData({ message: "", email: "" });
     clearErrors();
     onClose();
@@ -121,14 +144,8 @@ export default function SuggestionDialog({
       preserveState: true,
       onSuccess: () => {
         setSuccessMinHeight(contentRef.current?.offsetHeight ?? null);
+        setSuccessFooterMinHeight(formFooterRef.current?.offsetHeight ?? null);
         setSent(true);
-      },
-      onError: (formErrors) => {
-        if (formErrors.message) {
-          messageRef.current?.focus();
-        } else if (formErrors.email) {
-          emailRef.current?.focus();
-        }
       },
     });
   };
@@ -170,6 +187,7 @@ export default function SuggestionDialog({
         {sent ? (
           <SuggestionSuccess
             closeButtonRef={successCloseRef}
+            footerMinHeight={successFooterMinHeight}
             minHeight={successMinHeight}
             onClose={handleClose}
           />
@@ -266,7 +284,7 @@ export default function SuggestionDialog({
               </form>
             </div>
 
-            <DialogFooter>
+            <DialogFooter ref={formFooterRef}>
               <Button
                 disabled={processing}
                 onClick={handleClose}
