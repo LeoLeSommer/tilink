@@ -293,12 +293,7 @@ export default function SuggestionDialog({
             </div>
 
             <DialogFooter ref={formFooterRef}>
-              <Button
-                disabled={processing}
-                onClick={handleClose}
-                type="button"
-                variant="outline"
-              >
+              <Button onClick={handleClose} type="button" variant="outline">
                 {t("suggestions.cancel")}
               </Button>
               <Button
