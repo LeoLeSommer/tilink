@@ -6,15 +6,16 @@ pub const RESERVED_SLUGS: &[&str] = &[
     "assets",
     "build",
     "contact",
-    "favicon.ico",
+    "faviconico",
+    "faviconpng",
     "faq",
     "login",
     "media",
     "premium",
     "register",
     "report",
-    "robots.txt",
-    "sitemap.xml",
+    "robotstxt",
+    "sitemapxml",
     "storage",
     "up",
     "_inertia",
@@ -83,5 +84,13 @@ mod tests {
     fn rejects_invalid_slugs() {
         assert_eq!(normalize("--"), None);
         assert_eq!(normalize(&"a".repeat(65)), None);
+    }
+
+    #[test]
+    fn rejects_slugified_seo_paths() {
+        assert_eq!(normalize("robotstxt"), None);
+        assert_eq!(normalize("sitemapxml"), None);
+        assert_eq!(normalize("faviconico"), None);
+        assert_eq!(normalize("faviconpng"), None);
     }
 }

@@ -2,12 +2,16 @@ use laravel::http::middleware::{LimitUploads, PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin, billing, legal, magic_links, media, onboarding, outbound, pages, premium, reports, sessions, social, stats,
-    suggestions, support,
+    admin, billing, legal, magic_links, media, onboarding, outbound, pages, premium, reports, seo, sessions, social,
+    stats, suggestions, support,
 };
 
 pub fn routes(route: &mut Router) {
     route.get("/", pages::home);
+    route.get("/robots.txt", seo::robots);
+    route.get("/sitemap.xml", seo::sitemap);
+    route.get("/favicon.ico", seo::favicon_ico);
+    route.get("/favicon.png", seo::favicon_png);
     route.get("/login", sessions::create);
     route.post("/login", magic_links::store);
     route
