@@ -9,6 +9,7 @@ pub mod outbound;
 pub mod pages;
 pub mod premium;
 pub mod reports;
+pub mod seo;
 pub mod sessions;
 pub mod social;
 pub mod stats;
