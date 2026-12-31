@@ -1,6 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+  MessageSquarePlus,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,10 +22,14 @@ export type WidgetCatalogListProps = {
   disabled?: boolean;
   initialGroupId?: string;
   onSelect: (type: WidgetType) => void;
+  onSuggest?: () => void;
 };
 
 const ITEM_CLASSNAME =
   "flex w-full items-center gap-3 rounded-xl p-3 text-left transition hover:bg-accent active:bg-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:bg-transparent";
+
+const SUGGEST_CLASSNAME =
+  "mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none";
 
 const LOCKED_SELECTED_CLASSNAME =
   "relative z-10 bg-accent ring-1 ring-primary/40";
@@ -108,6 +117,7 @@ export default function WidgetCatalogList({
   disabled,
   initialGroupId,
   onSelect,
+  onSuggest,
 }: WidgetCatalogListProps) {
   const { t } = useTranslation();
   const premium = usePremium();
@@ -154,6 +164,14 @@ export default function WidgetCatalogList({
     });
   }
 
+  const suggestPrompt =
+    onSuggest && !disabled ? (
+      <button className={SUGGEST_CLASSNAME} onClick={onSuggest} type="button">
+        <MessageSquarePlus aria-hidden="true" className="size-4" />
+        {t("suggestions.widgetPrompt")}
+      </button>
+    ) : null;
+
   if (activeGroup) {
     return (
       <div
@@ -177,6 +195,8 @@ export default function WidgetCatalogList({
         <div className="flex flex-col">{renderGroupWidgets(activeGroup)}</div>
 
         <PremiumFeatureBanner active={bannerActive} />
+
+        {suggestPrompt}
       </div>
     );
   }
@@ -213,6 +233,8 @@ export default function WidgetCatalogList({
       </div>
 
       <PremiumFeatureBanner active={bannerActive} />
+
+      {suggestPrompt}
     </div>
   );
 }

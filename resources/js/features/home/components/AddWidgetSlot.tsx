@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Rect } from "@/features/home/helpers/gridLayout";
@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
+import SuggestionDialog from "./SuggestionDialog";
 import WidgetCatalogList from "./WidgetCatalogList";
 
 const SLOT_CLASSNAME =
@@ -31,11 +32,21 @@ export default function AddWidgetSlot({
 }: AddWidgetSlotProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [suggestionOpen, setSuggestionOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasSuggestionOpenRef = useRef(suggestionOpen);
   const [placement, setPlacement] = useState<{
     side: "bottom" | "top";
     maxHeight: number | null;
   }>({ side: "bottom", maxHeight: null });
+
+  useEffect(() => {
+    if (wasSuggestionOpenRef.current && !suggestionOpen) {
+      triggerRef.current?.focus();
+    }
+
+    wasSuggestionOpenRef.current = suggestionOpen;
+  }, [suggestionOpen]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen && triggerRef.current) {
@@ -106,10 +117,18 @@ export default function AddWidgetSlot({
                 setOpen(false);
                 onSelect(type);
               }}
+              onSuggest={() => {
+                setOpen(false);
+                setSuggestionOpen(true);
+              }}
             />
           </PopoverContent>
         </Popover>
       )}
+      <SuggestionDialog
+        onClose={() => setSuggestionOpen(false)}
+        visible={suggestionOpen}
+      />
     </div>
   );
 }

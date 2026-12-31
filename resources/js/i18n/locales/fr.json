@@ -967,6 +967,7 @@
   },
   "suggestions": {
     "trigger": "Suggérer une amélioration",
+    "widgetPrompt": "Il manque un widget\u00a0? Suggérez-le",
     "title": "Suggérer une amélioration",
     "description": "Dites-nous ce qui rendrait Tilink meilleur.",
     "messageLabel": "Votre idée",

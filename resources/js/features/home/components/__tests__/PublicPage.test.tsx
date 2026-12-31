@@ -22,6 +22,15 @@ vi.mock("@inertiajs/react", () => ({
       premium: false,
     },
   }),
+  useForm: (initial: Record<string, string>) => ({
+    data: initial,
+    setData: vi.fn(),
+    post: vi.fn(),
+    processing: false,
+    errors: {},
+    reset: vi.fn(),
+    clearErrors: vi.fn(),
+  }),
   router: { post: vi.fn(), visit: vi.fn(), reload: vi.fn() },
 }));
 

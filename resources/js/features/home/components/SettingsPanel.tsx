@@ -610,6 +610,22 @@ export default function SettingsPanel({
                 )}
               </Link>
 
+              <button
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                onClick={() => setSuggestionOpen(true)}
+                ref={suggestionTriggerRef}
+                type="button"
+              >
+                <span className="flex items-center gap-2">
+                  <MessageSquarePlus aria-hidden="true" className="size-4" />
+                  {t("suggestions.trigger")}
+                </span>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="text-muted-foreground"
+                />
+              </button>
+
               <Button
                 className="w-full"
                 onClick={() => router.post("/logout")}
@@ -645,17 +661,6 @@ export default function SettingsPanel({
                 >
                   {t("support.links.contact")}
                 </Link>
-                <Button
-                  className="min-h-8 gap-1 px-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-                  onClick={() => setSuggestionOpen(true)}
-                  ref={suggestionTriggerRef}
-                  size="xs"
-                  type="button"
-                  variant="ghost"
-                >
-                  <MessageSquarePlus aria-hidden="true" className="size-3.5" />
-                  {t("suggestions.trigger")}
-                </Button>
               </nav>
 
               <SuggestionDialog
