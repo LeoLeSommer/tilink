@@ -31,11 +31,13 @@ function render({
   disabled = false,
   initialGroupId,
   locale = "en",
+  onSuggest = false,
   premium = false,
 }: {
   disabled?: boolean;
   initialGroupId?: string;
   locale?: "en" | "fr";
+  onSuggest?: boolean;
   premium?: boolean;
 } = {}): string {
   pageState.premium = premium;
@@ -46,6 +48,7 @@ function render({
         disabled={disabled}
         initialGroupId={initialGroupId}
         onSelect={vi.fn()}
+        onSuggest={onSuggest ? vi.fn() : undefined}
       />
     </Providers>,
   );
@@ -121,6 +124,45 @@ describe("WidgetCatalogList", () => {
     expect(markup).toContain("YouTube");
     expect(markup).not.toContain('href="/premium"');
     expect(markup).not.toContain("lucide-lock");
+  });
+
+  it("renders the suggestion prompt below the catalog only when onSuggest is passed", () => {
+    const markup = render({ onSuggest: true });
+    const promptIndex = markup.indexOf("Missing a widget? Suggest it");
+    expect(promptIndex).toBeGreaterThan(-1);
+    expect(markup).toContain("lucide-message-square-plus");
+
+    const promptOpen = markup.lastIndexOf("<button", promptIndex);
+    expect(promptOpen).toBe(markup.lastIndexOf("<button"));
+    const promptTag = markup.slice(
+      promptOpen,
+      markup.indexOf(">", promptOpen) + 1,
+    );
+    expect(promptTag).toContain('type="button"');
+    expect(promptTag).toContain("min-h-10");
+    expect(promptTag).toContain("w-full");
+    expect(promptTag).toContain("focus-visible:ring-2");
+    expect(markup.indexOf(">Music<")).toBeLessThan(promptIndex);
+
+    expect(render()).not.toContain("Missing a widget? Suggest it");
+    expect(render({ disabled: true, onSuggest: true })).not.toContain(
+      "Missing a widget? Suggest it",
+    );
+
+    expect(render({ locale: "fr", onSuggest: true })).toContain(
+      "Il manque un widget\u00a0? Suggérez-le",
+    );
+  });
+
+  it("renders the suggestion prompt at the bottom of a category group view", () => {
+    const markup = render({ initialGroupId: "video", onSuggest: true });
+    const promptIndex = markup.indexOf("Missing a widget? Suggest it");
+
+    expect(promptIndex).toBeGreaterThan(-1);
+    expect(markup.indexOf("YouTube")).toBeLessThan(promptIndex);
+    expect(markup.lastIndexOf("<button")).toBe(
+      markup.lastIndexOf("<button", promptIndex),
+    );
   });
 });
 

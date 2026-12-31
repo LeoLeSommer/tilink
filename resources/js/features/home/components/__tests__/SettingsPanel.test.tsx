@@ -237,7 +237,7 @@ describe("SettingsPanel", () => {
     expect(scroll).not.toContain('href="/contact"');
   });
 
-  it("renders the suggestion trigger in the account footer only when signed in", () => {
+  it("renders the suggestion trigger as a footer row between Premium and Sign out, outside the legal nav, only when signed in", () => {
     const markup = render("en");
     const footer = markup.slice(
       markup.indexOf("<footer"),
@@ -246,7 +246,6 @@ describe("SettingsPanel", () => {
 
     expect(footer).toContain("Suggest an improvement");
     expect(footer).toContain("lucide-message-square-plus");
-    expect(footer).toContain("min-h-8");
     const triggerIndex = footer.indexOf("Suggest an improvement");
     const buttonOpen = footer.lastIndexOf("<button", triggerIndex);
     expect(buttonOpen).toBeGreaterThan(-1);
@@ -254,7 +253,22 @@ describe("SettingsPanel", () => {
       buttonOpen,
       footer.indexOf(">", buttonOpen) + 1,
     );
+    const button = footer.slice(
+      buttonOpen,
+      footer.indexOf("</button>", buttonOpen),
+    );
     expect(buttonTag).toContain('type="button"');
+    expect(buttonTag).toContain("rounded-lg border border-border px-3 py-2");
+    expect(button).toContain("lucide-chevron-right");
+
+    const premiumIndex = footer.indexOf('href="/premium"');
+    const signOutIndex = footer.indexOf("Sign out");
+    expect(premiumIndex).toBeGreaterThan(-1);
+    expect(triggerIndex).toBeGreaterThan(premiumIndex);
+    expect(triggerIndex).toBeLessThan(signOutIndex);
+
+    const nav = footer.slice(footer.indexOf("<nav"), footer.indexOf("</nav>"));
+    expect(nav).not.toContain("Suggest an improvement");
 
     const frenchFooter = render("fr");
     expect(frenchFooter).toContain("Suggérer une amélioration");

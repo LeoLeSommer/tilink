@@ -18,12 +18,14 @@ export type AddWidgetMenuProps = {
   visible: boolean;
   onClose: () => void;
   onSelect: (type: WidgetType) => void;
+  onSuggest?: () => void;
 };
 
 export default function AddWidgetMenu({
   visible,
   onClose,
   onSelect,
+  onSuggest,
 }: AddWidgetMenuProps) {
   const { t } = useTranslation();
   const restoreTriggerFocus = () => {
@@ -75,6 +77,14 @@ export default function AddWidgetMenu({
               onSelect(type);
               onClose();
             }}
+            onSuggest={
+              onSuggest
+                ? () => {
+                    onSuggest();
+                    onClose();
+                  }
+                : undefined
+            }
           />
         </div>
       </SheetContent>

@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 import AddWidgetMenu from "@/features/home/components/AddWidgetMenu";
 import ProfileAvatarEditor from "@/features/home/components/ProfileAvatarEditor";
 import SettingsPanel, {
   type SettingsPanelProps,
 } from "@/features/home/components/SettingsPanel";
+import SuggestionDialog from "@/features/home/components/SuggestionDialog";
 import type { HomeEditor } from "@/features/home/hooks/useHomeEditor";
 import DeleteWidgetDialog from "@/features/home/widgets/DeleteWidgetDialog";
 import type { HomeWidget } from "@/features/home/widgets/types";
@@ -52,13 +55,33 @@ export default function HomeOverlays({
     overlayCard,
     overlayWidget,
   } = editor;
+  const [suggestionOpen, setSuggestionOpen] = useState(false);
+  const wasSuggestionOpenRef = useRef(suggestionOpen);
+
+  useEffect(() => {
+    if (wasSuggestionOpenRef.current && !suggestionOpen) {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>("[data-add-widget-trigger]")
+          ?.focus();
+      });
+    }
+
+    wasSuggestionOpenRef.current = suggestionOpen;
+  }, [suggestionOpen]);
 
   return (
     <>
       <AddWidgetMenu
         onClose={handleCloseAddMenu}
         onSelect={handleSelectWidget}
+        onSuggest={() => setSuggestionOpen(true)}
         visible={isCompact && isAddMenuOpen}
+      />
+
+      <SuggestionDialog
+        onClose={() => setSuggestionOpen(false)}
+        visible={suggestionOpen}
       />
 
       <DeleteWidgetDialog
