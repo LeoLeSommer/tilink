@@ -42,7 +42,11 @@ pub async fn home(request: Request) -> laravel::Result<Response> {
     };
     let showcase = showcase_pages().await?;
 
-    head::merge(Head::new().description(locale::translate(locale, "meta.defaultDescription")));
+    head::merge(
+        Head::new()
+            .exact_title(locale::translate(locale, "meta.landingTitle"))
+            .description(locale::translate(locale, "meta.landingDescription")),
+    );
 
     Ok(inertia::render(
         "Landing",

@@ -48,26 +48,28 @@ async fn the_home_page_renders_the_landing_page(app: Application) {
 }
 
 #[laravel::test]
-async fn the_home_page_uses_the_bare_app_title(app: Application) {
-    let name = laravel::config().app.name.clone();
-
+async fn the_home_page_uses_the_english_landing_title_and_description(app: Application) {
     app.get("/")
         .await
         .assert_head()
-        .title(&name)
-        .meta("description", "A personalized grid of widgets.");
+        .title("Tilink — Everything in one link.")
+        .meta(
+            "description",
+            "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share.",
+        );
 }
 
 #[laravel::test]
-async fn the_home_page_localizes_its_default_description(app: Application) {
-    let name = laravel::config().app.name.clone();
-
+async fn the_home_page_localizes_its_title_and_description(app: Application) {
     app.get("/")
         .header("accept-language", "fr-FR,fr;q=0.9")
         .await
         .assert_head()
-        .title(&name)
-        .meta("description", "Une grille personnalisée de widgets.");
+        .title("Tilink — Tout tient dans un lien.")
+        .meta(
+            "description",
+            "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager.",
+        );
 }
 
 #[laravel::test]

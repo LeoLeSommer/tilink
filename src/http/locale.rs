@@ -72,6 +72,19 @@ mod tests {
             translate("fr", "meta.defaultDescription"),
             "Une grille personnalisée de widgets."
         );
+        assert_eq!(translate("en", "meta.landingTitle"), "Tilink — Everything in one link.");
+        assert_eq!(
+            translate("fr", "meta.landingTitle"),
+            "Tilink — Tout tient dans un lien."
+        );
+        assert_eq!(
+            translate("en", "meta.landingDescription"),
+            "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share."
+        );
+        assert_eq!(
+            translate("fr", "meta.landingDescription"),
+            "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager."
+        );
     }
 
     #[test]

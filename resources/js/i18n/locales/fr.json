@@ -901,7 +901,9 @@
     "privacyLink": "Politique de confidentialité"
   },
   "meta": {
-    "defaultDescription": "Une grille personnalisée de widgets."
+    "defaultDescription": "Une grille personnalisée de widgets.",
+    "landingTitle": "Tilink — Tout tient dans un lien.",
+    "landingDescription": "Ton profil, tes liens, tes images, ta musique. Une grille à composer, un thème à choisir, un seul lien à partager."
   },
   "admin": {
     "title": "Admin",
