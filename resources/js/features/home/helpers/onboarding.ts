@@ -8,6 +8,7 @@ export type OnboardingState = {
   step: OnboardingStep;
   menuOpen: boolean;
   name: string;
+  description: string;
   touched: boolean;
   submitting: boolean;
   saveError: boolean;
@@ -17,6 +18,7 @@ export const INITIAL_ONBOARDING_STATE: OnboardingState = {
   step: "slot",
   menuOpen: false,
   name: "",
+  description: "",
   touched: false,
   submitting: false,
   saveError: false,
@@ -27,9 +29,14 @@ export type OnboardingAction =
   | { type: "closeMenu" }
   | { type: "selectProfile" }
   | { type: "setName"; name: string }
+  | { type: "setDescription"; description: string }
   | { type: "submitStart" }
   | { type: "submitFailure" }
   | { type: "completed" };
+
+export function trimProfileDescription(description: string): string {
+  return description.replace(/\s+$/, "");
+}
 
 export function validateProfileName(name: string): ProfileNameError | null {
   const trimmed = name.trim();
@@ -75,6 +82,7 @@ export function onboardingReducer(
         ...state,
         step: "profile",
         menuOpen: false,
+        description: "",
         touched: false,
         saveError: false,
       };
@@ -87,6 +95,16 @@ export function onboardingReducer(
         ...state,
         name: action.name,
         touched: true,
+        saveError: false,
+      };
+    case "setDescription":
+      if (state.step !== "profile") {
+        return state;
+      }
+
+      return {
+        ...state,
+        description: action.description,
         saveError: false,
       };
     case "submitStart":

@@ -104,11 +104,13 @@ describe("OnboardingTutorial", () => {
   it("spots the name field with an overlay and a tooltip until a name is entered", () => {
     const markup = render(
       <OnboardingProfileCard
+        description=""
         disabled
         error={null}
         name=""
         onChange={vi.fn()}
         onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
         saveError={false}
         submitting={false}
       />,
@@ -118,14 +120,17 @@ describe("OnboardingTutorial", () => {
     expect(markup).toContain('role="tooltip"');
     expect(markup).toContain("Enter your name to get started");
     expect(markup).toContain('aria-describedby="onboarding-name-tooltip"');
+    expect(markup).toContain("A few words about you");
 
     const typed = render(
       <OnboardingProfileCard
+        description=""
         disabled={false}
         error={null}
         name="Taylor"
         onChange={vi.fn()}
         onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
         saveError={false}
         submitting={false}
       />,
@@ -138,11 +143,13 @@ describe("OnboardingTutorial", () => {
   it("disables confirm while the name is invalid and shows the error", () => {
     const empty = render(
       <OnboardingProfileCard
+        description=""
         disabled
         error="required"
         name="   "
         onChange={vi.fn()}
         onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
         saveError={false}
         submitting={false}
       />,
@@ -154,11 +161,13 @@ describe("OnboardingTutorial", () => {
 
     const tooLong = render(
       <OnboardingProfileCard
+        description=""
         disabled
         error="tooLong"
         name={"a".repeat(201)}
         onChange={vi.fn()}
         onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
         saveError={false}
         submitting={false}
       />,
@@ -170,11 +179,13 @@ describe("OnboardingTutorial", () => {
   it("enables confirm for a valid name", () => {
     const markup = render(
       <OnboardingProfileCard
+        description=""
         disabled={false}
         error={null}
         name="Taylor"
         onChange={vi.fn()}
         onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
         saveError={false}
         submitting={false}
       />,
@@ -183,5 +194,88 @@ describe("OnboardingTutorial", () => {
     expect(markup).toContain('value="Taylor"');
     expect(markup).toContain("Create my profile");
     expect(markup).not.toMatch(/<button[^>]*\sdisabled(?:\s|=|>)/);
+  });
+
+  it("renders an editable bio textarea between the name and confirm", () => {
+    const markup = render(
+      <OnboardingProfileCard
+        description=""
+        disabled
+        error={null}
+        name=""
+        onChange={vi.fn()}
+        onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
+        saveError={false}
+        submitting={false}
+      />,
+    );
+
+    expect(markup).toContain('aria-label="Profile description"');
+    expect(markup).toContain('placeholder="A few words about you"');
+    expect(markup).toMatch(/<textarea[^>]*rows="1"/);
+    expect(markup.indexOf('id="onboarding-name"')).toBeLessThan(
+      markup.indexOf("<textarea"),
+    );
+    expect(markup.indexOf("<textarea")).toBeLessThan(
+      markup.indexOf("Create my profile"),
+    );
+  });
+
+  it("shows the bio value and allows an empty bio", () => {
+    const filled = render(
+      <OnboardingProfileCard
+        description="Music lover &amp; maker"
+        disabled={false}
+        error={null}
+        name="Taylor"
+        onChange={vi.fn()}
+        onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
+        saveError={false}
+        submitting={false}
+      />,
+    );
+
+    expect(filled).toContain("Music lover &amp; maker");
+    expect(filled).toContain("Create my profile");
+    expect(filled).not.toMatch(/<button[^>]*\sdisabled(?:\s|=|>)/);
+
+    const empty = render(
+      <OnboardingProfileCard
+        description=""
+        disabled={false}
+        error={null}
+        name="Taylor"
+        onChange={vi.fn()}
+        onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
+        saveError={false}
+        submitting={false}
+      />,
+    );
+
+    expect(empty).toMatch(/<textarea[^>]*><\/textarea>/);
+    expect(empty).not.toMatch(/<button[^>]*\sdisabled(?:\s|=|>)/);
+  });
+
+  it("renders the French bio label and placeholder", () => {
+    const markup = render(
+      <OnboardingProfileCard
+        description=""
+        disabled
+        error={null}
+        name=""
+        onChange={vi.fn()}
+        onConfirm={vi.fn()}
+        onDescriptionChange={vi.fn()}
+        saveError={false}
+        submitting={false}
+      />,
+      "fr",
+    );
+
+    expect(markup).toContain('aria-label="Description du profil"');
+    expect(markup).toContain('placeholder="Quelques mots sur vous"');
   });
 });
