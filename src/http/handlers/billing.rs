@@ -153,12 +153,23 @@ pub async fn webhook(stripe: Section<Stripe>, request: Request) -> laravel::Resu
     }
     .to_owned();
     let price_id = object["items"]["data"][0]["price"]["id"].as_str().map(str::to_owned);
-    let current_period_end = object["current_period_end"]
+    let current_period_end = object["items"]["data"][0]["current_period_end"]
         .as_i64()
+        .or_else(|| object["current_period_end"].as_i64())
         .and_then(|seconds| Timestamp::from_second(seconds).ok());
     let cancel_at_period_end = object["cancel_at_period_end"].as_bool().unwrap_or(false);
     let stripe_customer_id = object["customer"].as_str().map(str::to_owned);
     let is_active = status == "active";
+
+    let existing = Subscription::first_where(Subscription::user_id.eq(user_id)).await?;
+    let same_subscription = existing
+        .as_ref()
+        .is_some_and(|subscription| subscription.stripe_subscription_id.as_deref() == Some(subscription_id));
+    let activated_at = if same_subscription {
+        existing.and_then(|subscription| subscription.activated_at)
+    } else {
+        None
+    };
 
     let rows = row!([Subscription {
         user_id,
@@ -172,16 +183,23 @@ pub async fn webhook(stripe: Section<Stripe>, request: Request) -> laravel::Resu
     }]);
     Subscription::upsert(
         rows,
-        [Subscription::stripe_subscription_id],
+        [Subscription::user_id],
         (
             Subscription::stripe_customer_id,
+            Subscription::stripe_subscription_id,
             Subscription::status,
             Subscription::interval,
             Subscription::price_id,
             Subscription::current_period_end,
-            Subscription::cancel_at_period_end,
         ),
     )
+    .await?;
+
+    let subscription = Subscription::query().filter(Subscription::user_id.eq(user_id));
+    update!(subscription {
+        cancel_at_period_end,
+        activated_at,
+    })
     .await?;
 
     if is_active {

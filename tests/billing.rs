@@ -85,6 +85,29 @@ fn subscription_event(
     end: i64,
     cancel_at_period_end: bool,
 ) -> String {
+    subscription_payload(
+        event_type,
+        subscription_id,
+        "cus_test",
+        user_id,
+        status,
+        interval,
+        end,
+        cancel_at_period_end,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn subscription_payload(
+    event_type: &str,
+    subscription_id: &str,
+    customer_id: &str,
+    user_id: Option<&str>,
+    status: &str,
+    interval: &str,
+    end: i64,
+    cancel_at_period_end: bool,
+) -> String {
     let metadata = match user_id {
         Some(user_id) => json!({ "user_id": user_id }),
         None => json!({}),
@@ -97,12 +120,35 @@ fn subscription_event(
         "data": {
             "object": {
                 "id": subscription_id,
-                "customer": "cus_test",
+                "customer": customer_id,
                 "status": status,
                 "metadata": metadata,
-                "items": { "data": [{ "price": { "id": format!("price_{interval}"), "recurring": { "interval": recurring } } }] },
-                "current_period_end": end,
+                "items": {
+                    "data": [{
+                        "price": { "id": format!("price_{interval}"), "recurring": { "interval": recurring } },
+                        "current_period_end": end
+                    }]
+                },
                 "cancel_at_period_end": cancel_at_period_end
+            }
+        }
+    })
+    .to_string()
+}
+
+fn legacy_subscription_event(subscription_id: &str, user_id: &str, status: &str, end: i64) -> String {
+    json!({
+        "id": "evt_legacy",
+        "type": "customer.subscription.created",
+        "data": {
+            "object": {
+                "id": subscription_id,
+                "customer": "cus_legacy",
+                "status": status,
+                "metadata": { "user_id": user_id },
+                "items": { "data": [{ "price": { "id": "price_monthly", "recurring": { "interval": "month" } } }] },
+                "current_period_end": end,
+                "cancel_at_period_end": false
             }
         }
     })
@@ -619,6 +665,167 @@ async fn webhook_ignores_unknown_users_and_unrelated_events(app: Application) ->
         .assert_json(json!({ "received": true }));
 
     app.assert_database_count("subscriptions", 0).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = billing_app)]
+async fn webhook_grants_premium_for_a_trialing_subscription_with_an_item_period_end(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let user_id = user.id.to_string();
+    let now = laravel::now().timestamp().as_second();
+    let end = now + 86_400;
+    create!(Page {
+        slug: "lea",
+        content: PageDocument::default(),
+        owner_id: Some(user.id as i64),
+    })
+    .await?;
+
+    let body = subscription_event(
+        "customer.subscription.created",
+        "sub_trial",
+        Some(&user_id),
+        "trialing",
+        "monthly",
+        end,
+        false,
+    );
+    post_webhook(&app, &body, Some(sign(WEBHOOK_SECRET, now, &body)))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "received": true }));
+
+    let row = Subscription::first_where(Subscription::user_id.eq(user.id as i64))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.current_period_end.map(Timestamp::as_second), Some(end));
+    assert!(row.grants_premium());
+    assert!(user.premium().await?);
+
+    app.get("/")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Landing")
+        .equals("premium", json!(true));
+
+    app.get("/lea")
+        .await
+        .assert_inertia()
+        .component("Pages/Show")
+        .equals("branded", json!(false));
+
+    Ok(())
+}
+
+#[laravel::test(app = billing_app)]
+async fn webhook_falls_back_to_the_legacy_top_level_period_end(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let now = laravel::now().timestamp().as_second();
+    let end = now + 86_400;
+    let body = legacy_subscription_event("sub_legacy", &user.id.to_string(), "active", end);
+
+    post_webhook(&app, &body, Some(sign(WEBHOOK_SECRET, now, &body)))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "received": true }));
+
+    let row = Subscription::first_where(Subscription::user_id.eq(user.id as i64))
+        .await?
+        .expect("the subscription row exists");
+    assert_eq!(row.current_period_end.map(Timestamp::as_second), Some(end));
+    assert!(row.grants_premium());
+
+    Ok(())
+}
+
+#[laravel::test(app = billing_app)]
+async fn webhook_replaces_the_users_row_on_a_new_subscription_id(app: Application) -> laravel::Result<()> {
+    app.freeze_second();
+    let user = User::factory().create().await?;
+    let user_id = user.id.to_string();
+    let now = laravel::now().timestamp().as_second();
+
+    let first = subscription_payload(
+        "customer.subscription.created",
+        "sub_first",
+        "cus_first",
+        Some(&user_id),
+        "active",
+        "monthly",
+        now + 86_400,
+        false,
+    );
+    post_webhook(&app, &first, Some(sign(WEBHOOK_SECRET, now, &first)))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "received": true }));
+
+    let row = Subscription::first_where(Subscription::user_id.eq(user.id as i64))
+        .await?
+        .expect("the per-user subscription row exists");
+    assert_eq!(row.stripe_subscription_id.as_deref(), Some("sub_first"));
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(now));
+
+    app.travel(1.hours());
+    let second_second = laravel::now().timestamp().as_second();
+    let second = subscription_payload(
+        "customer.subscription.created",
+        "sub_second",
+        "cus_second",
+        Some(&user_id),
+        "trialing",
+        "annual",
+        second_second + 86_400,
+        true,
+    );
+    post_webhook(&app, &second, Some(sign(WEBHOOK_SECRET, second_second, &second)))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "received": true }));
+
+    app.assert_database_count("subscriptions", 1).await;
+    let row = Subscription::first_where(Subscription::user_id.eq(user.id as i64))
+        .await?
+        .expect("the per-user subscription row exists");
+    assert_eq!(row.stripe_subscription_id.as_deref(), Some("sub_second"));
+    assert_eq!(row.stripe_customer_id.as_deref(), Some("cus_second"));
+    assert_eq!(row.status, "trialing");
+    assert_eq!(row.interval, "annual");
+    assert_eq!(row.price_id.as_deref(), Some("price_annual"));
+    assert_eq!(
+        row.current_period_end.map(Timestamp::as_second),
+        Some(second_second + 86_400)
+    );
+    assert!(row.cancel_at_period_end);
+    assert_eq!(row.activated_at.map(Timestamp::as_second), None);
+
+    app.travel(1.hours());
+    let active_second = laravel::now().timestamp().as_second();
+    let active = subscription_payload(
+        "customer.subscription.updated",
+        "sub_second",
+        "cus_second",
+        Some(&user_id),
+        "active",
+        "annual",
+        active_second + 2_592_000,
+        false,
+    );
+    post_webhook(&app, &active, Some(sign(WEBHOOK_SECRET, active_second, &active)))
+        .await
+        .assert_ok()
+        .assert_json(json!({ "received": true }));
+
+    app.assert_database_count("subscriptions", 1).await;
+    let row = Subscription::first_where(Subscription::user_id.eq(user.id as i64))
+        .await?
+        .expect("the per-user subscription row exists");
+    assert_eq!(row.stripe_subscription_id.as_deref(), Some("sub_second"));
+    assert_eq!(row.activated_at.map(Timestamp::as_second), Some(active_second));
 
     Ok(())
 }
