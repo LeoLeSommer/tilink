@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { Plus, UserRound } from "lucide-react";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -349,7 +350,10 @@ export function OnboardingProfileCard({
           ) : null}
           <form
             aria-busy={submitting}
-            className="relative flex flex-1 flex-col items-center justify-center gap-5 px-6"
+            className={cn(
+              "relative flex flex-1 flex-col items-center justify-center gap-5 px-6",
+              (errorMessage !== null || saveError) && "pb-11",
+            )}
             onSubmit={(event) => {
               event.preventDefault();
               onConfirm();

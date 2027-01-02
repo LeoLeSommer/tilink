@@ -157,6 +157,7 @@ describe("OnboardingTutorial", () => {
 
     expect(empty).toContain('data-onboarding="profile-card"');
     expect(empty).toContain("Enter your name to continue.");
+    expect(empty).toContain("pb-11");
     expect(empty).toMatch(/<button[^>]*\sdisabled(?:\s|=|>)/);
 
     const tooLong = render(
@@ -193,6 +194,7 @@ describe("OnboardingTutorial", () => {
 
     expect(markup).toContain('value="Taylor"');
     expect(markup).toContain("Create my profile");
+    expect(markup).not.toContain("pb-11");
     expect(markup).not.toMatch(/<button[^>]*\sdisabled(?:\s|=|>)/);
   });
 
