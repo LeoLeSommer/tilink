@@ -901,7 +901,9 @@
     "privacyLink": "Privacy policy"
   },
   "meta": {
-    "defaultDescription": "A personalized grid of widgets."
+    "defaultDescription": "A personalized grid of widgets.",
+    "landingTitle": "Tilink — Everything in one link.",
+    "landingDescription": "Your profile, links, images, music. A grid to compose, a theme to choose, one link to share."
   },
   "admin": {
     "title": "Admin",
