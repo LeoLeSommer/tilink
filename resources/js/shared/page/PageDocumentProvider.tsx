@@ -32,7 +32,7 @@ export type PageDocumentContextValue = {
   saveState: SaveState;
   fieldErrors: FieldErrors;
   update: (updater: (document: PageDocument) => PageDocument) => void;
-  completeOnboarding: (name: string) => Promise<boolean>;
+  completeOnboarding: (name: string, description: string) => Promise<boolean>;
   retry: () => void;
 };
 
@@ -187,7 +187,7 @@ export default function PageDocumentProvider({
   );
 
   const completeOnboarding = useCallback(
-    async (name: string): Promise<boolean> => {
+    async (name: string, description: string): Promise<boolean> => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -195,7 +195,7 @@ export default function PageDocumentProvider({
 
       const next = {
         ...documentRef.current,
-        profile: { ...documentRef.current.profile, name },
+        profile: { ...documentRef.current.profile, name, description },
       };
 
       documentRef.current = next;

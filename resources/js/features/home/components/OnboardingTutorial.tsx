@@ -1,12 +1,14 @@
 "use client";
 
+import { cn } from "cn";
 import { Plus, UserRound } from "lucide-react";
-import { useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
   INITIAL_ONBOARDING_STATE,
   onboardingReducer,
+  trimProfileDescription,
   validateProfileName,
   type ProfileNameError,
 } from "@/features/home/helpers/onboarding";
@@ -31,10 +33,13 @@ import WidgetCatalogList from "./WidgetCatalogList";
 const SLOT_CLASSNAME =
   "theme-slot flex aspect-square w-full cursor-pointer items-center justify-center rounded-3xl border-2 border-dashed border-primary/25 bg-primary/5 transition hover:border-primary/40 hover:bg-primary/10 active:scale-[0.98]";
 
+const DESCRIPTION_MIN_HEIGHT = 20;
+const DESCRIPTION_MAX_HEIGHT = 80;
+
 export type OnboardingTutorialProps = {
   compact: boolean;
   leaving?: boolean;
-  onSave: (name: string) => Promise<boolean>;
+  onSave: (name: string, description: string) => Promise<boolean>;
   onDone: () => void;
 };
 
@@ -61,6 +66,7 @@ export default function OnboardingTutorial({
 
     return (
       <OnboardingProfileCard
+        description={state.description}
         disabled={leaving || error !== null || state.submitting}
         error={error}
         name={state.name}
@@ -76,7 +82,10 @@ export default function OnboardingTutorial({
           }
 
           dispatch({ type: "submitStart" });
-          void onSave(state.name.trim()).then((saved) => {
+          void onSave(
+            state.name.trim(),
+            trimProfileDescription(state.description),
+          ).then((saved) => {
             if (saved) {
               dispatch({ type: "completed" });
               onDone();
@@ -85,6 +94,9 @@ export default function OnboardingTutorial({
             }
           });
         }}
+        onDescriptionChange={(description) =>
+          dispatch({ type: "setDescription", description })
+        }
         saveError={state.saveError}
         submitting={state.submitting}
       />
@@ -254,25 +266,30 @@ function OnboardingAddSlot({
 
 export type OnboardingProfileCardProps = {
   name: string;
+  description: string;
   error: ProfileNameError | null;
   saveError: boolean;
   submitting: boolean;
   disabled: boolean;
   onChange: (name: string) => void;
+  onDescriptionChange: (description: string) => void;
   onConfirm: () => void;
 };
 
 export function OnboardingProfileCard({
   name,
+  description,
   error,
   saveError,
   submitting,
   disabled,
   onChange,
+  onDescriptionChange,
   onConfirm,
 }: OnboardingProfileCardProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const errorMessage =
     error === "required"
       ? t("home.onboarding.nameRequired")
@@ -288,9 +305,27 @@ export function OnboardingProfileCard({
     .filter(Boolean)
     .join(" ");
 
+  const resizeDescription = useCallback(() => {
+    const element = descriptionRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    element.style.height = "auto";
+    element.style.height = `${Math.min(
+      Math.max(element.scrollHeight, DESCRIPTION_MIN_HEIGHT),
+      DESCRIPTION_MAX_HEIGHT,
+    )}px`;
+  }, []);
+
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    resizeDescription();
+  }, [description, resizeDescription]);
 
   useEffect(() => {
     if (errorMessage !== null || saveError) {
@@ -315,7 +350,10 @@ export function OnboardingProfileCard({
           ) : null}
           <form
             aria-busy={submitting}
-            className="relative flex flex-1 flex-col items-center justify-center gap-5 px-6"
+            className={cn(
+              "relative flex flex-1 flex-col items-center justify-center gap-5 px-6",
+              (errorMessage !== null || saveError) && "pb-11",
+            )}
             onSubmit={(event) => {
               event.preventDefault();
               onConfirm();
@@ -360,9 +398,19 @@ export function OnboardingProfileCard({
                 value={name}
               />
               <span className="h-1 w-8 rounded-full bg-primary/30" />
-              <p className="line-clamp-4 w-full text-center text-sm leading-5 text-muted-foreground">
-                {t("home.profileDescriptionPlaceholder")}
-              </p>
+              <textarea
+                aria-label={t("home.profileDescriptionLabel")}
+                className="w-full resize-none overflow-y-auto rounded-md bg-transparent p-0 text-center text-sm leading-5 text-muted-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                onChange={(event) => onDescriptionChange(event.target.value)}
+                placeholder={t("home.profileDescriptionPlaceholder")}
+                ref={descriptionRef}
+                rows={1}
+                style={{
+                  minHeight: DESCRIPTION_MIN_HEIGHT,
+                  maxHeight: DESCRIPTION_MAX_HEIGHT,
+                }}
+                value={description}
+              />
               {errorMessage ? (
                 <p
                   className="text-center text-xs text-destructive"
